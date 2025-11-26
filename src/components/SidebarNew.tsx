@@ -1,0 +1,314 @@
+import { motion, AnimatePresence } from 'motion/react';
+import { LayoutDashboard, Users, TrendingUp, Settings, BookOpen, DollarSign, Network, ChevronLeft, ChevronRight, Dna, Gamepad2, ArrowUp } from 'lucide-react';
+import { useState, memo, useCallback } from 'react';
+import { ImageWithFallback } from './figma/ImageWithFallback';
+
+interface SidebarProps {
+  activeView: string;
+  setActiveView: (view: string) => void;
+  onOpenAI: () => void;
+  isMobileSidebarOpen?: boolean;
+  setIsMobileSidebarOpen?: (open: boolean) => void;
+}
+
+export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, onOpenAI, isMobileSidebarOpen, setIsMobileSidebarOpen }: SidebarProps) {
+  const [isExpanded, setIsExpanded] = useState(true);
+
+  const toggleExpanded = useCallback(() => {
+    setIsExpanded(prev => !prev);
+  }, []);
+
+  const handleNavClick = useCallback((viewId: string) => {
+    setActiveView(viewId);
+    // Close mobile sidebar on navigation
+    if (setIsMobileSidebarOpen) {
+      setIsMobileSidebarOpen(false);
+    }
+  }, [setActiveView, setIsMobileSidebarOpen]);
+
+  const handleBackToTop = useCallback(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }, []);
+
+  const navItems = [
+    { id: 'overview', icon: LayoutDashboard, label: 'Overview' },
+    { id: 'blueprint', icon: Dna, label: 'Blueprint DNA' },
+    { id: 'layers', icon: Network, label: 'Layers' },
+    { id: 'communities', icon: Users, label: 'Communities' },
+    { id: 'economics', icon: DollarSign, label: 'Economics' },
+    { id: 'academy', icon: BookOpen, label: 'Academy' },
+    { id: 'simulator', icon: Gamepad2, label: 'Simulator' },
+    { id: 'analytics', icon: TrendingUp, label: 'Analytics' },
+    { id: 'settings', icon: Settings, label: 'Settings' },
+  ];
+
+  return (
+    <motion.aside
+      initial={{ x: -100, opacity: 0 }}
+      animate={{ 
+        x: 0, 
+        opacity: 1,
+        width: isExpanded ? 240 : 80
+      }}
+      transition={{ duration: 0.3 }}
+      className="bg-black/40 backdrop-blur-xl border-r border-white/5 flex flex-col py-8 sticky top-0 h-screen relative"
+    >
+      {/* Logo */}
+      <div className="px-6 mb-8">
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          transition={{ duration: 0.3 }}
+          onClick={() => setActiveView('overview')}
+          className="cursor-pointer"
+        >
+          {isExpanded ? (
+            <h2 className="text-xl bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight">
+              Blue Voice
+            </h2>
+          ) : (
+            <h2 className="text-lg bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight text-center">
+              BV
+            </h2>
+          )}
+        </motion.div>
+      </div>
+
+      <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
+
+      {/* AI Assistant Orb */}
+      <div className={`px-4 mb-6 ${isExpanded ? '' : 'flex justify-center'}`}>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={onOpenAI}
+          className={`relative rounded-full bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-teal-500/10 border border-white/10 hover:border-cyan-500/30 transition-all overflow-hidden ${
+            isExpanded ? 'w-full p-4' : 'w-12 h-12 p-0 flex items-center justify-center'
+          }`}
+        >
+          {/* Animated glow */}
+          <motion.div
+            animate={{
+              opacity: [0.3, 0.6, 0.3],
+              scale: [1, 1.2, 1],
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="absolute inset-0 bg-cyan-400/20 rounded-2xl blur-xl"
+          />
+
+          <div className={`relative flex items-center ${isExpanded ? 'gap-3' : 'justify-center'}`}>
+            {/* AI Orb */}
+            <div className={`${isExpanded ? 'w-10 h-10' : 'w-8 h-8'} flex-shrink-0 relative`}>
+              <motion.div
+                animate={{
+                  rotate: 360,
+                }}
+                transition={{
+                  duration: 20,
+                  repeat: Infinity,
+                  ease: "linear"
+                }}
+                className="relative w-full h-full"
+              >
+                {/* Outer glow */}
+                <motion.div
+                  animate={{
+                    scale: [1, 1.3, 1],
+                    opacity: [0.4, 0.7, 0.4],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-0 rounded-full bg-gradient-to-br from-cyan-400/50 via-blue-400/50 to-teal-400/50 blur-lg"
+                />
+                
+                {/* Main sphere */}
+                <div className="absolute inset-0.5 rounded-full bg-gradient-to-br from-cyan-400/60 via-blue-500/50 to-teal-500/60" />
+                
+                {/* Glass highlight */}
+                <div className="absolute inset-0.5 rounded-full bg-gradient-to-br from-white/30 via-transparent to-transparent"
+                     style={{ clipPath: 'circle(50% at 30% 30%)' }} />
+                
+                {/* Core */}
+                <motion.div
+                  animate={{
+                    scale: [1, 1.4, 1],
+                    opacity: [0.6, 0.9, 0.6],
+                  }}
+                  transition={{
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-2 rounded-full bg-white/60 blur-sm"
+                />
+              </motion.div>
+            </div>
+            
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="text-sm">AI Assistant</div>
+                  <div className="text-xs text-gray-500">Ask anything</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.button>
+      </div>
+
+      <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
+
+      {/* Navigation Items */}
+      <nav className="flex-1 px-4 space-y-2">
+        {navItems.map((item, index) => (
+          <motion.button
+            key={item.id}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: index * 0.05 }}
+            whileHover={{ x: 5 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => handleNavClick(item.id)}
+            className={`relative w-full rounded-2xl flex items-center transition-all group ${
+              isExpanded ? 'px-4 py-3' : 'px-0 py-3 justify-center'
+            } ${
+              activeView === item.id
+                ? 'text-white'
+                : 'text-gray-500 hover:text-gray-300'
+            }`}
+          >
+            {activeView === item.id && (
+              <motion.div
+                layoutId="activeTab"
+                className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-2xl"
+                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+              />
+            )}
+            {activeView === item.id && (
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-2xl blur-xl" />
+            )}
+            
+            <item.icon size={20} className={`relative z-10 flex-shrink-0 ${isExpanded ? '' : ''}`} />
+            
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.span
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  className="relative z-10 ml-3 text-sm overflow-hidden whitespace-nowrap"
+                >
+                  {item.label}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
+        ))}
+      </nav>
+
+      {/* Back to Top Button */}
+      <div className={`px-4 mb-3 mt-auto ${isExpanded ? '' : 'flex justify-center'}`}>
+        <motion.button
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileHover={{ scale: 1.05, y: -2 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleBackToTop}
+          className={`relative rounded-2xl bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 backdrop-blur-xl border border-green-500/30 hover:border-green-500/50 transition-all overflow-hidden shadow-lg shadow-green-500/10 ${
+            isExpanded ? 'w-full p-3' : 'w-14 h-14 p-0 flex items-center justify-center'
+          }`}
+          style={{ 
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)'
+          }}
+        >
+          {/* Animated glow on hover */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileHover={{ opacity: 0.6 }}
+            transition={{ duration: 0.3 }}
+            className="absolute inset-0 bg-green-400/30 rounded-2xl blur-xl"
+          />
+
+          <div className={`relative flex items-center ${isExpanded ? 'gap-3' : 'justify-center'}`}>
+            <motion.div
+              whileHover={{ y: -3 }}
+              transition={{ type: "spring", stiffness: 400, damping: 10 }}
+            >
+              <ArrowUp size={20} className="text-green-400 flex-shrink-0" />
+            </motion.div>
+            
+            <AnimatePresence>
+              {isExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, width: 0 }}
+                  animate={{ opacity: 1, width: 'auto' }}
+                  exit={{ opacity: 0, width: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="text-sm text-green-400 whitespace-nowrap">Back to Top</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.button>
+      </div>
+
+      {/* User Profile */}
+      <div className={`px-4 ${isExpanded ? '' : 'flex justify-center'}`}>
+        <motion.div
+          whileHover={{ scale: 1.05 }}
+          onClick={() => setActiveView('profile')}
+          className={`rounded-full bg-white/5 border border-white/10 cursor-pointer overflow-hidden flex items-center ${
+            isExpanded ? 'p-3 gap-3' : 'w-12 h-12 justify-center'
+          }`}
+        >
+          <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+            <ImageWithFallback 
+              src="https://images.squarespace-cdn.com/content/v1/639a360d904c730e008d2549/01f02ec2-68b8-477e-a33c-a22164c56c06/hero-michkael-3.jpg?format=1000w"
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <AnimatePresence>
+            {isExpanded && (
+              <motion.div
+                initial={{ opacity: 0, width: 0 }}
+                animate={{ opacity: 1, width: 'auto' }}
+                exit={{ opacity: 0, width: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="text-sm">Michkael</div>
+                <div className="text-xs text-gray-500">Orchestrator</div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+
+      {/* Toggle Button */}
+      <motion.button
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        onClick={toggleExpanded}
+        className="absolute -right-3 top-20 w-6 h-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors z-50"
+      >
+        {isExpanded ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+      </motion.button>
+    </motion.aside>
+  );
+});
