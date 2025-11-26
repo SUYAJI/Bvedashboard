@@ -1,5 +1,5 @@
-import { motion, AnimatePresence } from 'motion/react';
-import { Bell, Calendar, Users, Plus, Search, Check, X, Mail, MessageSquare, TrendingUp, AlertCircle, ChevronRight, Wifi, WifiOff } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { Bell, Calendar, Users, Plus, Search, Check, X, Mail, MessageSquare, TrendingUp, AlertCircle, ChevronRight, Wifi, WifiOff, Menu } from 'lucide-react';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useFocusTrap } from '../utils/hooks/useFocusTrap';
 import { useKeyboardNav } from '../utils/hooks/useKeyboardNav';
@@ -7,6 +7,7 @@ import { useWebSocket, WebSocketStatus } from '../utils/hooks/useWebSocket';
 import { COLOR_CLASSES, ColorKey } from '../utils/constants';
 import type { LucideIcon } from 'lucide-react';
 import { AdvancedSearch } from './AdvancedSearch';
+import { useIsMobile } from '../components/ui/use-mobile';
 
 interface Notification {
   id: number;
@@ -30,13 +31,17 @@ interface CalendarEvent {
 
 interface HeaderFixedProps {
   onNavigate?: (path: string) => void;
+  onMobileMenuToggle?: () => void;
+  isMobileMenuOpen?: boolean;
 }
 
-export const HeaderFixed = memo(function HeaderFixed({ onNavigate }: HeaderFixedProps) {
+export const HeaderFixed = memo(function HeaderFixed({ onNavigate, onMobileMenuToggle, isMobileMenuOpen }: HeaderFixedProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showAddCommunity, setShowAddCommunity] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const isMobile = useIsMobile();
+  const shouldReduceMotion = useReducedMotion();
   const [notifications, setNotifications] = useState<Notification[]>([
     { id: 1, type: 'message', title: 'New message from Sarah', content: 'Cooperation Circle meeting confirmed for Thursday', time: '5m ago', unread: true, icon: MessageSquare, color: 'cyan' },
     { id: 2, type: 'alert', title: 'Milestone achieved!', content: 'Your pod reached 87% cooperation score', time: '1h ago', unread: true, icon: TrendingUp, color: 'emerald' },
@@ -186,30 +191,49 @@ export const HeaderFixed = memo(function HeaderFixed({ onNavigate }: HeaderFixed
       role="banner"
     >
       <div className="flex items-center justify-between px-4 md:px-8 py-4">
-        {/* Search */}
+        {/* Mobile Menu Button */}
         <div className="flex items-center gap-3">
+          {isMobile && onMobileMenuToggle && (
+            <motion.button
+              whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+              whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+              onClick={onMobileMenuToggle}
+              className="w-11 h-11 rounded-full glass-button flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black touch-target"
+              aria-label={isMobileMenuOpen ? 'Close mobile menu' : 'Open mobile menu'}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {isMobileMenuOpen ? (
+                <X size={20} className="text-gray-300" aria-hidden="true" />
+              ) : (
+                <Menu size={20} className="text-gray-300" aria-hidden="true" />
+              )}
+            </motion.button>
+          )}
+          
+          {/* Search */}
           <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
             onClick={() => setShowSearch(true)}
-            className="flex items-center gap-2 px-4 py-2 glass-button rounded-full cursor-pointer"
+            className="flex items-center gap-2 px-3 md:px-4 py-2 glass-button rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black touch-target"
             aria-label="Open advanced search"
           >
-            <Search size={16} className="text-gray-400" aria-hidden="true" />
-            <span className="text-sm text-gray-500 w-32 md:w-48 text-left">Search...</span>
-            <kbd className="hidden md:inline-block px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-gray-600">
+            <Search size={16} className="text-gray-400 flex-shrink-0" aria-hidden="true" />
+            <span className="text-sm text-gray-500 w-24 sm:w-32 md:w-48 text-left hidden sm:inline">Search...</span>
+            <kbd className="hidden lg:inline-block px-2 py-0.5 bg-white/5 border border-white/10 rounded text-xs text-gray-600">
               ⌘K
             </kbd>
           </motion.button>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {/* Notifications Button */}
           <div className="relative">
             <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
+              whileTap={shouldReduceMotion ? {} : { scale: 0.9 }}
               onClick={() => {
                 setShowNotifications(!showNotifications);
                 setShowCalendar(false);
@@ -218,7 +242,7 @@ export const HeaderFixed = memo(function HeaderFixed({ onNavigate }: HeaderFixed
               aria-expanded={showNotifications}
               aria-haspopup="true"
               aria-controls="notifications-dropdown"
-              className="w-11 h-11 rounded-full glass-button flex items-center justify-center relative"
+              className="w-11 h-11 rounded-full glass-button flex items-center justify-center relative focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black touch-target"
             >
               <Bell size={18} />
               {unreadCount > 0 && (

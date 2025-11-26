@@ -25,7 +25,9 @@ import { BlueprintPage } from './components/pages/BlueprintPage';
 import { SimulatorPage } from './components/pages/SimulatorPage';
 import { ProfilePage } from './components/pages/ProfilePage';
 import { PublicProfilePage } from './components/pages/PublicProfilePage';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { motion, AnimatePresence } from 'motion/react';
+import { useIsMobile } from './components/ui/use-mobile';
 
 // Lazy load SplashScreen to prevent Three.js from being loaded multiple times
 const SplashScreen = lazy(() => import('./components/SplashScreen'));
@@ -38,6 +40,7 @@ export default function App() {
   const [isPageGuideOpen, setIsPageGuideOpen] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   // Memoize callbacks to prevent unnecessary re-renders
   const handleSetActiveView = useCallback((view: string, userId?: string) => {
@@ -140,16 +143,34 @@ export default function App() {
           </div>
 
           <div className="flex relative z-10">
-            <SidebarNew 
-              activeView={activeView} 
-              setActiveView={handleSetActiveView}
-              onOpenAI={handleOpenAI}
-              isMobileSidebarOpen={isMobileSidebarOpen}
-              setIsMobileSidebarOpen={setIsMobileSidebarOpen}
-            />
+            {/* Desktop Sidebar - Hidden on mobile */}
+            {!isMobile && (
+              <SidebarNew 
+                activeView={activeView} 
+                setActiveView={handleSetActiveView}
+                onOpenAI={handleOpenAI}
+                isMobileSidebarOpen={isMobileSidebarOpen}
+                setIsMobileSidebarOpen={setIsMobileSidebarOpen}
+              />
+            )}
             
-            <main id="main-content" className="flex-1 min-h-screen" role="main">
-              <HeaderFixed onNavigate={handleSetActiveView} />
+            {/* Mobile Sidebar - Shown when menu is open */}
+            {isMobile && (
+              <SidebarNew 
+                activeView={activeView} 
+                setActiveView={handleSetActiveView}
+                onOpenAI={handleOpenAI}
+                isMobileSidebarOpen={isMobileSidebarOpen}
+                setIsMobileSidebarOpen={setIsMobileSidebarOpen}
+              />
+            )}
+            
+            <main id="main-content" className="flex-1 min-h-screen pb-20 lg:pb-0" role="main">
+              <HeaderFixed 
+                onNavigate={handleSetActiveView}
+                onMobileMenuToggle={() => setIsMobileSidebarOpen(prev => !prev)}
+                isMobileMenuOpen={isMobileSidebarOpen}
+              />
               
               <ErrorBoundary>
                 <AnimatePresence mode="wait">
@@ -170,6 +191,11 @@ export default function App() {
           <AIAssistant isOpen={isAIOpen} onClose={handleCloseAI} />
           <PageGuide isOpen={isPageGuideOpen} onClose={handleClosePageGuide} currentPage={activeView} />
           <PageGuideButton onClick={handleOpenPageGuide} />
+          
+          {/* Mobile Bottom Navigation */}
+          {isMobile && (
+            <MobileBottomNav activeView={activeView} onNavigate={handleSetActiveView} />
+          )}
         </div>
       )}
     </ErrorBoundary>
