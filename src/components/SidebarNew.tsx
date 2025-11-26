@@ -1,7 +1,8 @@
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { LayoutDashboard, Users, TrendingUp, Settings, BookOpen, DollarSign, Network, ChevronLeft, ChevronRight, Dna, Gamepad2, ArrowUp } from 'lucide-react';
-import { useState, memo, useCallback } from 'react';
+import { LayoutDashboard, Users, TrendingUp, Settings, BookOpen, DollarSign, Network, ChevronLeft, ChevronRight, Dna, Gamepad2, ArrowUp, X } from 'lucide-react';
+import { useState, memo, useCallback, useEffect } from 'react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
+import { useIsMobile } from './ui/use-mobile';
 
 interface SidebarProps {
   activeView: string;
@@ -14,6 +15,40 @@ interface SidebarProps {
 export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, onOpenAI, isMobileSidebarOpen, setIsMobileSidebarOpen }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(true);
   const shouldReduceMotion = useReducedMotion();
+  const isMobile = useIsMobile();
+
+  // On mobile, sidebar should be collapsed by default
+  useEffect(() => {
+    if (isMobile) {
+      setIsExpanded(false);
+    }
+  }, [isMobile]);
+
+  // Close mobile sidebar when clicking outside
+  useEffect(() => {
+    if (isMobile && isMobileSidebarOpen) {
+      const handleClickOutside = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        if (!target.closest('aside') && !target.closest('[aria-label*="menu"]')) {
+          setIsMobileSidebarOpen?.(false);
+        }
+      };
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isMobile, isMobileSidebarOpen, setIsMobileSidebarOpen]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobile && isMobileSidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobile, isMobileSidebarOpen]);
 
   const toggleExpanded = useCallback(() => {
     setIsExpanded(prev => !prev);
@@ -22,10 +57,10 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
   const handleNavClick = useCallback((viewId: string) => {
     setActiveView(viewId);
     // Close mobile sidebar on navigation
-    if (setIsMobileSidebarOpen) {
+    if (isMobile && setIsMobileSidebarOpen) {
       setIsMobileSidebarOpen(false);
     }
-  }, [setActiveView, setIsMobileSidebarOpen]);
+  }, [setActiveView, setIsMobileSidebarOpen, isMobile]);
 
   const handleBackToTop = useCallback(() => {
     window.scrollTo({
@@ -46,39 +81,91 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
     { id: 'settings', icon: Settings, label: 'Settings' },
   ];
 
+  // Mobile sidebar classes
+  const mobileClasses = isMobile
+    ? `fixed inset-y-0 left-0 z-[60] transform transition-transform duration-300 ease-in-out ${
+        isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`
+    : 'sticky top-0';
+
   return (
-    <motion.aside
-      initial={shouldReduceMotion ? { opacity: 1 } : { x: -100, opacity: 0 }}
-      animate={shouldReduceMotion ? {} : { 
-        x: 0, 
-        opacity: 1,
-        width: isExpanded ? 240 : 80
-      }}
-      transition={shouldReduceMotion ? {} : { duration: 0.3 }}
-      className="bg-black/40 backdrop-blur-xl border-r border-white/5 flex flex-col py-8 sticky top-0 h-screen relative"
-      role="navigation"
-      aria-label="Main navigation"
-    >
-      {/* Logo */}
-      <div className="px-6 mb-8">
-        <motion.button
-          whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
-          transition={shouldReduceMotion ? {} : { duration: 0.3 }}
-          onClick={() => setActiveView('overview')}
-          className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black rounded-lg p-2 -ml-2"
-          aria-label="Go to overview"
-        >
-          {isExpanded ? (
+    <>
+      {/* Mobile overlay */}
+      {isMobile && isMobileSidebarOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => setIsMobileSidebarOpen?.(false)}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[59] lg:hidden"
+          aria-hidden="true"
+        />
+      )}
+
+      <motion.aside
+        initial={shouldReduceMotion ? { opacity: 1 } : { x: isMobile ? -280 : -100, opacity: 0 }}
+        animate={shouldReduceMotion ? {} : { 
+          x: isMobile ? (isMobileSidebarOpen ? 0 : -280) : 0, 
+          opacity: 1,
+          width: isMobile ? 280 : (isExpanded ? 240 : 80)
+        }}
+        transition={shouldReduceMotion ? {} : { duration: 0.3, ease: 'easeInOut' }}
+        className={`bg-black/40 backdrop-blur-xl border-r border-white/5 flex flex-col py-8 h-screen relative ${mobileClasses} ${
+          isMobile ? 'w-[280px] max-w-[85vw]' : ''
+        } ${isMobile && !isMobileSidebarOpen ? 'hidden' : ''}`}
+        role="navigation"
+        aria-label="Main navigation"
+        id="mobile-navigation"
+        aria-hidden={isMobile && !isMobileSidebarOpen}
+      >
+      {/* Mobile Close Button */}
+      {isMobile && (
+        <div className="flex items-center justify-between px-6 mb-4 pt-4">
+          <motion.button
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+            transition={shouldReduceMotion ? {} : { duration: 0.3 }}
+            onClick={() => setActiveView('overview')}
+            className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black rounded-lg p-2 -ml-2"
+            aria-label="Go to overview"
+          >
             <h2 className="text-xl bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight">
               Blue Voice
             </h2>
-          ) : (
-            <h2 className="text-lg bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight text-center">
-              BV
-            </h2>
-          )}
-        </motion.button>
-      </div>
+          </motion.button>
+          <motion.button
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+            onClick={() => setIsMobileSidebarOpen?.(false)}
+            className="w-10 h-10 rounded-full glass-button flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black touch-target"
+            aria-label="Close mobile menu"
+          >
+            <X size={18} className="text-gray-300" aria-hidden="true" />
+          </motion.button>
+        </div>
+      )}
+
+      {/* Desktop Logo */}
+      {!isMobile && (
+        <div className="px-6 mb-8">
+          <motion.button
+            whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+            transition={shouldReduceMotion ? {} : { duration: 0.3 }}
+            onClick={() => setActiveView('overview')}
+            className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black rounded-lg p-2 -ml-2"
+            aria-label="Go to overview"
+          >
+            {isExpanded ? (
+              <h2 className="text-xl bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight">
+                Blue Voice
+              </h2>
+            ) : (
+              <h2 className="text-lg bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight text-center">
+                BV
+              </h2>
+            )}
+          </motion.button>
+        </div>
+      )}
 
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
 
@@ -182,14 +269,14 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
 
       {/* Navigation Items */}
-      <nav className="flex-1 px-4 space-y-2" aria-label="Main navigation menu">
+      <nav className="flex-1 px-4 space-y-2 overflow-y-auto" aria-label="Main navigation menu">
         {navItems.map((item, index) => (
           <motion.button
             key={item.id}
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
             animate={shouldReduceMotion ? {} : { opacity: 1, x: 0 }}
             transition={shouldReduceMotion ? {} : { delay: index * 0.05 }}
-            whileHover={shouldReduceMotion ? {} : { x: 5 }}
+            whileHover={shouldReduceMotion || isMobile ? {} : { x: 5 }}
             whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
             onClick={() => handleNavClick(item.id)}
             onKeyDown={(e) => {
@@ -198,11 +285,11 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
                 handleNavClick(item.id);
               }
             }}
-            className={`relative w-full rounded-2xl flex items-center transition-all group focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] touch-target ${
-              isExpanded ? 'px-4 py-3' : 'px-0 py-3 justify-center'
+            className={`relative w-full rounded-2xl flex items-center transition-all group focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[48px] touch-target ${
+              isMobile ? 'px-4 py-3' : (isExpanded ? 'px-4 py-3' : 'px-0 py-3 justify-center')
             } ${
               activeView === item.id
-                ? 'text-white'
+                ? 'text-white bg-white/5'
                 : 'text-gray-500 hover:text-gray-300'
             }`}
             aria-label={item.label}
@@ -219,15 +306,15 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
               <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-2xl blur-xl" />
             )}
             
-            <item.icon size={20} className={`relative z-10 flex-shrink-0 ${isExpanded ? '' : ''}`} aria-hidden="true" />
+            <item.icon size={isMobile ? 22 : 20} className={`relative z-10 flex-shrink-0 ${isExpanded || isMobile ? '' : ''}`} aria-hidden="true" />
             
             <AnimatePresence>
-              {isExpanded && (
+              {(isExpanded || isMobile) && (
                 <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="relative z-10 ml-3 text-sm overflow-hidden whitespace-nowrap"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, width: 0 }}
+                  animate={shouldReduceMotion ? {} : { opacity: 1, width: 'auto' }}
+                  exit={shouldReduceMotion ? {} : { opacity: 0, width: 0 }}
+                  className="relative z-10 ml-3 text-sm md:text-base overflow-hidden whitespace-nowrap"
                 >
                   {item.label}
                 </motion.span>
@@ -317,18 +404,21 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
         </motion.div>
       </div>
 
-      {/* Toggle Button */}
-      <motion.button
-        whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
-        whileTap={shouldReduceMotion ? {} : { scale: 0.9 }}
-        onClick={toggleExpanded}
-        className="absolute -right-3 top-20 w-8 h-8 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors z-50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] touch-target"
-        aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-        aria-expanded={isExpanded}
-      >
-        <span className="sr-only">{isExpanded ? 'Collapse' : 'Expand'} sidebar</span>
-        {isExpanded ? <ChevronLeft size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
-      </motion.button>
+      {/* Desktop Toggle Button - Hidden on mobile */}
+      {!isMobile && (
+        <motion.button
+          whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.9 }}
+          onClick={toggleExpanded}
+          className="absolute -right-3 top-20 w-8 h-8 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors z-50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] touch-target"
+          aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          aria-expanded={isExpanded}
+        >
+          <span className="sr-only">{isExpanded ? 'Collapse' : 'Expand'} sidebar</span>
+          {isExpanded ? <ChevronLeft size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
+        </motion.button>
+      )}
     </motion.aside>
+    </>
   );
 });
