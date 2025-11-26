@@ -134,7 +134,7 @@ export default function App() {
       {!showSplash && (
         <div className="min-h-screen bg-black text-white relative overflow-hidden">
           {/* Minimal ambient background */}
-          <div className="fixed inset-0 pointer-events-none opacity-30">
+          <div className="fixed inset-0 pointer-events-none opacity-30" aria-hidden="true">
             <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-cyan-500/5 rounded-full blur-[200px]" />
             <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-500/5 rounded-full blur-[200px]" />
           </div>
@@ -148,7 +148,7 @@ export default function App() {
               setIsMobileSidebarOpen={setIsMobileSidebarOpen}
             />
             
-            <main className="flex-1 min-h-screen">
+            <main id="main-content" className="flex-1 min-h-screen" role="main">
               <HeaderFixed onNavigate={handleSetActiveView} />
               
               <ErrorBoundary>

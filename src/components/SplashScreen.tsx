@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useState, useCallback } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -8,6 +8,7 @@ interface SplashScreenProps {
 export function SplashScreen({ onComplete }: SplashScreenProps) {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [systemStatus, setSystemStatus] = useState('Initializing...');
+  const shouldReduceMotion = useReducedMotion();
   
   const systemMessages = [
     'Initializing Sovereign AI...',
@@ -20,6 +21,14 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
     'Calibrating Neural Pathways...',
     'System Ready'
   ];
+
+  // Keyboard handler for accessibility
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      onComplete();
+    }
+  }, [onComplete]);
 
   // Loading sequence
   useEffect(() => {
@@ -36,7 +45,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         
         setTimeout(() => {
           onComplete();
-        }, 3200);
+        }, shouldReduceMotion ? 500 : 3200);
         
         clearInterval(interval);
       } else {
@@ -50,17 +59,29 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           setSystemStatus(systemMessages[messageIndex]);
         }
       }
-    }, 700);
+    }, shouldReduceMotion ? 50 : 700);
 
-    return () => clearInterval(interval);
-  }, [onComplete]);
+    // Add keyboard event listener
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onComplete, handleKeyDown, shouldReduceMotion]);
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={shouldReduceMotion ? { duration: 0 } : {}}
       className="fixed inset-0 bg-black z-[100] flex items-center justify-center overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Loading Blue Voice Ecosystem"
+      aria-live="polite"
+      aria-busy="true"
     >
       {/* Radial gradient background with more depth */}
       <div className="absolute inset-0 bg-gradient-radial from-cyan-950/30 via-blue-950/10 to-black" />
@@ -103,12 +124,12 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-4xl mx-auto">
+      <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-4xl mx-auto max-w-[90vw] 2xl:max-w-[1400px]">
         {/* Canva Video Embed */}
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ 
+          transition={shouldReduceMotion ? { duration: 0 } : { 
             duration: 1.6, 
             ease: [0.16, 1, 0.3, 1],
             scale: { 
@@ -117,9 +138,9 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
               damping: 15
             }
           }}
-          className="relative mb-6 md:mb-8 w-full max-w-[300px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[700px]"
+          className="relative mb-6 md:mb-8 w-full max-w-[300px] sm:max-w-[400px] md:max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] 2xl:max-w-[800px]"
         >
-          <div className="aspect-square w-full rounded-full overflow-hidden bg-transparent">
+          <div className="aspect-square w-full rounded-full overflow-hidden bg-transparent" aria-hidden="true">
             <video
               autoPlay
               loop
@@ -127,6 +148,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
               playsInline
               className="w-full h-full object-cover"
               style={{ objectFit: 'cover' }}
+              aria-label="Blue Voice Ecosystem animation"
             >
               <source src="https://cdn.dribbble.com/userupload/15363755/file/original-33c8fceaa8f1f12da02deb9ef182cafd.mp4" type="video/mp4" />
             </video>
@@ -142,11 +164,11 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           style={{ fontFamily: 'Inter, sans-serif' }}
         >
           <motion.h1 
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl tracking-tight mb-2 md:mb-4 text-white"
-            animate={{
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl 2xl:text-9xl tracking-tight mb-2 md:mb-4 text-white"
+            animate={shouldReduceMotion ? {} : {
               opacity: [0.9, 1, 0.9],
             }}
-            transition={{
+            transition={shouldReduceMotion ? {} : {
               duration: 3,
               repeat: Infinity,
               ease: "easeInOut"
@@ -173,15 +195,16 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           style={{ fontFamily: 'Inter, sans-serif' }}
         >
           {/* Status text with enhanced animation */}
-          <div className="relative h-8 md:h-10 flex items-center justify-center">
+          <div className="relative h-8 md:h-10 flex items-center justify-center" role="status" aria-live="polite">
             <motion.div
               key={systemStatus}
-              initial={{ opacity: 0, x: -30, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: 30, filter: 'blur(4px)' }}
-              transition={{ duration: 0.5 }}
-              className="text-xs sm:text-sm md:text-base text-cyan-400 font-mono tracking-wider text-center px-4"
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -30, filter: 'blur(4px)' }}
+              animate={shouldReduceMotion ? {} : { opacity: 1, x: 0, filter: 'blur(0px)' }}
+              exit={shouldReduceMotion ? {} : { opacity: 0, x: 30, filter: 'blur(4px)' }}
+              transition={shouldReduceMotion ? {} : { duration: 0.5 }}
+              className="text-xs sm:text-sm md:text-base lg:text-lg 2xl:text-xl text-cyan-400 font-mono tracking-wider text-center px-4"
             >
+              <span className="sr-only">Loading status: </span>
               {systemStatus}
             </motion.div>
             
@@ -196,23 +219,32 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           </div>
 
           {/* Progress bar with glassmorphic effect */}
-          <div className="relative px-4">
-            <div className="h-1 bg-white/5 backdrop-blur-sm rounded-full overflow-hidden border border-white/10">
+          <div className="relative px-4 w-full">
+            <div 
+              className="h-1 md:h-1.5 bg-white/5 backdrop-blur-sm rounded-full overflow-hidden border border-white/10"
+              role="progressbar"
+              aria-valuenow={Math.round(loadingProgress)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Loading progress"
+            >
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${loadingProgress}%` }}
-                transition={{ duration: 0.3 }}
+                transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3 }}
                 className="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-teal-400 relative"
               >
                 {/* Moving shimmer */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent shimmer" />
+                {!shouldReduceMotion && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent shimmer" />
+                )}
               </motion.div>
             </div>
             
             {/* Progress percentage */}
-            <div className="flex justify-between mt-3 text-xs sm:text-sm text-gray-600 font-mono">
-              <span>{Math.round(loadingProgress)}%</span>
-              <span>100%</span>
+            <div className="flex justify-between mt-3 text-xs sm:text-sm md:text-base 2xl:text-lg text-gray-400 font-mono">
+              <span aria-hidden="true">{Math.round(loadingProgress)}%</span>
+              <span aria-hidden="true">100%</span>
             </div>
           </div>
 
@@ -306,11 +338,18 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.6 }}
-        whileHover={{ opacity: 1, scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        transition={{ delay: 1.5 }}
+        whileHover={shouldReduceMotion ? {} : { opacity: 1, scale: 1.05 }}
+        whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+        transition={shouldReduceMotion ? {} : { delay: 1.5 }}
         onClick={onComplete}
-        className="fixed bottom-8 right-8 px-6 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-sm text-gray-400 hover:text-white backdrop-blur-sm transition-colors"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onComplete();
+          }
+        }}
+        className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 px-4 py-2 sm:px-6 sm:py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-xs sm:text-sm md:text-base text-gray-300 hover:text-white backdrop-blur-sm transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] touch-target"
+        aria-label="Skip loading screen"
       >
         Skip
       </motion.button>

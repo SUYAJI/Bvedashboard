@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { LayoutDashboard, Users, TrendingUp, Settings, BookOpen, DollarSign, Network, ChevronLeft, ChevronRight, Dna, Gamepad2, ArrowUp } from 'lucide-react';
 import { useState, memo, useCallback } from 'react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
@@ -13,6 +13,7 @@ interface SidebarProps {
 
 export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, onOpenAI, isMobileSidebarOpen, setIsMobileSidebarOpen }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const shouldReduceMotion = useReducedMotion();
 
   const toggleExpanded = useCallback(() => {
     setIsExpanded(prev => !prev);
@@ -47,22 +48,25 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
 
   return (
     <motion.aside
-      initial={{ x: -100, opacity: 0 }}
-      animate={{ 
+      initial={shouldReduceMotion ? { opacity: 1 } : { x: -100, opacity: 0 }}
+      animate={shouldReduceMotion ? {} : { 
         x: 0, 
         opacity: 1,
         width: isExpanded ? 240 : 80
       }}
-      transition={{ duration: 0.3 }}
+      transition={shouldReduceMotion ? {} : { duration: 0.3 }}
       className="bg-black/40 backdrop-blur-xl border-r border-white/5 flex flex-col py-8 sticky top-0 h-screen relative"
+      role="navigation"
+      aria-label="Main navigation"
     >
       {/* Logo */}
       <div className="px-6 mb-8">
-        <motion.div
-          whileHover={{ scale: 1.05 }}
-          transition={{ duration: 0.3 }}
+        <motion.button
+          whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+          transition={shouldReduceMotion ? {} : { duration: 0.3 }}
           onClick={() => setActiveView('overview')}
-          className="cursor-pointer"
+          className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black rounded-lg p-2 -ml-2"
+          aria-label="Go to overview"
         >
           {isExpanded ? (
             <h2 className="text-xl bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent tracking-tight">
@@ -73,7 +77,7 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
               BV
             </h2>
           )}
-        </motion.div>
+        </motion.button>
       </div>
 
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
@@ -81,26 +85,31 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
       {/* AI Assistant Orb */}
       <div className={`px-4 mb-6 ${isExpanded ? '' : 'flex justify-center'}`}>
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
+          whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
           onClick={onOpenAI}
-          className={`relative rounded-full bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-teal-500/10 border border-white/10 hover:border-cyan-500/30 transition-all overflow-hidden ${
+          className={`relative rounded-full bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-teal-500/10 border border-white/10 hover:border-cyan-500/30 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] touch-target ${
             isExpanded ? 'w-full p-4' : 'w-12 h-12 p-0 flex items-center justify-center'
           }`}
+          aria-label="Open AI Assistant"
+          aria-expanded="false"
         >
           {/* Animated glow */}
-          <motion.div
-            animate={{
-              opacity: [0.3, 0.6, 0.3],
-              scale: [1, 1.2, 1],
-            }}
-            transition={{
-              duration: 3,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            className="absolute inset-0 bg-cyan-400/20 rounded-2xl blur-xl"
-          />
+          {!shouldReduceMotion && (
+            <motion.div
+              animate={{
+                opacity: [0.3, 0.6, 0.3],
+                scale: [1, 1.2, 1],
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+              className="absolute inset-0 bg-cyan-400/20 rounded-2xl blur-xl"
+              aria-hidden="true"
+            />
+          )}
 
           <div className={`relative flex items-center ${isExpanded ? 'gap-3' : 'justify-center'}`}>
             {/* AI Orb */}
@@ -173,23 +182,31 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
       <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-6" />
 
       {/* Navigation Items */}
-      <nav className="flex-1 px-4 space-y-2">
+      <nav className="flex-1 px-4 space-y-2" aria-label="Main navigation menu">
         {navItems.map((item, index) => (
           <motion.button
             key={item.id}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.05 }}
-            whileHover={{ x: 5 }}
-            whileTap={{ scale: 0.95 }}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
+            animate={shouldReduceMotion ? {} : { opacity: 1, x: 0 }}
+            transition={shouldReduceMotion ? {} : { delay: index * 0.05 }}
+            whileHover={shouldReduceMotion ? {} : { x: 5 }}
+            whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
             onClick={() => handleNavClick(item.id)}
-            className={`relative w-full rounded-2xl flex items-center transition-all group ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleNavClick(item.id);
+              }
+            }}
+            className={`relative w-full rounded-2xl flex items-center transition-all group focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] touch-target ${
               isExpanded ? 'px-4 py-3' : 'px-0 py-3 justify-center'
             } ${
               activeView === item.id
                 ? 'text-white'
                 : 'text-gray-500 hover:text-gray-300'
             }`}
+            aria-label={item.label}
+            aria-current={activeView === item.id ? 'page' : undefined}
           >
             {activeView === item.id && (
               <motion.div
@@ -202,7 +219,7 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
               <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-2xl blur-xl" />
             )}
             
-            <item.icon size={20} className={`relative z-10 flex-shrink-0 ${isExpanded ? '' : ''}`} />
+            <item.icon size={20} className={`relative z-10 flex-shrink-0 ${isExpanded ? '' : ''}`} aria-hidden="true" />
             
             <AnimatePresence>
               {isExpanded && (
@@ -302,12 +319,15 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
 
       {/* Toggle Button */}
       <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
+        whileHover={shouldReduceMotion ? {} : { scale: 1.1 }}
+        whileTap={shouldReduceMotion ? {} : { scale: 0.9 }}
         onClick={toggleExpanded}
-        className="absolute -right-3 top-20 w-6 h-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors z-50"
+        className="absolute -right-3 top-20 w-8 h-8 bg-white/10 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors z-50 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black min-h-[44px] min-w-[44px] touch-target"
+        aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+        aria-expanded={isExpanded}
       >
-        {isExpanded ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+        <span className="sr-only">{isExpanded ? 'Collapse' : 'Expand'} sidebar</span>
+        {isExpanded ? <ChevronLeft size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
       </motion.button>
     </motion.aside>
   );
