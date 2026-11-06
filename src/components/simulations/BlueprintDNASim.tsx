@@ -1,9 +1,8 @@
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CSSOrb } from '../CSSOrb';
 import { Sparkles, Heart, Brain, Zap, Users, Target, Check, ArrowRight, X } from 'lucide-react';
 import { TypewriterText } from './TypewriterText';
-import { BackgroundMusicPlayer } from './BackgroundMusicPlayer';
 
 interface Gift {
   id: string;
@@ -90,7 +89,7 @@ const textColorMap: Record<string, string> = {
   emerald: 'text-emerald-400'
 };
 
-export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
+export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () => void; onArchetype?: (title: string) => void }) {
   const [currentStage, setCurrentStage] = useState(0);
   const [selectedGifts, setSelectedGifts] = useState<Gift[]>([]);
   const [showCompletion, setShowCompletion] = useState(false);
@@ -124,6 +123,11 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
       description: 'Your specific combination of gifts creates a unique role in the ecosystem. You bring perspectives and contributions that no one else can.' 
     };
   };
+
+  useEffect(() => {
+    if (showCompletion) onArchetype?.(getRoleDescription().title);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showCompletion]);
 
   // Completion Screen
   if (showCompletion) {
@@ -231,11 +235,6 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 flex items-center justify-center p-2 md:p-8">
-      <BackgroundMusicPlayer 
-        musicUrl="https://nu.vgmtreasurechest.com/soundtracks/wii-music-collection/ficokijy/12.%20Photo%20Channel.mp3"
-        autoPlay={true}
-      />
-
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
