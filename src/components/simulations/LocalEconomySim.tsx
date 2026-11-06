@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { CSSOrb } from '../CSSOrb';
 import { Store, Home, Sprout, Wallet, ArrowRight, Check, Sparkles, X } from 'lucide-react';
 import { TypewriterText } from './TypewriterText';
-import { BackgroundMusicPlayer } from './BackgroundMusicPlayer';
 
 interface Business {
   id: string;
@@ -211,11 +210,6 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 flex items-center justify-center p-2 md:p-8">
-      <BackgroundMusicPlayer 
-        musicUrl="https://nu.vgmtreasurechest.com/soundtracks/wii-music-collection/ficokijy/12.%20Photo%20Channel.mp3"
-        autoPlay={true}
-      />
-
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
