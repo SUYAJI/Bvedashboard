@@ -18,6 +18,9 @@ const CreditsPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ def
 const PlacesEconomyPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.PlacesEconomyPage })));
 const FuturesPage = lazy(() => import('../pages/Futures.tsx').then((m) => ({ default: m.FuturesPage })));
 const LessonPage = lazy(() => import('../pages/Lessons.tsx').then((m) => ({ default: m.LessonPage })));
+const ListenIndex = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenIndex })));
+const ListenPage = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenPage })));
+const JourneyPage = lazy(() => import('../pages/Journey.tsx').then((m) => ({ default: m.JourneyPage })));
 const Loading = () => <div className="py-10 text-ink-3">Loading&hellip;</div>;
 
 export const router = createBrowserRouter([
@@ -49,6 +52,10 @@ export const router = createBrowserRouter([
       { path: 'learn/model', element: <ModelPage /> },
       { path: 'learn/:id', element: <Suspense fallback={<Loading />}><LessonPage /></Suspense> },
       { path: 'you', element: <YouPage /> },
+      { path: 'listen', element: <Suspense fallback={<Loading />}><ListenIndex /></Suspense> },
+      { path: 'listen/:id', element: <Suspense fallback={<Loading />}><ListenPage /></Suspense> },
+      { path: 'journey', element: <Navigate to="/journey/winter-round" replace /> },
+      { path: 'journey/:id', element: <Suspense fallback={<Loading />}><JourneyPage /></Suspense> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

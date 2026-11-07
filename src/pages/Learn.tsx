@@ -29,6 +29,17 @@ export function LearnPage() {
     <div>
       <h1>Learn by doing</h1>
       <p className="mt-2 max-w-[62ch] text-[1.1rem] text-ink-2">Short pieces you play rather than read. Each one ends by showing the same idea at work in the Portland simulation right now.</p>
+      <section className="panel mt-6 grid gap-4 p-5 md:grid-cols-[1fr_auto] md:items-center" aria-labelledby="listen-h">
+        <div>
+          <div className="font-display text-[0.9rem] text-ink-3">Listening session · Chapter 1</div>
+          <h2 id="listen-h" className="mt-1 !text-[1.4rem]">The winter round</h2>
+          <p className="mt-1 max-w-[60ch] text-ink-2">A kitchen wearing out, a duplex short of heating money, a house waiting for its paperwork, and a fund that cannot pay for all of it. Three invented neighbours and Blue talk it through; you choose, then see what follows.</p>
+        </div>
+        <div className="flex flex-wrap gap-2 md:flex-col">
+          <Link to="/journey/winter-round" className="btn-primary">Start the guided journey</Link>
+          <Link to="/listen/winter-round" className="btn-secondary">Just listen</Link>
+        </div>
+      </section>
       <div className="mt-6 grid gap-3 md:grid-cols-3">
         {LESSONS.map((l, i) => (
           <article key={l.id} className="obj flex flex-col p-4">
@@ -93,6 +104,9 @@ function LessonMark({ i }: { i: number }) {
       {i === 0 && [10, 18, 6, 22].map((h, k) => <rect key={k} x={4 + k * 13} y={26 - h} width="9" height={h} rx="2" fill={k === 2 ? '#6f3f7a' : '#c9d2cf'} />)}
       {i === 1 && [0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={28 + Math.cos((k / 6) * Math.PI * 2) * 11} cy={14 + Math.sin((k / 6) * Math.PI * 2) * 11} r="3.4" fill="none" stroke="#1e5bd6" strokeWidth="1.8" />)}
       {i === 2 && <>{[0, 1, 2, 3, 4].map((k) => <rect key={k} x={2 + k * 7} y={4} width="5" height="5" rx="1" fill="#b07a12" />)}<path d="M18 11 L28 20" stroke="#7c8a88" /><rect x="22" y="18" width="16" height="9" rx="2" fill="none" stroke="#1f2b29" strokeWidth="1.5" /></>}
+      {i === 3 && <>{[0, 1, 2, 3].map((k) => <rect key={k} x={6 + k * 12} y={8} width="8" height="14" rx="2" fill={k < 2 ? '#4a7a44' : '#c9d2cf'} />)}<line x1="2" x2="54" y1="24" y2="24" stroke="#1f2b29" strokeDasharray="3 2" /></>}
+      {i === 4 && [16, 22, 9, 26, 12].map((h, k) => <rect key={k} x={4 + k * 10} y={26 - Math.min(h, 14)} width="7" height={Math.min(h, 14)} rx="1.5" fill={k === 3 ? '#6f3f7a' : '#1e5bd6'} />)}
+      {i === 5 && <><rect x="4" y="12" width="12" height="3" rx="1.5" fill="#4a5957" /><circle cx="28" cy="14" r="5" fill="#4a7a44" /><rect x="40" y="9" width="10" height="10" rx="2" fill="#b07a12" /></>}
     </svg>
   );
 }
@@ -185,7 +199,7 @@ export function ModelPage() {
         <Section key={g} title={GROUP_LABEL[g]}>
           <ul className="divide-y divide-rule border-y border-rule">
             {Object.values(ASSUMPTIONS).filter((a) => a.group === g).map((a) => (
-              <li key={a.key} className="grid gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[1fr_auto]">
+              <li key={a.key} id={a.key} className="grid scroll-mt-24 gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[1fr_auto]">
                 <div>
                   <div className="font-display font-semibold">{a.label}</div>
                   <div className="text-[0.95rem] text-ink-2">{a.why}</div>

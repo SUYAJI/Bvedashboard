@@ -1,6 +1,8 @@
 // The futures lab: face a real allocation decision, build alternatives, run them
 // forward on the same world with the same luck, and see why they differ.
 
+import { explainFutureComparison } from '../sim/explain.ts';
+import { ExplanationView } from '../app/Explain.tsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,74 +13,13 @@ import { runFuture, explain, METRICS, type FutureSpec, type FutureResult, type W
 import { SCENARIOS, scenarioWorld, EXPERIMENTS } from '../sim/scenarios.ts';
 import { weekLabel } from '../sim/calendar.ts';
 import { LineChart, Tabs, BasisTag } from '../app/econ-ui.tsx';
-import { Section, Empty, money } from '../app/ui.tsx';
+import { Section, Empty, money, Orb } from '../app/ui.tsx';
 import { Vessel } from './Economy.tsx';
+import { preset, cleanLines, PRESETS, type Lines } from '../sim/drafts.ts';
 
 const COLORS = ['#1f2b29', '#1e5bd6', '#c58a1b', '#6f3f7a', '#4a7a44'];
 const KIND_LABEL: Record<string, string> = { build: 'Finish a stage', materials: 'Buy materials', operate: 'Running costs', repair: 'Repairs', 'winter-food': 'Winter food', match: 'Pledge matching' };
 
-type Lines = Record<Id, number>;
-
-function preset(kind: string, props: FundProposal[], spendable: number, panel: Lines, members: Lines = panel): Lines {
-  if (kind === 'panel') return { ...panel };
-  if (kind === 'members') return { ...members };
-  if (kind === 'keep') return {};
-  if (kind === 'even') {
-    const total = props.reduce((s, p) => s + p.amount, 0);
-    const k = Math.min(1, spendable / Math.max(1, total));
-    return Object.fromEntries(props.map((p) => [p.id, Math.floor((p.amount * k) / 10) * 10]));
-  }
-  if (kind === 'essentials') {
-    // Share the money evenly across essential requests (each capped at its ask),
-    // so no single request swallows the round. Nothing else gets funded.
-    const ess = props.filter((p) => p.essential);
-    const out: Lines = {};
-    let left = spendable;
-    let open = ess.slice();
-    while (left >= 10 && open.length) {
-      const share = Math.max(10, Math.floor(left / open.length / 10) * 10);
-      const next: FundProposal[] = [];
-      for (const p of open) {
-        const give = Math.min(share, p.amount - (out[p.id] ?? 0), left);
-        if (give <= 0) continue;
-        out[p.id] = (out[p.id] ?? 0) + give;
-        left -= give;
-        if (out[p.id] < p.amount) next.push(p);
-      }
-      open = next;
-    }
-    return out;
-  }
-  const rank = (p: FundProposal) => {
-    if (kind === 'build') return p.kind === 'build' || p.kind === 'materials' ? 0 : p.kind === 'match' ? 5 : 10;
-    if (kind === 'running') return p.kind === 'operate' || p.kind === 'repair' || p.kind === 'winter-food' ? 0 : 10;
-    return 0;
-  };
-  const out: Lines = {};
-  let left = spendable;
-  for (const p of props.slice().sort((a, b) => rank(a) - rank(b) || a.amount - b.amount)) {
-    if (rank(p) >= 10 || left <= 0) continue;
-    const a = Math.min(p.amount, left);
-    if (a >= Math.min(p.amount, 40)) {
-      out[p.id] = a;
-      left -= a;
-    }
-  }
-  return out;
-}
-
-function cleanLines(l: Lines): Lines {
-  return Object.fromEntries(Object.entries(l).filter(([, v]) => v > 0).sort(([a], [b]) => a.localeCompare(b)));
-}
-
-const PRESETS: Array<{ id: string; label: string; what: string }> = [
-  { id: 'panel', label: 'The panel’s draft', what: 'What seven members drawn by lot would do: most value to them per dollar.' },
-  { id: 'essentials', label: 'Essentials first', what: 'Food, housing and care requests share the money evenly before anything else gets any.' },
-  { id: 'running', label: 'Keep places running', what: 'Running costs, repairs and winter food. Nothing new is built.' },
-  { id: 'build', label: 'Build for later', what: 'Finish stages and buy materials. Long-term over immediate.' },
-  { id: 'even', label: 'A bit for everyone', what: 'Every request funded at the same share.' },
-  { id: 'keep', label: 'Keep it all', what: 'Spend nothing this round. Everything carries to the next.' },
-];
 
 export function FuturesPage() {
   const { world, me } = usePlayer();
@@ -147,8 +88,11 @@ function Decision({ base, own, scenario }: { base: World; own: boolean; scenario
   const f = fundAvailable(base);
   const panel = useMemo(() => (round ? panelDraft(base, round, f.spendable) : {}), [base, round, f.spendable]);
   const members = useMemo(() => (round ? membersDraft(base, round, f.spendable) : {}), [base, round, f.spendable]);
-  const [lines, setLines] = useState<Lines>(() => (round?.playerDraft && own ? { ...round.playerDraft } : { ...panel }));
-  const [presetId, setPresetId] = useState<string>(round?.playerDraft && own ? 'mine' : 'panel');
+  // Arriving from a listening session or the guided journey: start from the listener's choice.
+  const fromDraft = !own && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('draft') : null;
+  const fromPreset = fromDraft && PRESETS.some((p) => p.id === fromDraft) ? fromDraft : null;
+  const [lines, setLines] = useState<Lines>(() => (round?.playerDraft && own ? { ...round.playerDraft } : fromPreset && round ? preset(fromPreset, round.proposals, f.spendable, panel, members) : { ...panel }));
+  const [presetId, setPresetId] = useState<string>(round?.playerDraft && own ? 'mine' : fromPreset ?? 'panel');
   const [horizon, setHorizon] = useState(scenario?.horizon ?? 12);
   const [futures, setFutures] = useState<FutureSpec[]>(() => {
     if (!round) return [];
@@ -156,11 +100,23 @@ function Decision({ base, own, scenario }: { base: World; own: boolean; scenario
     const ess = preset('essentials', round.proposals, f.spendable, panel);
     if (JSON.stringify(ess) !== JSON.stringify(panel)) list.push({ id: 'essentials', label: 'Essentials first', kind: 'draft', draft: ess, color: COLORS[1] });
     list.push({ id: 'build', label: 'Build for later', kind: 'draft', draft: preset('build', round.proposals, f.spendable, panel), color: COLORS[2] });
+    if (fromPreset && fromPreset !== 'panel') {
+      const label = `Your choice: ${PRESETS.find((p) => p.id === fromPreset)!.label.toLowerCase()}`;
+      const already = list.find((x) => x.id === fromPreset);
+      if (already) already.label = label;
+      else list.push({ id: `listen-${fromPreset}`, label, kind: 'draft', draft: preset(fromPreset, round.proposals, f.spendable, panel, members), color: COLORS[3] });
+    }
     return list;
   });
   const { results, running, run } = useRunner();
   const [metric, setMetric] = useState<keyof WeekMetrics>('meals');
-  const [cmp, setCmp] = useState<[string, string]>(['panel', futures[1]?.id ?? 'panel']);
+  const [cmp, setCmp] = useState<[string, string]>(['panel', futures.find((x) => x.id.startsWith('listen-'))?.id ?? futures.find((x) => x.id === fromPreset)?.id ?? futures[1]?.id ?? 'panel']);
+
+  // Arriving with a choice already made: run the comparison straight away (it is computation only, no sound).
+  useEffect(() => {
+    if (fromPreset && round && futures.length >= 2) run(base, futures, horizon);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!round) return <Empty title="No allocation round is open">The Cooperation Fund is switched off in this world.</Empty>;
   const total = draftTotal(lines);
@@ -276,7 +232,7 @@ function Decision({ base, own, scenario }: { base: World; own: boolean; scenario
       {res.length >= 2 && !running && (
         <Results base={base} res={res} metric={metric} setMetric={setMetric} cmp={cmp} setCmp={setCmp} own={own} onSubmit={submit} />
       )}
-      {!res.length && !running && <p className="mt-4 text-ink-3">Add at least one draft of your own, then run the futures.</p>}
+      {!res.length && !running && <p className="mt-4 text-ink-3">{futures.length < 2 ? 'Add at least one draft of your own, then run the futures.' : 'Run the futures to see where each draft leads.'}</p>}
     </div>
   );
 }
@@ -285,7 +241,7 @@ function Results({ base, res, metric, setMetric, cmp, setCmp, own, onSubmit }: {
   const m = METRICS.find((x) => x.key === metric)!;
   const a = res.find((x) => x.spec.id === cmp[0]) ?? res[0];
   const b = res.find((x) => x.spec.id === cmp[1] && x.spec.id !== a.spec.id) ?? res.find((x) => x.spec.id !== a.spec.id)!;
-  const why = useMemo(() => explain(a, b, base), [a, b, base]);
+  const blueX = useMemo(() => explainFutureComparison(base, a, b), [a, b, base]);
   const rows: Array<{ label: string; get: (r: FutureResult) => number; fmt?: (v: number) => string; better: 'up' | 'down' }> = [
     { label: 'Meals shared', get: (r) => r.totals.meals, better: 'up' },
     { label: 'Room-weeks lived in', get: (r) => r.totals.roomWeeks, better: 'up' },
@@ -335,7 +291,7 @@ function Results({ base, res, metric, setMetric, cmp, setCmp, own, onSubmit }: {
         </div>
       </Section>
 
-      <Section title="Why they differ" lead="Built from the two runs' own records: the money, each place's weekly record and what held it back, and the rounds that followed.">
+      <Section title="Why they differ" lead="Blue explains from the two runs’ own records: the money, each place’s weekly record and what held it back, and the rounds that followed.">
         <div className="panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-[0.92rem]">
             Compare
@@ -343,9 +299,10 @@ function Results({ base, res, metric, setMetric, cmp, setCmp, own, onSubmit }: {
             with
             <select className="field w-auto" value={b.spec.id} onChange={(e) => setCmp([a.spec.id, e.target.value])} aria-label="Second future">{res.filter((r) => r.spec.id !== a.spec.id).map((r) => <option key={r.spec.id} value={r.spec.id}>{r.spec.label}</option>)}</select>
           </div>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-ink-2">
-            {why.slice(0, 7).map((t, i) => <li key={i}>{t}</li>)}
-          </ol>
+          <div className="mt-4 flex items-start gap-3">
+            <Orb size={28} />
+            <div className="min-w-0 flex-1"><ExplanationView x={blueX} /></div>
+          </div>
         </div>
       </Section>
 

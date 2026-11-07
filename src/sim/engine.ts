@@ -530,6 +530,7 @@ function tick(w: World) {
   const effects = activeEffects(w);
   w.week += 1;
   w.spoiledThisWeek = 0;
+  w.eatenThisWeek = 0;
   w.flows = w.flows.filter((f) => f.week >= w.week - 3);
   const summary: string[] = [];
   const avail = availability(w.week);
@@ -559,6 +560,16 @@ function tick(w: World) {
     const isOrg = pr.ownerId.startsWith('org-');
     if (!isOrg) link(w, 'goods', 'src:grown', endGroup(groupOf(w, pr.ownerId, 'goods')), n);
     addExchange(w, { fromId: pr.ownerId, toId: pr.ownerId, kind: 'harvest', category: ITEMS[pr.item].category, amount: n, unit: 'items', item: pr.item, note: 'harvest' });
+  }
+  // Households eat some of the produce they hold (grown or received) before anything is shared.
+  for (const person of w.people) {
+    const have = stockOf(w, person.id, 'produce');
+    const eat = Math.min(have, A.householdProduce);
+    if (eat <= 0) continue;
+    stockAdd(w, person.id, 'produce', -eat);
+    goodsDestroyed(w, 'produce', eat);
+    link(w, 'goods', groupOf(w, person.id, 'goods'), 'end:eaten', eat);
+    w.eatenThisWeek = (w.eatenThisWeek ?? 0) + eat;
   }
   // Surplus is shared: organisations send it on every week, simulated gardeners usually.
   for (const pr of w.producers) {

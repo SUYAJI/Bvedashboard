@@ -432,6 +432,8 @@ export interface Snapshot {
   housed: number;
   storehouse: number;
   spoiled: number;
+  /** Produce eaten at home this week (household use). */
+  eaten?: number;
   value: number;
   fund?: number;
   creditsOut?: number;
@@ -545,6 +547,8 @@ export interface World {
   /** Projects that grew out of others, keyed so each spawns once. */
   spawned: string[];
   spoiledThisWeek: number;
+  /** Produce eaten at home by households this week. */
+  eatenThisWeek?: number;
   player?: PlayerProfile;
   counter: number;
   // ---- the cooperative economy (model v3) ----

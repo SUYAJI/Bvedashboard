@@ -38,7 +38,7 @@ function Welcome() {
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link to="/arrive" className="btn-primary">Arrive in Portland</Link>
-          <Link to="/economy/futures?scenario=winter-round" className="btn-secondary">Try the winter decision</Link>
+          <Link to="/journey/winter-round" className="btn-secondary">Follow the winter round</Link>
           <Link to="/places" className="btn-quiet">Look around first</Link>
         </div>
         <dl className="mt-10 space-y-5">
