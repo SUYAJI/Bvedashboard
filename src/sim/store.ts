@@ -7,7 +7,8 @@ import type { World, Action } from './types.ts';
 import { generateWorld } from './world/generate.ts';
 import { applyAction } from './engine.ts';
 
-const KEY = 'bluevoice.v1';
+const KEY = 'bluevoice.v2';
+const OLD_KEYS = ['bluevoice.v1'];
 const DEFAULT_SEED = 2018;
 
 interface Saved {
@@ -30,6 +31,7 @@ function replay(seed: number, actions: Action[]): World {
 function load(): State {
   let saved: Saved | null = null;
   try {
+    for (const k of OLD_KEYS) if (typeof localStorage !== 'undefined' && localStorage.getItem(k)) localStorage.removeItem(k);
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
     if (raw) saved = JSON.parse(raw) as Saved;
   } catch {
@@ -81,8 +83,26 @@ export function newSeed() {
 /** The world as it would be if the player had only arrived and watched. */
 export function counterfactual(): World | null {
   if (!state.world.player) return null;
-  const passive = state.actions.filter((a) => a.type === 'arrive' || a.type === 'advance-week' || a.type === 'set-archetype' || a.type === 'set-permission');
+  const passive = state.actions.filter((a) => a.type === 'arrive' || a.type === 'advance-week' || a.type === 'set-archetype' || a.type === 'set-permission' || a.type === 'post' || a.type === 'withdraw-posting');
   return replay(state.seed, passive);
+}
+
+/** Dispatch several actions as one change (e.g. advancing four weeks). */
+export function dispatchMany(actions: Action[]): number {
+  let world = state.world;
+  const applied: Action[] = [];
+  for (const a of actions) {
+    const next = applyAction(world, a);
+    if (next !== world) {
+      world = next;
+      applied.push(a);
+    }
+  }
+  if (!applied.length) return 0;
+  state = { ...state, world, actions: [...state.actions, ...applied], version: state.version + 1 };
+  persist();
+  emit();
+  return applied.length;
 }
 
 export function getState() {

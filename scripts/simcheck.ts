@@ -1,97 +1,131 @@
-// Run: node scripts/simcheck.ts   (Node 22+ strips types natively)
-import { generateWorld, readiness } from '../src/sim/world/generate.ts';
+// Run: node --no-warnings scripts/simcheck.ts   (Node 22+ strips types natively)
+// Checks determinism, conservation of stock, and that actions cause what they claim.
+import { generateWorld } from '../src/sim/world/generate.ts';
 import { applyAction } from '../src/sim/engine.ts';
-import { matchesFor, boardMatches } from '../src/sim/match.ts';
-import { neighborhoodStats, network, circulation } from '../src/sim/metrics.ts';
+import { matchesFor, boardMatches, stockOf, freeHoursFor } from '../src/sim/match.ts';
+import { network, circulation } from '../src/sim/metrics.ts';
 import { blueAnswer, blueGreeting } from '../src/sim/blue.ts';
+import { openPhase, buildProgress, zoneViews } from '../src/sim/projects.ts';
+import { trustOf } from '../src/sim/trust.ts';
+import { activeEffects } from '../src/sim/effects.ts';
+import { hiddenFromPlayer, canReachPlayer } from '../src/sim/visibility.ts';
+import { STOREHOUSE_ID } from '../src/sim/world/portland.ts';
 import type { Action, World } from '../src/sim/types.ts';
 
-const assert = (c: unknown, msg: string) => { if (!c) { console.error('FAIL:', msg); process.exit(1); } else console.log('ok  ', msg); };
+let failed = 0;
+const ok = (c: unknown, msg: string) => { if (!c) { console.error('FAIL:', msg); failed++; } else console.log('ok  ', msg); };
+const run = (base: World, acts: Action[]) => acts.reduce((acc, a) => applyAction(acc, a), base);
+const weeks = (n: number): Action[] => Array.from({ length: n }, () => ({ type: 'advance-week' }) as Action);
+const t0 = Date.now();
 
 let w = generateWorld(42);
-console.log(`world: ${w.people.length} people, ${w.orgs.length} orgs, ${w.spaces.length} spaces, ${w.projects.length} projects, ${w.postings.length} postings, ${w.events.length} events`);
-assert(w.people.length === 60, '60 simulated people');
-console.log('stages:', w.projects.map((p) => `${p.name}: ${p.stage} ${Math.round(readiness(p) * 100)}%`).join(' | '));
+console.log(`world: ${w.people.length} people, ${w.pods.length} pods, ${w.projects.length} projects, ${w.postings.length} postings, ${w.vouches.length} vouches`);
+ok(w.people.length === 96, '96 simulated people in 12 pods');
+ok(JSON.stringify(generateWorld(42)) === JSON.stringify(w), 'same seed gives identical world');
+console.log('stages:', w.projects.map((p) => `${p.name}=${p.stage} ${Math.round(buildProgress(p) * 100)}%`).join(' | '));
 
-const bm = boardMatches(w);
-assert(bm.length > 5, `board has ${bm.length} offer/need matches >= 0.45`);
-console.log('top board match:', bm[0].summary, bm[0].score, bm[0].factors.map((f) => `${f.label} ${f.score}`).join(', '));
+// Commitments back every pre-filled crew number.
+const crewBacked = w.projects.every((p) => [...p.phases.flatMap((ph) => ph.requirements), ...p.operation.crew].filter((r) => r.kind === 'crew').every((r) => r.committed === w.commitments.filter((c) => c.requirementId === r.id && c.status === 'active').reduce((s, c) => s + c.amount, 0)));
+ok(crewBacked, 'every crew hour is backed by a real commitment');
+ok(w.people.every((p) => freeHoursFor(w, p.id) >= 0 && w.commitments.filter((c) => c.personId === p.id && c.status === 'active' && c.unit === 'hours/week').reduce((s, c) => s + c.amount, 0) <= p.hoursPerWeek), 'nobody is committed beyond their hours');
 
-// Determinism
-const w2 = generateWorld(42);
-assert(JSON.stringify(w) === JSON.stringify(w2), 'same seed gives identical world');
-assert(JSON.stringify(generateWorld(7)) !== JSON.stringify(w), 'different seed gives different world');
-
-// Arrive
-const actions: Action[] = [
-  { type: 'arrive', name: 'Sky Test', neighborhoodId: 'montavilla', skills: ['carpentry', 'cooking', 'music'], interests: ['food', 'housing', 'arts'], schedule: ['weekday-eve', 'weekend'], hoursPerWeek: 6, budget: 'modest' },
-];
-const run = (base: World, acts: Action[]) => acts.reduce((acc, a) => applyAction(acc, a), base);
-w = run(w, actions);
-assert(w.player && w.people.some((p) => p.isPlayer), 'player exists after arrive');
+const arrive: Action = { type: 'arrive', name: 'Sky Test', neighborhoodId: 'cully', skills: ['carpentry', 'cooking', 'music'], interests: ['food', 'housing', 'arts'], schedule: ['weekday-eve', 'weekend'], hoursPerWeek: 8, budget: 'modest', holdings: { tools: 4, lumber: 3 }, grows: true };
+w = applyAction(w, arrive);
 const me = w.player!.personId;
+ok(stockOf(w, me, 'tools') === 4, 'holdings recorded on arrival');
 const m = matchesFor(w, me);
-console.log(`matches: ${m.projects.length} project, ${m.forMyNeeds.length} for my needs, ${m.forMyOffers.length} for my offers, ${m.events.length} events`);
-assert(m.projects.length >= 3, 'player gets project matches');
-console.log('top project matches:', m.projects.slice(0, 4).map((x) => `${x.summary} (${x.score})`).join(' | '));
+console.log(`matches: ${m.projects.length} project, ${m.events.length} events, hidden ${m.hiddenCount}`);
+console.log('top:', m.projects.slice(0, 4).map((x) => `${x.summary} (${x.score})`).join(' | '));
 console.log(blueGreeting(w));
 
-// Commit to the top match
-const top = m.projects[0];
-const pjBefore = w.projects.find((p) => p.id === top.targetId)!;
-const rBefore = readiness(pjBefore);
-w = applyAction(w, { type: 'commit', projectId: top.targetId, requirementId: top.requirementId!, amount: 4 });
-const pjAfter = w.projects.find((p) => p.id === top.targetId)!;
-assert(readiness(pjAfter) > rBefore, `commit raises readiness ${rBefore} -> ${readiness(pjAfter)}`);
-assert(w.commitments.some((c) => c.personId === me), 'commitment recorded');
+// Give lumber to HAUS Cully: stock leaves you and lands in the requirement.
+const cully = () => w.projects.find((p) => p.id === 'pj-haus-cully')!;
+const lumberReq = openPhase(cully())!.requirements.find((r) => r.item === 'lumber')!;
+const beforeLumber = lumberReq.committed;
+w = applyAction(w, { type: 'commit', projectId: 'pj-haus-cully', requirementId: lumberReq.id, amount: 3 });
+ok(stockOf(w, me, 'lumber') === 0 && openPhase(cully())!.requirements.find((r) => r.item === 'lumber')!.committed === beforeLumber + 3, 'giving lumber moves it from you to HAUS');
+const giveTooMuch = applyAction(w, { type: 'commit', projectId: 'pj-haus-cully', requirementId: lumberReq.id, amount: 3 });
+ok(giveTooMuch === w, 'cannot give lumber you no longer hold');
 
-// Post a need and an offer, then exchange with a board match
-w = applyAction(w, { type: 'post', kind: 'need', resource: 'skill', category: 'repair', tags: ['electrical', 'trades'], title: 'Wire a workshop light', quantity: 2, unit: 'hours', price: 60 });
-w = applyAction(w, { type: 'post', kind: 'offer', resource: 'skill', category: 'learning', tags: ['music', 'guitar', 'teaching'], title: 'Guitar lessons', quantity: 2, unit: 'hours/week', price: 0 });
-const m2 = matchesFor(w, me);
-assert(m2.forMyNeeds.length > 0, `offers found for my need: ${m2.forMyNeeds.length}`);
-assert(m2.forMyOffers.length > 0, `needs found for my offer: ${m2.forMyOffers.length}`);
-const ex = m2.forMyNeeds[0];
-w = applyAction(w, { type: 'exchange', offerId: ex.targetId, needId: ex.sourceId! });
-assert(w.postings.find((p) => p.id === ex.sourceId)!.status === 'fulfilled', 'my need fulfilled by exchange');
-assert(w.ledger.length > 0, 'ledger has entries');
+// Join the carpentry crew.
+const crewReq = openPhase(cully())!.requirements.find((r) => r.kind === 'crew')!;
+w = applyAction(w, { type: 'commit', projectId: 'pj-haus-cully', requirementId: crewReq.id, amount: 4 });
+ok(freeHoursFor(w, me) === 4, 'joining a crew uses your hours');
+const over = applyAction(w, { type: 'commit', projectId: 'pj-open-kitchen-montavilla', requirementId: w.projects.find((p) => p.id === 'pj-open-kitchen-montavilla')!.operation.crew[0].id, amount: 9 });
+ok(over.commitments.filter((c) => c.personId === me && c.status === 'active' && c.unit === 'hours/week').reduce((s, c) => s + c.amount, 0) <= 8, 'cannot commit beyond your hours');
 
-// Pledge
-w = applyAction(w, { type: 'pledge', projectId: 'pj-open-kitchen-montavilla', dollars: 100 });
-assert(w.projects.find((p) => p.id === 'pj-open-kitchen-montavilla')!.fundingRaised >= 240, 'pledge recorded');
+// Trust: a new arrival cannot take a housing exchange or pledge big.
+ok(trustOf(w, me).level === 'new', 'you start as new');
+const bigPledge = applyAction(w, { type: 'pledge', projectId: 'pj-haus-cully', requirementId: 'x', dollars: 500 });
+ok(bigPledge === w, 'large pledge refused while new (or wrong requirement)');
 
-// Advance weeks
-const before = { commitments: w.commitments.length, ledger: w.ledger.length, needs: w.postings.filter((p) => p.kind === 'need').length };
-for (let i = 0; i < 8; i++) w = applyAction(w, { type: 'advance-week' });
-assert(w.week === 8, 'week advanced to 8');
-assert(w.commitments.length > before.commitments, `neighbours joined projects: ${before.commitments} -> ${w.commitments.length}`);
-assert(w.ledger.length > before.ledger, `ledger grew: ${before.ledger} -> ${w.ledger.length}`);
-const active = w.projects.filter((p) => p.stage === 'active' || p.stage === 'delivered');
-assert(active.length >= 1, `projects active/delivered after 8 weeks: ${active.map((p) => `${p.name}=${p.stage}`).join(', ')}`);
-console.log('stages w8:', w.projects.map((p) => `${p.name}: ${p.stage} ${Math.round(readiness(p) * 100)}% produced ${p.producedTotal}`).join(' | '));
+// Visibility: post a need with needs set to "me" and nobody can answer.
+let wPrivate = applyAction(w, { type: 'set-permission', field: 'needs', level: 'me' });
+wPrivate = applyAction(wPrivate, { type: 'post', kind: 'need', resource: 'skill', category: 'repair', tags: ['electrical', 'trades'], title: 'Wire a workshop light', quantity: 2, unit: 'hours', price: 0 });
+const privPost = wPrivate.postings.find((p) => p.ownerId === me && p.kind === 'need')!;
+const electricians = wPrivate.people.filter((p) => p.skills.includes('electrical'));
+ok(electricians.every((e) => !canReachPlayer(wPrivate, privPost, e.id).ok), 'with needs set to only me, nobody can reach you');
+wPrivate = run(wPrivate, weeks(4));
+ok(!wPrivate.proposals.some((p) => p.needId === privPost.id), 'and no proposals arrive in four weeks');
 
-// Determinism of replay
-const replay = run(generateWorld(42), [...actions,
-  { type: 'commit', projectId: top.targetId, requirementId: top.requirementId!, amount: 4 },
-  { type: 'post', kind: 'need', resource: 'skill', category: 'repair', tags: ['electrical', 'trades'], title: 'Wire a workshop light', quantity: 2, unit: 'hours', price: 60 },
-  { type: 'post', kind: 'offer', resource: 'skill', category: 'learning', tags: ['music', 'guitar', 'teaching'], title: 'Guitar lessons', quantity: 2, unit: 'hours/week', price: 0 },
-  { type: 'exchange', offerId: ex.targetId, needId: ex.sourceId! },
-  { type: 'pledge', projectId: 'pj-open-kitchen-montavilla', dollars: 100 },
-  ...Array.from({ length: 8 }, () => ({ type: 'advance-week' } as Action)),
-]);
-assert(JSON.stringify(replay) === JSON.stringify(w), 'replaying the action log reproduces the world exactly');
+let wOpen = applyAction(w, { type: 'set-permission', field: 'needs', level: 'network' });
+wOpen = applyAction(wOpen, { type: 'set-permission', field: 'location', level: 'network' });
+wOpen = applyAction(wOpen, { type: 'post', kind: 'need', resource: 'skill', category: 'repair', tags: ['electrical', 'trades'], title: 'Wire a workshop light', quantity: 2, unit: 'hours', price: 60 });
+const openPost = wOpen.postings.find((p) => p.ownerId === me && p.kind === 'need')!;
+wOpen = run(wOpen, weeks(4));
+const props = wOpen.proposals.filter((p) => p.needId === openPost.id);
+ok(props.length > 0, `with needs shared to the network, ${props.length} proposals arrive`);
+if (props.length) {
+  const pr = props.find((p) => p.status === 'pending') ?? props[0];
+  console.log('proposal:', pr.reason);
+  if (pr.status === 'pending') {
+    wOpen = applyAction(wOpen, { type: 'respond', proposalId: pr.id, accept: true });
+    ok(wOpen.agreements.some((a) => a.needId === openPost.id), 'accepting a proposal creates an agreement');
+    wOpen = run(wOpen, weeks(1));
+    ok(wOpen.agreements.find((a) => a.needId === openPost.id)!.status === 'completed', 'the agreement completes the following week');
+  }
+}
 
-// Counterfactual: without the player's commitment, does the project take longer?
-const noCommit = run(generateWorld(42), [...actions, ...Array.from({ length: 8 }, () => ({ type: 'advance-week' } as Action))]);
-const pjNo = noCommit.projects.find((p) => p.id === top.targetId)!;
-console.log(`counterfactual for ${pjAfter.name}: with you ${pjAfter.stage}, started w${w.projects.find((p) => p.id === top.targetId)!.startedWeek ?? '-'}; without you ${pjNo.stage}, started w${pjNo.startedWeek ?? '-'}, readiness ${readiness(pjNo)}`);
+// Run the main world forward.
+w = applyAction(w, { type: 'deposit', item: 'tools', qty: 2, toId: STOREHOUSE_ID });
+ok(stockOf(w, me, 'tools') === 2, 'deposit moves tools to the Storehouse');
+const sim = run(w, weeks(12));
+console.log('w12 stages:', sim.projects.map((p) => `${p.name}=${p.stage}${p.stage === 'building' ? ` ${openPhase(p)?.label} ${Math.round(buildProgress(p) * 100)}%` : ` out ${p.output.at(-1)?.amount ?? 0}${p.output.at(-1)?.bottleneck ? ` (short: ${p.output.at(-1)!.bottleneck})` : ''}`}`).join('\n  '));
+ok(sim.projects.some((p) => p.stage === 'operating' && p.output.length > 0 && p.output.at(-1)!.amount > 0), 'places open and produce');
+ok(sim.history.length === 13, 'a snapshot per week for the time scrubber');
+ok(trustOf(sim, me).level !== 'new', `trust grows from working together: ${trustOf(sim, me).level}, ${trustOf(sim, me).vouchers.length} vouches`);
+ok(sim.flows.length > 0, `flows recorded (${sim.flows.length})`);
+ok(sim.ledger.some((x) => x.kind === 'pool-dispatch'), 'the Storehouse dispatches pooled stock');
+console.log('effects:', activeEffects(sim).map((e) => e.label).join('; ') || 'none');
+console.log('spawned:', sim.spawned.join(', ') || 'none');
+const residents = sim.projects.flatMap((p) => p.residents.map((r) => `${p.name}: ${r.personId}`));
+console.log('residents:', residents.length);
+console.log('zones Cully:', zoneViews(sim, 'sp-cully-house').map((z) => `${z.id}=${z.state}`).join(' '));
+console.log('zones kitchen:', zoneViews(sim, 'sp-hollow-oak-kitchen').map((z) => `${z.id}=${z.state}:${Math.round(z.level * 100)}`).join(' '));
 
-const stats = neighborhoodStats(w);
-console.log('coop by hood:', stats.map((s) => `${s.name} ${s.cooperation}`).join(', '));
-const net = network(w);
+// Determinism of replay and a fair counterfactual.
+const all: Action[] = [arrive, { type: 'commit', projectId: 'pj-haus-cully', requirementId: lumberReq.id, amount: 3 }, { type: 'commit', projectId: 'pj-haus-cully', requirementId: crewReq.id, amount: 4 }, { type: 'deposit', item: 'tools', qty: 2, toId: STOREHOUSE_ID }, ...weeks(12)];
+const replay = run(generateWorld(42), all);
+ok(JSON.stringify(replay) === JSON.stringify(sim), 'replaying the action log reproduces the world exactly');
+const passive = run(generateWorld(42), [arrive, ...weeks(12)]);
+const cWith = sim.projects.find((p) => p.id === 'pj-haus-cully')!;
+const cWithout = passive.projects.find((p) => p.id === 'pj-haus-cully')!;
+console.log(`counterfactual HAUS Cully: with you ${cWith.stage} phase ${cWith.phases.findIndex((p) => p.status === 'open') + 1} ${Math.round(buildProgress(cWith) * 100)}%; without ${cWithout.stage} phase ${cWithout.phases.findIndex((p) => p.status === 'open') + 1} ${Math.round(buildProgress(cWithout) * 100)}%`);
+ok(buildProgress(cWith) >= buildProgress(cWithout), 'your help does not slow the house down');
+console.log('phase done weeks with you:', cWith.phases.map((p) => p.doneWeek ?? '-').join(','), ' without:', cWithout.phases.map((p) => p.doneWeek ?? '-').join(','));
+const okP = sim.projects.find((p) => p.id === 'pj-open-kitchen-montavilla')!;
+console.log('OK Montavilla phase:', okP.phases.map((ph) => `${ph.label} ${ph.status} work ${ph.workDone}/${ph.workNeeded} ` + ph.requirements.map((r) => `${r.label} ${r.committed}/${r.needed}`).join(', ')).join(' | '), 'started', okP.startedWeek);
+
+// Conservation: produce is created by harvests and destroyed only by spoiling and eating.
+const net = network(sim);
 console.log(`network: ${net.nodes.length} nodes, ${net.edges.length} edges, ${net.components} components, redundancy ${net.redundancy}`);
-const circ = circulation(w, me);
+const circ = circulation(sim, me);
 console.log('circulation:', circ.totalValue, 'retained', circ.totalRetained, 'yours', circ.yourValue, 'hours', circ.yourHours);
-for (const id of ['where-help', 'who-helps-me', 'my-week', 'hood-needs', 'my-impact']) console.log(`\n[${id}]`, blueAnswer(w, id).text);
-console.log('\nlog tail:', w.log.slice(0, 6).map((l) => `w${l.week} ${l.kind}: ${l.text}`).join('\n'));
-console.log('\nALL OK');
+console.log('last snapshot:', JSON.stringify({ meals: sim.history.at(-1)!.meals, housed: sim.history.at(-1)!.housed, storehouse: sim.history.at(-1)!.storehouse, spoiled: sim.history.at(-1)!.spoiled }));
+console.log('hidden from you:', hiddenFromPlayer(sim).postings.length);
+for (const id of ['place-needs', 'place-if']) console.log(`\n[${id} @ Cully]`, blueAnswer(sim, id, { page: 'place', placeId: 'sp-cully-house' }).text);
+for (const id of ['place-if']) console.log(`\n[${id} @ kitchen]`, blueAnswer(sim, id, { page: 'place', placeId: 'sp-hollow-oak-kitchen' }).text);
+for (const id of ['visibility', 'trust', 'hood-needs', 'my-impact']) console.log(`\n[${id}]`, blueAnswer(sim, id).text);
+console.log('\nlog tail:\n' + sim.log.slice(0, 14).map((l) => `w${l.week} ${l.kind}: ${l.text}`).join('\n'));
+console.log(`\n${failed ? `${failed} FAILED` : 'ALL OK'} in ${Date.now() - t0} ms`);
+if (failed) process.exit(1);

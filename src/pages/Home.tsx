@@ -1,205 +1,191 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { usePlayer, useCounterfactual, dispatch } from '../sim/store.ts';
 import { matchesFor, freeHoursFor } from '../sim/match.ts';
-import { readiness } from '../sim/engine.ts';
-import { neighborhoodStats, circulation } from '../sim/metrics.ts';
-import { ProjectMatchCard, PostingCard, EventRow } from '../app/cards.tsx';
-import { Section, Empty, Meter, pct, hoodName, Stat, Orb, StageChip } from '../app/ui.tsx';
-import type { LogEntry } from '../sim/types.ts';
+import { buildProgress, lastOutput, openPhase } from '../sim/projects.ts';
+import { trustOf } from '../sim/trust.ts';
+import { circulation } from '../sim/metrics.ts';
+import { activeEffects } from '../sim/effects.ts';
+import type { LogEntry, World, Project } from '../sim/types.ts';
+import { ProjectMatchCard, PostingCard, ProposalCard, EventRow } from '../app/cards.tsx';
+import { PlacePlan } from '../app/PlacePlan.tsx';
+import { Atlas } from '../app/Atlas.tsx';
+import { Section, Empty, pct, Stat, Orb, StageChip, TrustBadge } from '../app/ui.tsx';
 
 export function HomePage() {
-  const { world, me } = usePlayer();
-  if (!me) return <Welcome />;
-  return <Dashboard />;
+  const { me } = usePlayer();
+  return me ? <Dashboard /> : <Welcome />;
 }
 
 function Welcome() {
   const { world } = usePlayer();
-  const stats = neighborhoodStats(world);
-  const openNeeds = stats.reduce((s, n) => s + n.openNeeds, 0);
-  const openOffers = stats.reduce((s, n) => s + n.openOffers, 0);
+  const navigate = useNavigate();
+  const snap = world.history[world.history.length - 1];
+  const open = world.postings.filter((p) => p.status === 'open');
+  const running = world.projects.filter((p) => p.stage === 'operating').length;
   return (
-    <div className="max-w-[760px]">
-      <h1>Say what you have. Say what you need. Blue introduces you.</h1>
-      <p className="mt-4 max-w-[62ch] text-[1.15rem] text-ink-2">
-        This is a working model of a cooperative community network, set in a fictional Portland. {world.people.length} simulated neighbours, {world.orgs.length} organisations and {world.projects.length} community
-        projects are already here, with {openNeeds} open needs and {openOffers} open offers between them. When you join, your choices change what happens next.
-      </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Link to="/arrive" className="btn-primary">
-          Arrive in Portland
-        </Link>
-        <Link to="/portland" className="btn-secondary">
-          Look around first
-        </Link>
+    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:items-start">
+      <div className="max-w-[640px]">
+        <h1>Say what you have. Say what you need. Blue introduces you.</h1>
+        <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">
+          A working model of a cooperative community network, set in a fictional Portland. {world.people.length} invented neighbours in twelve pods, {world.projects.length} places they are building or running, and {open.length} open offers and needs between them. When you arrive, what you give and ask for changes what happens next.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link to="/arrive" className="btn-primary">Arrive in Portland</Link>
+          <Link to="/places" className="btn-secondary">Look around first</Link>
+        </div>
+        <dl className="mt-10 space-y-5">
+          <div>
+            <dt className="font-display text-[1.05rem] font-semibold">Places that come alive</dt>
+            <dd className="mt-0.5 text-ink-2">An Open Kitchen in a church hall, a HAUS farmhouse built stage by stage, a tool library, the Storehouse. Each is drawn as a plan whose rooms fill in as people bring hours, things and money. {running ? `${running} already run.` : ''}</dd>
+          </div>
+          <div>
+            <dt className="font-display text-[1.05rem] font-semibold">Exchange with rules</dt>
+            <dd className="mt-0.5 text-ink-2">You decide who sees your skills and needs. Housing and care need trust, earned by working alongside people. Blue only ranks what you are allowed to see, and shows its reasons.</dd>
+          </div>
+          <div>
+            <dt className="font-display text-[1.05rem] font-semibold">Consequences that spread</dt>
+            <dd className="mt-0.5 text-ink-2">A running tool library speeds up building nearby. Childcare frees parents&rsquo; hours. A kitchen that works gets copied. The map replays it week by week.</dd>
+          </div>
+        </dl>
+        <p className="mt-10 text-[0.92rem] text-ink-3">Demonstration data and a proposed model. The people are invented, the numbers are estimates, every assumption is on the <Link to="/learn/model" className="underline">model page</Link>.</p>
       </div>
-      <div className="mt-10 grid gap-6 sm:grid-cols-3">
-        <div>
-          <h3>Offers and needs</h3>
-          <p className="mt-1 text-ink-2">Everyone lists what they can give and what they are looking for. Blue scores the fit, nearness, timing, budget and amount of every possible pairing, and shows its working.</p>
-        </div>
-        <div>
-          <h3>Projects</h3>
-          <p className="mt-1 text-ink-2">A shared kitchen, a tool library, a house turned into a workshop. Each asks for specific hours, things, space and money. When enough is committed it starts, and produces something you can count.</p>
-        </div>
-        <div>
-          <h3>The wider network</h3>
-          <p className="mt-1 text-ink-2">Each week, neighbours respond to what is moving. Projects that gather momentum attract more help. The map and the ledger show what your participation added up to.</p>
-        </div>
+      <div className="panel overflow-hidden p-2 sm:p-3">
+        <Atlas w={world} layer="coop" snap={snap} compact onPlace={(id) => navigate(`/places/${id}`)} showFlows={false} />
+        <p className="px-2 pb-1 pt-2 text-[0.88rem] text-ink-3">Neighbourhoods shaded by cooperation. Rings around places show how far each is from opening.</p>
       </div>
-      <p className="mt-10 text-[0.95rem] text-ink-3">
-        Everything here is demonstration data and a proposed model. The people are invented, the numbers are estimates, and every assumption is listed on the <Link to="/learn/model" className="underline">model page</Link>.
-      </p>
     </div>
   );
 }
 
+function placeLine(p: Project): string {
+  if (p.stage === 'building') return `${openPhase(p)?.label ?? 'Opening'}, ${pct(buildProgress(p))} to opening`;
+  if (p.stage === 'complete') return `Complete: ${p.producedTotal} ${p.operation.unit}`;
+  const out = lastOutput(p);
+  return out ? `${out.amount} ${p.operation.unit} last week${out.bottleneck ? `, short of ${out.bottleneck.toLowerCase()}` : ''}` : 'Opened, runs from next week';
+}
+
 function Dashboard() {
   const { world, me, player } = usePlayer();
-  const cf = useCounterfactual();
-  const [logFilter, setLogFilter] = useState<'all' | 'you' | 'network'>('all');
   const m = useMemo(() => matchesFor(world, me!.id), [world, me]);
   const free = freeHoursFor(world, me!.id);
-  const mine = world.projects.filter((p) => p.requirements.some((r) => r.contributors.includes(me!.id)));
-  const commits = world.commitments.filter((c) => c.personId === me!.id && c.status === 'active');
+  const t = trustOf(world, me!.id);
+  const inbox = world.proposals.filter((p) => p.toId === me!.id && p.status === 'pending');
+  const myPlaces = world.projects.filter((p) => world.commitments.some((c) => c.personId === me!.id && c.projectId === p.id) || p.residents.some((r) => r.personId === me!.id));
   const hood = world.neighborhoods.find((n) => n.id === me!.neighborhoodId)!;
-  const hoodStats = neighborhoodStats(world).find((s) => s.id === hood.id)!;
-  const circ = circulation(world, me!.id);
-  const myEvents = world.events.filter((e) => e.attendees.includes(me!.id) && e.week >= world.week);
   const exchangeMatches = [...m.forMyNeeds.slice(0, 2), ...m.forMyOffers.slice(0, 2)];
-  const thisWeekLog = world.log.filter((l) => l.week === world.week && (logFilter === 'all' || (logFilter === 'you' ? l.kind === 'you' : l.kind !== 'you' && l.kind !== 'blue')));
-  const firstWeek = player!.arrivedWeek === world.week && commits.length === 0;
+  const firstWeek = player!.arrivedWeek === world.week && !myPlaces.length;
+  const events = [...world.events.filter((e) => e.attendees.includes(me!.id) && e.week >= world.week), ...m.events.slice(0, 3).map((x) => world.events.find((e) => e.id === x.targetId)!)].filter((e, i, a) => a.indexOf(e) === i).slice(0, 4);
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="font-display text-[0.95rem] text-ink-2">
-            Week {world.week + 1}, {hood.name}
-          </div>
+          <div className="font-display text-[0.95rem] text-ink-2">Week {world.week + 1}, {hood.name}</div>
           <h1>{firstWeek ? `Welcome, ${me!.name.split(' ')[0]}.` : `Your week, ${me!.name.split(' ')[0]}.`}</h1>
         </div>
-        <div className="grid grid-cols-3 gap-4 sm:flex sm:gap-8">
-          <Stat value={free} label="hours free this week" hint={`of ${me!.hoursPerWeek} you offered`} />
-          <Stat value={mine.length} label={mine.length === 1 ? 'project you are in' : 'projects you are in'} />
-          <Stat value={hoodStats.openNeeds} label="open needs nearby" />
+        <div className="grid grid-cols-4 gap-5 sm:gap-8">
+          <Stat value={free} label="hours free" />
+          <Stat value={myPlaces.length} label={myPlaces.length === 1 ? 'place' : 'places'} />
+          <Stat value={inbox.length} label="to answer" />
+          <div><TrustBadge level={t.level} /><div className="mt-1 font-display text-[0.88rem] text-ink-2">trust</div></div>
         </div>
       </div>
 
       {firstWeek && (
-        <div className="panel mt-6 flex items-start gap-3 bg-blue-tint/50 p-4">
-          <Orb size={32} />
-          <p className="text-[0.98rem]">
-            Here is where you fit, best fit first. Each card says why. Commit a few hours to one, then advance the week to see what it set in motion. You can also post a need of your own; the network works both ways.
-          </p>
+        <div className="mt-6 flex items-start gap-3 rounded-[var(--radius-panel)] bg-blue-tint/50 p-4">
+          <Orb size={30} />
+          <p className="text-[0.98rem]">Here is where you fit, best first, each with its reason. Join a crew or give something, then advance a week. Places fill in on their plans as the work is done. If you need something, ask on the exchange: the people your settings allow will answer.</p>
         </div>
       )}
 
-      <Section title="Where you could help" aside={<Link to="/projects" className="btn-quiet">All projects</Link>}>
-        {m.projects.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
-            {m.projects.slice(0, 4).map((x) => (
-              <ProjectMatchCard key={x.id} world={world} match={x} />
-            ))}
+      {inbox.length > 0 && (
+        <Section title="Waiting for your answer">
+          <div className="space-y-3">{inbox.slice(0, 3).map((pr) => (<ProposalCard key={pr.id} world={world} pr={pr} />))}</div>
+          {inbox.length > 3 && <Link to="/exchange" className="btn-quiet mt-2">All {inbox.length}</Link>}
+        </Section>
+      )}
+
+      {myPlaces.length > 0 && (
+        <Section title="Your places">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {myPlaces.map((p) => {
+              const latest = world.log.find((l) => l.refType === 'project' && l.refId === p.id);
+              return (
+                <Link key={p.id} to={`/places/${p.spaceId}`} className="group obj flex flex-col overflow-hidden hover:border-ink/40">
+                  <div className="border-b border-rule bg-paper/60 p-3"><PlacePlan w={world} spaceId={p.spaceId} compact /></div>
+                  <div className="p-4">
+                    <div className="flex items-center gap-2"><StageChip stage={p.stage} /><span className="text-[0.86rem] text-ink-3">{p.residents.some((r) => r.personId === me!.id) ? 'You live here' : ''}</span></div>
+                    <h3 className="mt-1.5 group-hover:underline">{p.name}</h3>
+                    <div className="text-[0.92rem] text-ink-2">{placeLine(p)}</div>
+                    {latest && latest.week >= world.week - 1 && <div className="mt-2 text-[0.88rem] text-ink-3">{latest.text}</div>}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-        ) : (
-          <Empty title="Nothing on the board needs what you listed right now." to="/you" cta="Add a skill">
-            That is rare. New needs arrive every week.
-          </Empty>
-        )}
+          <WithoutYou />
+        </Section>
+      )}
+
+      <Section title="Where you could help" aside={<Link to="/places" className="btn-quiet">All places</Link>}>
+        {m.projects.length ? (
+          <div className="grid gap-3 lg:grid-cols-2">{m.projects.slice(0, 4).map((x) => (<ProjectMatchCard key={x.id} world={world} match={x} />))}</div>
+        ) : <Empty title="Nothing open needs what you listed right now." to="/you" cta="Your blueprint">New needs arrive every week.</Empty>}
       </Section>
 
-      <Section title="Exchanges that fit you" aside={<Link to="/exchange" className="btn-quiet">The exchange board</Link>}>
+      <Section title="Exchanges that fit you" aside={<Link to="/exchange" className="btn-quiet">The exchange</Link>}>
         {exchangeMatches.length ? (
           <div className="grid gap-3 lg:grid-cols-2">
             {exchangeMatches.map((x) => {
               const target = world.postings.find((p) => p.id === x.targetId)!;
               const isOffer = target.kind === 'offer';
-              return (
-                <PostingCard
-                  key={x.id}
-                  world={world}
-                  posting={target}
-                  match={x}
-                  onAccept={() => {
-                    const ok = dispatch({ type: 'exchange', offerId: isOffer ? target.id : x.sourceId!, needId: isOffer ? x.sourceId! : target.id });
-                    if (ok) toast('Agreed', { description: x.summary });
-                  }}
-                />
-              );
+              return <PostingCard key={x.id} world={world} posting={target} match={x} onAccept={() => { if (dispatch({ type: 'exchange', offerId: isOffer ? target.id : x.sourceId!, needId: isOffer ? x.sourceId! : target.id })) toast('Agreed', { description: x.summary }); }} />;
             })}
           </div>
         ) : (
-          <Empty title="No pairings yet." to="/exchange?new=need" cta="Post a need">
-            {world.postings.some((p) => p.ownerId === me!.id && p.status === 'open') ? 'Nothing posted fits yours yet. Blue raises unmet needs at Thursday’s listening session.' : 'Post something you need, or something you can offer, and Blue will look for a pairing.'}
+          <Empty title="No pairings yet." to="/exchange?new=need" cta="Ask for something">
+            {world.postings.some((p) => p.ownerId === me!.id && p.status === 'open') ? 'Nothing visible fits your posts yet. Raise a need at the Thursday listening session and everyone in the room hears it.' : 'Post something you need or can offer, and Blue will look for a pairing.'}
           </Empty>
         )}
       </Section>
 
-      {mine.length > 0 && (
-        <Section title="Your projects">
-          <ul className="panel divide-y divide-rule">
-            {mine.map((p) => {
-              const myCommits = commits.filter((c) => c.projectId === p.id);
-              const r = readiness(p);
-              return (
-                <li key={p.id} className="flex flex-wrap items-center gap-4 p-4">
-                  <div className="min-w-[200px] flex-1">
-                    <div className="flex items-center gap-2">
-                      <Link to={`/projects/${p.id}`} className="font-display font-semibold hover:underline">
-                        {p.name}
-                      </Link>
-                      <StageChip stage={p.stage} />
-                    </div>
-                    <div className="text-[0.92rem] text-ink-2">
-                      {myCommits.length ? `You: ${myCommits.map((c) => `${c.amount} ${c.unit}`).join(', ')}.` : 'You contributed earlier.'} {p.producedTotal > 0 ? `${p.producedTotal} ${p.output.unit} so far.` : ''}
-                    </div>
-                  </div>
-                  <div className="flex w-full items-center gap-3 sm:w-64">
-                    <Meter value={r} label={`${p.name} readiness`} />
-                    <span className="num w-10 text-right text-ink-2">{pct(r)}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          {cf && commits.length > 0 && <WithoutYou />}
+      {events.length > 0 && (
+        <Section title="Gatherings">
+          <ul className="divide-y divide-rule">{events.map((ev) => (<EventRow key={ev.id} world={world} ev={ev} match={m.events.find((x) => x.targetId === ev.id)} />))}</ul>
         </Section>
       )}
 
-      <Section title="Events" aside={myEvents.length ? <span className="text-ink-2">{myEvents.length} on your calendar</span> : undefined}>
-        <ul className="panel px-4">
-          {[...world.events.filter((e) => e.attendees.includes(me!.id) && e.week >= world.week), ...m.events.slice(0, 3).map((x) => world.events.find((e) => e.id === x.targetId)!)].slice(0, 4).map((ev) => (
-            <EventRow key={ev.id} world={world} ev={ev} match={m.events.find((x) => x.targetId === ev.id)} />
-          ))}
-        </ul>
-      </Section>
-
-      <Section
-        title={world.week === player!.arrivedWeek ? 'Since you arrived' : `What changed in week ${world.week + 1}`}
-        aside={
-          <div className="flex gap-1">
-            {(['all', 'you', 'network'] as const).map((f) => (
-              <button key={f} className="pick" aria-pressed={logFilter === f} onClick={() => setLogFilter(f)}>
-                {f === 'all' ? 'Everything' : f === 'you' ? 'You' : 'The network'}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        <Log entries={thisWeekLog} world={world} />
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.95rem] text-ink-2">
-          <span>
-            This week the network moved an estimated <strong className="num text-ink">${circ.weekValue.toLocaleString()}</strong> of value, {pct(circ.weekValue ? circ.weekRetained / circ.weekValue : 0)} of it kept local.
-          </span>
-          <Link to="/portland" className="text-blue underline-offset-4 hover:underline">
-            See the map and the flows
-          </Link>
-        </div>
-      </Section>
+      <ThisWeek w={world} />
     </div>
+  );
+}
+
+function ThisWeek({ w }: { w: World }) {
+  const [filter, setFilter] = useState<'all' | 'you' | 'places' | 'network'>('all');
+  const me = w.player!.personId;
+  const circ = circulation(w, me);
+  const effects = activeEffects(w);
+  const wk = w.log.filter((l) => l.week === w.week && l.kind !== 'blue');
+  const entries = wk.filter((l) => filter === 'all' || (filter === 'you' ? l.kind === 'you' : filter === 'places' ? l.kind === 'project' || l.kind === 'effect' || l.kind === 'event' : l.kind === 'network'));
+  return (
+    <Section
+      title={w.week === w.player!.arrivedWeek ? 'Since you arrived' : `What happened in week ${w.week + 1}`}
+      aside={
+        <div className="flex flex-wrap gap-1">
+          {(['all', 'you', 'places', 'network'] as const).map((f) => (
+            <button key={f} className="pick" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'Everything' : f === 'you' ? 'You' : f === 'places' ? 'Places' : 'Neighbours'}</button>
+          ))}
+        </div>
+      }
+    >
+      <Log entries={entries} world={w} />
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.95rem] text-ink-2">
+        <span>Value moved this week: an estimated <span className="num text-ink">${circ.weekValue.toLocaleString()}</span>, {pct(circ.weekValue ? circ.weekRetained / circ.weekValue : 0)} kept local.{effects.length ? ` ${effects.length} running ${effects.length === 1 ? 'place is' : 'places are'} changing the city.` : ''}</span>
+        <Link to="/portland" className="text-blue underline-offset-4 hover:underline">See it on the map</Link>
+      </div>
+    </Section>
   );
 }
 
@@ -208,72 +194,59 @@ function WithoutYou() {
   const cf = useCounterfactual();
   if (!cf || !me) return null;
   const rows = world.projects
-    .filter((p) => p.requirements.some((r) => r.contributors.includes(me.id)) || p.fundingRaised > 0)
+    .filter((p) => world.commitments.some((c) => c.personId === me.id && c.projectId === p.id) || world.ledger.some((x) => x.fromId === me.id && x.toId === p.id))
     .map((p) => {
-      const other = cf.projects.find((q) => q.id === p.id)!;
-      return { p, with: readiness(p), without: readiness(other), producedWith: p.producedTotal, producedWithout: other.producedTotal, stageWith: p.stage, stageWithout: other.stage };
+      const o = cf.projects.find((q) => q.id === p.id);
+      if (!o) return null;
+      const bits: string[] = [];
+      if (p.startedWeek !== o.startedWeek) bits.push(p.startedWeek !== undefined ? `opened week ${p.startedWeek + 1}${o.startedWeek !== undefined ? ` instead of ${o.startedWeek + 1}` : ', would still be building'}` : '');
+      if (p.producedTotal !== o.producedTotal) bits.push(`${p.producedTotal} ${p.operation.unit} instead of ${o.producedTotal}`);
+      if (p.stage === 'building' && Math.round(buildProgress(p) * 100) !== Math.round(buildProgress(o) * 100)) bits.push(`${pct(buildProgress(p))} built instead of ${pct(buildProgress(o))}`);
+      const done = p.phases.map((ph, i) => (ph.doneWeek !== o.phases[i].doneWeek && ph.doneWeek !== undefined && ph.doneWeek >= 0 ? `"${ph.label}" done week ${ph.doneWeek + 1}${o.phases[i].doneWeek !== undefined ? ` instead of ${o.phases[i].doneWeek! + 1}` : ''}` : '')).filter(Boolean);
+      return { p, bits: [...done, ...bits].filter(Boolean) };
     })
-    .filter((r) => r.with !== r.without || r.producedWith !== r.producedWithout);
+    .filter((x): x is { p: Project; bits: string[] } => !!x && x.bits.length > 0);
   if (!rows.length) return null;
   return (
-    <div className="mt-3 rounded-[var(--radius-obj)] border border-dashed border-rule p-4">
-      <h3>If you had only watched</h3>
-      <p className="text-[0.92rem] text-ink-2">The same weeks, replayed without your commitments and pledges.</p>
-      <ul className="mt-2 space-y-1.5 text-[0.95rem]">
-        {rows.map((r) => (
-          <li key={r.p.id} className="flex flex-wrap items-baseline gap-x-3">
-            <span className="font-display font-medium">{r.p.name}</span>
-            <span className="text-ink-2">
-              with you <span className="num text-ink">{pct(r.with)}</span>, without <span className="num text-ink">{pct(r.without)}</span>
-              {r.producedWith !== r.producedWithout ? `; ${r.producedWith} vs ${r.producedWithout} ${r.p.output.unit}` : ''}
-              {r.stageWith !== r.stageWithout ? ` (${r.stageWith} vs ${r.stageWithout})` : ''}
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="mt-5 rounded-[var(--radius-panel)] border border-dashed border-ink-3/50 p-4">
+      <div className="font-display font-semibold">If you had only watched</div>
+      <p className="text-[0.9rem] text-ink-2">The same weeks replayed without your crews, gifts, pledges and exchanges. Chance is identical in both.</p>
+      <ul className="mt-2 space-y-1 text-[0.95rem]">{rows.map((r) => (<li key={r.p.id}><span className="font-display font-medium">{r.p.name}:</span> <span className="text-ink-2">{r.bits.join('; ')}.</span></li>))}</ul>
     </div>
   );
 }
 
-export function Log({ entries, world, limit = 12 }: { entries: LogEntry[]; world: ReturnType<typeof usePlayer>['world']; limit?: number }) {
+export function Log({ entries, world, limit = 12 }: { entries: LogEntry[]; world: World; limit?: number }) {
   const [all, setAll] = useState(false);
   const shown = all ? entries : entries.slice(0, limit);
   if (!entries.length) return <p className="text-ink-2">Nothing yet. Advance the week and the network will respond.</p>;
+  const dot: Record<LogEntry['kind'], string> = { you: 'bg-blue', project: 'bg-moss', blue: 'bg-blue-tint ring-1 ring-blue', event: 'bg-gold', network: 'bg-ink-3', effect: 'bg-plum' };
   return (
     <div>
-      <ul className="space-y-1.5">
+      <ul className="space-y-2">
         {shown.map((l) => (
-          <li key={l.id} className="flex gap-3 text-[0.98rem]">
-            <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${l.kind === 'you' ? 'bg-blue' : l.kind === 'project' ? 'bg-moss' : l.kind === 'blue' ? 'bg-blue-tint ring-1 ring-blue' : l.kind === 'event' ? 'bg-gold' : 'bg-ink-3'}`} aria-hidden />
+          <li key={l.id} className="flex gap-3 text-[0.98rem] leading-snug">
+            <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${dot[l.kind]}`} aria-hidden />
             <span>
-              {l.refType === 'project' && l.refId ? (
-                <LogText text={l.text} to={`/projects/${l.refId}`} name={world.projects.find((p) => p.id === l.refId)?.name} />
-              ) : (
-                l.text
-              )}
+              <LogText w={world} l={l} />
             </span>
           </li>
         ))}
       </ul>
-      {entries.length > limit && (
-        <button className="btn-quiet mt-2" onClick={() => setAll((a) => !a)}>
-          {all ? 'Show fewer' : `Show all ${entries.length}`}
-        </button>
-      )}
+      {entries.length > limit && <button className="btn-quiet mt-2" onClick={() => setAll((a) => !a)}>{all ? 'Show fewer' : `Show all ${entries.length}`}</button>}
     </div>
   );
 }
 
-function LogText({ text, to, name }: { text: string; to: string; name?: string }) {
-  if (!name || !text.includes(name)) return <>{text}</>;
-  const [a, ...rest] = text.split(name);
+function LogText({ w, l }: { w: World; l: LogEntry }) {
+  const p = l.refType === 'project' && l.refId ? w.projects.find((x) => x.id === l.refId) : undefined;
+  if (!p || !l.text.includes(p.name)) return <>{l.text}</>;
+  const [a, ...rest] = l.text.split(p.name);
   return (
     <>
       {a}
-      <Link to={to} className="font-display font-medium text-ink underline-offset-4 hover:underline">
-        {name}
-      </Link>
-      {rest.join(name)}
+      <Link to={`/places/${p.spaceId}`} className="font-display font-medium text-ink underline-offset-4 hover:underline">{p.name}</Link>
+      {rest.join(p.name)}
     </>
   );
 }

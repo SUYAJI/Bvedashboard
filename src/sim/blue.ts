@@ -1,16 +1,27 @@
 // Blue: the guide. Four jobs from the 2018 brief: schedule, budget, mentor, match.
-// Blue's answers are computed from the world. Nothing is improvised or invented.
+// Every answer is computed from the world. Nothing is improvised.
 
-import type { World, Match, Id } from './types.ts';
-import { matchesFor, freeHoursFor, personName } from './match.ts';
-import { readiness } from './world/generate.ts';
-import { neighborhoodStats, circulation } from './metrics.ts';
-import { CATEGORY_LABEL, SCHEDULE_LABEL } from './world/portland.ts';
+import type { World, Id, Project } from './types.ts';
+import { matchesFor, freeHoursFor, personName, stockOf } from './match.ts';
+import { circulation } from './metrics.ts';
+import { hoodIndicators, INDICATOR_LABEL } from './indicators.ts';
+import { trustOf, TRUST_LABEL } from './trust.ts';
+import { hiddenFromPlayer, VIS_LABEL } from './visibility.ts';
+import { openPhase, buildProgress, lastOutput, projectsAt, openRequirements } from './projects.ts';
+import { activeEffects } from './effects.ts';
+import { CATEGORY_LABEL, SCHEDULE_LABEL, STOREHOUSE_ID } from './world/portland.ts';
+import { ITEMS, fmtItem } from './items.ts';
+import { A } from './assumptions.ts';
+
+export interface BlueContext {
+  page: 'home' | 'place' | 'exchange' | 'you' | 'portland' | 'learn' | 'other';
+  placeId?: Id;
+  hoodId?: Id;
+}
 
 export interface BluePrompt {
   id: string;
   label: string;
-  job: 'match' | 'schedule' | 'budget' | 'mentor';
 }
 
 export interface BlueReply {
@@ -18,103 +29,216 @@ export interface BlueReply {
   links?: Array<{ label: string; to: string }>;
 }
 
-export const BLUE_PROMPTS: BluePrompt[] = [
-  { id: 'where-help', label: 'Where could I help this week?', job: 'match' },
-  { id: 'who-helps-me', label: 'Who could help with what I need?', job: 'match' },
-  { id: 'my-week', label: 'What does my week look like?', job: 'schedule' },
-  { id: 'hood-needs', label: 'What does my neighbourhood need most?', job: 'mentor' },
-  { id: 'my-impact', label: 'What has my participation added up to?', job: 'budget' },
-  { id: 'how-matching', label: 'How do you decide what to show me?', job: 'mentor' },
-];
-
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+function placeProject(w: World, ctx: BlueContext): Project | undefined {
+  return ctx.placeId ? projectsAt(w, ctx.placeId)[0] : undefined;
+}
+
+export function bluePrompts(w: World, ctx: BlueContext): BluePrompt[] {
+  if (!w.player) return [];
+  const p = placeProject(w, ctx);
+  const out: BluePrompt[] = [];
+  if (p) {
+    const short = p.name.replace(/^.*?: /, '');
+    out.push({ id: 'place-needs', label: `What does ${short} need most?` });
+    out.push({ id: 'place-if', label: 'What would my help change here?' });
+  }
+  if (ctx.page === 'exchange' || ctx.page === 'you') out.push({ id: 'visibility', label: 'Who can see what I post?' });
+  out.push({ id: 'where-help', label: 'Where could I help this week?' });
+  out.push({ id: 'who-helps-me', label: 'Who could help with what I need?' });
+  if (ctx.page !== 'exchange' && ctx.page !== 'you') out.push({ id: 'visibility', label: 'Who can see what I post?' });
+  out.push({ id: 'trust', label: 'How do I become trusted?' });
+  out.push({ id: 'my-week', label: 'What does my week look like?' });
+  out.push({ id: 'hood-needs', label: ctx.hoodId && ctx.hoodId !== w.people.find((x) => x.id === w.player!.personId)?.neighborhoodId ? 'What does this neighbourhood need?' : 'What does my neighbourhood need?' });
+  out.push({ id: 'my-impact', label: 'What has my participation added up to?' });
+  out.push({ id: 'how-matching', label: 'How do you decide what to show me?' });
+  return out;
+}
 
 export function blueGreeting(w: World): string {
   const me = w.player && w.people.find((p) => p.id === w.player!.personId);
-  if (!me) return 'I’m Blue. I keep track of what people here have and what they need, and I introduce them. Tell me a little about yourself and I’ll show you where you fit.';
+  if (!me) return 'I’m Blue. I keep track of what people here have and what they need, and I introduce them. Tell me about yourself and I’ll show you where you fit.';
   const hood = w.neighborhoods.find((n) => n.id === me.neighborhoodId)!;
+  const pending = w.proposals.filter((x) => x.toId === me.id && x.status === 'pending').length;
   const m = matchesFor(w, me.id);
-  return `Hello ${me.name.split(' ')[0]}. It’s week ${w.week + 1} in ${hood.name}. I have ${m.projects.length} places you could help and ${m.forMyNeeds.length + m.forMyOffers.length} exchanges that fit what you listed. Ask me anything below.`;
+  return `Week ${w.week + 1}, ${hood.name}. ${pending ? `${pending} ${pending === 1 ? 'person is' : 'people are'} waiting on your answer. ` : ''}${m.projects.length} places could use you.`;
 }
 
-export function blueAnswer(w: World, promptId: string): BlueReply {
+export function blueAnswer(w: World, id: string, ctx: BlueContext = { page: 'other' }): BlueReply {
   const me = w.player && w.people.find((p) => p.id === w.player!.personId);
   if (!me) return { text: 'Arrive first, and I’ll have something to say.', links: [{ label: 'Arrive', to: '/arrive' }] };
   const m = matchesFor(w, me.id);
-  switch (promptId) {
+  const free = freeHoursFor(w, me.id);
+  const p = placeProject(w, ctx);
+  switch (id) {
+    case 'place-needs': {
+      if (!p) break;
+      if (p.stage === 'building') {
+        const ph = openPhase(p)!;
+        const gaps = ph.requirements.filter((r) => r.committed < r.needed).map((r) => `${r.label.toLowerCase()} (${r.kind === 'funding' ? `$${r.needed - r.committed}` : `${r.needed - r.committed} ${r.kind === 'crew' ? 'h/week' : ITEMS[r.item!].unit}`} short)`);
+        const work = ph.workNeeded > 0 ? ` and ${Math.max(0, Math.round(ph.workNeeded - ph.workDone))} hours of work` : '';
+        const crewNow = ph.requirements.filter((r) => r.kind === 'crew').reduce((s, r) => s + r.committed, 0);
+        const weeks = ph.workNeeded > ph.workDone && crewNow > 0 ? Math.ceil((ph.workNeeded - ph.workDone) / crewNow) : null;
+        const pool = ph.requirements.filter((r) => r.kind === 'item' && r.committed < r.needed && stockOf(w, STOREHOUSE_ID, r.item!) > 0).map((r) => ITEMS[r.item!].label.toLowerCase());
+        return {
+          text: [
+            `${p.name} is on "${ph.label}" (stage ${p.phases.indexOf(ph) + 1} of ${p.phases.length}). Still missing: ${gaps.length ? gaps.join('; ') : 'nothing but time'}${work}.`,
+            weeks ? `At the current crew of ${crewNow} hours a week, the work alone takes about ${weeks} more ${weeks === 1 ? 'week' : 'weeks'}.` : ph.workNeeded > ph.workDone ? 'Nobody is on the crew yet, so the work is not moving.' : '',
+            pool.length ? `The Storehouse holds some ${pool.join(' and ')} and will send it as its keepers allow.` : '',
+          ].filter(Boolean).join('\n\n'),
+        };
+      }
+      const out = lastOutput(p);
+      if (!out) return { text: `${p.name} opens this week and runs from next week.` };
+      const low = [...out.ratios].sort((a, b) => a.ratio - b.ratio).slice(0, 2);
+      return { text: `Last week ${p.name} ran at ${pct(out.fraction)}: ${out.amount} ${p.operation.unit} of ${p.operation.capacity}. A place runs as well as its scarcest input. Lowest now: ${low.map((r) => `${r.label.toLowerCase()} at ${pct(r.ratio)}`).join(', ')}.` };
+    }
+    case 'place-if': {
+      if (!p) break;
+      const ops = openRequirements(p);
+      const lines: string[] = [];
+      if (p.stage === 'building') {
+        const ph = openPhase(p)!;
+        const crew = ph.requirements.filter((r) => r.kind === 'crew');
+        const crewNow = crew.reduce((s, r) => s + r.committed, 0);
+        const fit = crew.find((r) => r.tags.some((t) => me.skills.includes(t))) ?? crew[0];
+        if (fit && free > 0 && ph.workNeeded > ph.workDone) {
+          const add = Math.min(free, 4, fit.needed - fit.committed);
+          const left = ph.workNeeded - ph.workDone;
+          if (add > 0 && crewNow > 0) lines.push(`If you gave ${add} hours a week to ${fit.label.toLowerCase()}, "${ph.label}" would take about ${Math.ceil(left / (crewNow + add))} weeks instead of ${Math.ceil(left / crewNow)}.`);
+          else if (add > 0) lines.push(`Nobody is on ${fit.label.toLowerCase()} yet. With your ${add} hours a week, "${ph.label}" would start moving: about ${Math.ceil(left / add)} weeks.`);
+        }
+        for (const r of ph.requirements.filter((x) => x.kind === 'item' && x.committed < x.needed)) {
+          const have = stockOf(w, me.id, r.item!);
+          if (have > 0) lines.push(`You hold ${fmtItem(r.item!, have)}; it needs ${r.needed - r.committed} more.`);
+        }
+      } else {
+        const out = lastOutput(p);
+        const bottleneck = out?.ratios.reduce((a, b) => (b.ratio < a.ratio ? b : a));
+        const req = bottleneck && p.operation.crew.find((r) => `crew:${r.id}` === bottleneck.key);
+        if (out && bottleneck && req && free > 0) {
+          const add = Math.min(free, 4, req.needed - req.committed);
+          const newRatio = Math.min(1, (req.committed + add) / req.needed);
+          const others = out.ratios.filter((r) => r.key !== bottleneck.key).map((r) => r.ratio);
+          const newFrac = Math.min(newRatio, ...others, 1);
+          if (add > 0) lines.push(`${req.label} is the bottleneck. Adding your ${add} hours a week would take it from ${pct(bottleneck.ratio)} to ${pct(newRatio)}, and the whole place from ${out.amount} to about ${Math.round(p.operation.capacity * newFrac)} ${p.operation.unit} a week${newFrac < newRatio ? `; then ${out.ratios.find((r) => r.ratio === Math.min(...others))?.label.toLowerCase()} becomes the limit` : ''}.`);
+        } else if (out && bottleneck && bottleneck.key.startsWith('supply:')) {
+          const item = bottleneck.key.slice(7) as keyof typeof ITEMS;
+          const have = stockOf(w, me.id, item);
+          lines.push(`It is short of ${ITEMS[item].label.toLowerCase()}. ${have ? `You hold ${fmtItem(item, have)}; bring them to the pantry or the Storehouse.` : 'The Storehouse sends what it has; it needs keepers and deposits to send more.'}`);
+        }
+      }
+      if (!lines.length) lines.push(ops.some((x) => x.req.committed < x.req.needed) ? 'Nothing you listed fits what is open here right now. The place page shows every gap.' : 'This place has what it needs at the moment.');
+      return { text: lines.join('\n\n') };
+    }
     case 'where-help': {
       const top = m.projects.slice(0, 3);
-      if (!top.length) return { text: 'Right now nothing on the board needs what you listed, which is rare. Add another skill to your blueprint, or wait a week and new needs will come in.', links: [{ label: 'Edit blueprint', to: '/you' }] };
+      if (!top.length) return { text: 'Nothing open needs what you listed right now. Add a skill or a holding, or wait a week; new needs arrive every week.', links: [{ label: 'Your blueprint', to: '/you' }] };
       const lines = top.map((t) => {
-        const pj = w.projects.find((p) => p.id === t.targetId)!;
-        const req = pj.requirements.find((r) => r.id === t.requirementId)!;
-        return `${pj.name} needs ${req.label.toLowerCase()} (${req.needed - req.committed} ${req.unit} still open, ${pct(readiness(pj))} ready). ${t.factors[0].note}.`;
+        const pj = w.projects.find((x) => x.id === t.targetId)!;
+        const req = openRequirements(pj).find((r) => r.req.id === t.requirementId)!.req;
+        const state = pj.stage === 'building' ? `${pct(buildProgress(pj))} built` : `running at ${pct(lastOutput(pj)?.fraction ?? 0)}`;
+        return `${pj.name}: ${req.label.toLowerCase()}, ${req.needed - req.committed} ${req.kind === 'crew' ? 'h/week' : req.kind === 'item' ? ITEMS[req.item!].unit : 'dollars'} open, ${state}. ${t.factors[0].note}.`;
       });
-      return { text: `Three places, best fit first.\n\n${lines.join('\n\n')}\n\nYou have ${freeHoursFor(w, me.id)} hours a week unspoken for.`, links: [...new Map(top.map((t) => [t.targetId, { label: w.projects.find((p) => p.id === t.targetId)!.name, to: `/projects/${t.targetId}` }])).values()] };
+      return { text: `${lines.join('\n\n')}\n\nYou have ${free} hours a week unspoken for.`, links: [...new Map(top.map((t) => { const pj = w.projects.find((x) => x.id === t.targetId)!; return [pj.id, { label: pj.name, to: `/places/${pj.spaceId}` }]; })).values()] };
     }
     case 'who-helps-me': {
-      const needs = w.postings.filter((p) => p.ownerId === me.id && p.kind === 'need' && p.status === 'open');
-      if (!needs.length) return { text: 'You haven’t asked for anything yet. The network works both ways; the people here would rather know.', links: [{ label: 'Post a need', to: '/exchange?new=need' }] };
+      const needs = w.postings.filter((x) => x.ownerId === me.id && x.kind === 'need' && x.status === 'open');
+      if (!needs.length) return { text: 'You have not asked for anything yet. The network works both ways.', links: [{ label: 'Post a need', to: '/exchange?new=need' }] };
       const top = m.forMyNeeds.slice(0, 3);
-      if (!top.length) return { text: `Nobody has posted an offer that fits ${needs.map((n) => `"${n.title}"`).join(' or ')} yet. I’ll flag it at Thursday’s listening session; needs raised there usually find someone within a few weeks.` };
+      const hidden = m.hiddenCount;
       const lines = top.map((t) => {
-        const offer = w.postings.find((p) => p.id === t.targetId)!;
-        return `${personName(w, offer.ownerId)} offers ${offer.title.toLowerCase()}. ${t.factors[0].note}; ${t.factors[1].note.toLowerCase()}. ${offer.price ? `Asking $${offer.price}.` : 'A gift or swap.'}`;
+        const offer = w.postings.find((x) => x.id === t.targetId)!;
+        return `${personName(w, offer.ownerId)}: ${offer.title.toLowerCase()}. ${t.factors[0].note}; ${t.factors[1].note.toLowerCase()}.${t.gate ? ` ${t.gate}` : ''}`;
       });
-      return { text: lines.join('\n\n'), links: [{ label: 'See the exchange board', to: '/exchange' }] };
+      if (!lines.length) lines.push(`No visible offer fits ${needs.map((n) => `"${n.title}"`).join(' or ')} yet.`);
+      if (hidden) lines.push(`${hidden} more ${hidden === 1 ? 'offer fits' : 'offers fit'} but ${hidden === 1 ? 'is' : 'are'} shared only within other pods. Raising your need at a listening session reaches everyone in the room.`);
+      return { text: lines.join('\n\n'), links: [{ label: 'The exchange', to: '/exchange' }] };
+    }
+    case 'visibility': {
+      const perms = w.player!.permissions;
+      const myPosts = w.postings.filter((x) => x.ownerId === me.id && x.status === 'open');
+      const pod = w.pods.find((x) => x.id === me.podId)!;
+      const lines = [
+        `Your needs are visible to ${VIS_LABEL[perms.needs].toLowerCase()}; your skills and offers to ${VIS_LABEL[perms.skills].toLowerCase()}. Your pod is ${pod.memberIds.length - 1} other people in ${w.neighborhoods.find((n) => n.id === me.neighborhoodId)!.name}.`,
+        perms.needs === 'me' ? 'With needs set to only you, nobody can answer them. I can still show you offers, but you have to make the first move.' : perms.needs === 'pod' ? 'Only your pod can answer your needs, unless you raise them at a listening session.' : 'Anyone in the network can answer your needs.',
+        perms.skills === 'me' ? 'With skills hidden, no project can invite you.' : perms.skills === 'pod' ? 'Only projects in your own neighbourhood can invite you.' : 'Any project can invite you if your skills fit.',
+        perms.location === 'me' ? 'Your neighbourhood is hidden, so only people who already know you will approach you.' : perms.location === 'pod' ? 'Your neighbourhood is visible to your pod; people outside it approach you only if they already know you.' : '',
+        perms.budget === 'me' ? 'Your budget is private, so nobody approaches you with paid offers. Gifts and swaps still come.' : '',
+        myPosts.length ? `You have ${myPosts.length} open ${myPosts.length === 1 ? 'post' : 'posts'}.` : '',
+        `${hiddenFromPlayer(w).postings.length} posts by others are shared only within their own pods, so you cannot see them.`,
+      ].filter(Boolean);
+      return { text: lines.join('\n\n'), links: [{ label: 'Change who sees what', to: '/you#visibility' }] };
+    }
+    case 'trust': {
+      const t = trustOf(w, me.id);
+      const cw = w.commitments.filter((c) => c.personId === me.id && c.status === 'active' && c.unit === 'hours/week');
+      return {
+        text: [
+          `You are ${TRUST_LABEL[t.level].toLowerCase()}: ${t.vouchers.length} ${t.vouchers.length === 1 ? 'vouch' : 'vouches'}, ${t.completed} completed ${t.completed === 1 ? 'exchange' : 'exchanges'}.`,
+          t.next ?? 'You are a steward. People ask you to vouch for newcomers.',
+          cw.length ? `You are on ${cw.length} ${cw.length === 1 ? 'crew' : 'crews'}. After two weeks, each co-worker has a ${pct(A.vouchChance)} weekly chance of vouching for you.` : 'Joining a crew is the quickest way: after two weeks working together, people start vouching.',
+          'Trust matters for housing, care and bodywork, which need both people to be trusted (or known and in the same pod), and for pledges over $250.',
+        ].join('\n\n'),
+        links: [{ label: 'Your trust', to: '/you#trust' }],
+      };
     }
     case 'my-week': {
       const commits = w.commitments.filter((c) => c.personId === me.id && c.status === 'active');
       const events = w.events.filter((e) => e.attendees.includes(me.id) && e.week >= w.week);
+      const ags = w.agreements.filter((a) => a.status === 'agreed' && (a.providerId === me.id || a.receiverId === me.id));
       const parts: string[] = [];
-      if (commits.length) parts.push(`Commitments: ${commits.map((c) => { const pj = w.projects.find((p) => p.id === c.projectId)!; return `${c.amount} ${c.unit} to ${pj.name} (${pj.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' or ')})`; }).join('; ')}.`);
-      if (events.length) parts.push(`Events: ${events.map((e) => `${e.name}, ${e.week === w.week ? 'this week' : `week ${e.week + 1}`}, ${SCHEDULE_LABEL[e.schedule].toLowerCase()}`).join('; ')}.`);
-      parts.push(`You told me you’re free ${me.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' and ')}, about ${me.hoursPerWeek} hours a week. ${freeHoursFor(w, me.id)} of those are still open.`);
+      if (commits.length) parts.push(`Crews: ${commits.map((c) => { const pj = w.projects.find((x) => x.id === c.projectId)!; return `${c.amount} h at ${pj.name} (${pj.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' or ')})`; }).join('; ')}.`);
+      if (ags.length) parts.push(`Exchanges happening this week: ${ags.map((a) => (a.providerId === me.id ? `you help ${personName(w, a.receiverId)}` : `${personName(w, a.providerId)} helps you`)).join('; ')}.`);
+      if (events.length) parts.push(`Gatherings: ${events.map((e) => `${e.name}, ${e.week === w.week ? 'this week' : `week ${e.week + 1}`}`).join('; ')}.`);
+      parts.push(`You told me you are free ${me.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' and ')}. ${free} of your hours are still open.`);
       return { text: parts.join('\n\n') };
     }
     case 'hood-needs': {
-      const stats = neighborhoodStats(w).find((s) => s.id === me.neighborhoodId)!;
-      const cats = Object.entries(stats.needsByCategory).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      const pjs = w.projects.filter((p) => p.neighborhoodId === me.neighborhoodId && p.stage !== 'delivered');
-      const weakest = pjs.sort((a, b) => readiness(a) - readiness(b))[0];
-      const text = [
-        `${stats.name}: ${stats.openNeeds} open needs, ${stats.openOffers} open offers, ${pct(stats.participation)} of people taking part in something.`,
-        cats.length ? `Most asked for: ${cats.map(([c, n]) => `${CATEGORY_LABEL[c as keyof typeof CATEGORY_LABEL].toLowerCase()} (${n})`).join(', ')}.` : 'No open needs posted right now.',
-        weakest ? `The project furthest from starting is ${weakest.name}, at ${pct(readiness(weakest))}. Its biggest gap is ${weakest.requirements.sort((a, b) => (a.committed / a.needed) - (b.committed / b.needed))[0].label.toLowerCase()}.` : '',
-      ].filter(Boolean).join('\n\n');
-      return { text, links: weakest ? [{ label: weakest.name, to: `/projects/${weakest.id}` }, { label: 'Open the map', to: '/portland' }] : [{ label: 'Open the map', to: '/portland' }] };
+      const hoodId = ctx.hoodId ?? me.neighborhoodId;
+      const hood = w.neighborhoods.find((n) => n.id === hoodId)!;
+      const ind = hoodIndicators(w, hoodId);
+      const keys = ['food', 'housing', 'repair', 'care'] as const;
+      const weakest = [...keys].sort((a, b) => ind[a] - ind[b])[0];
+      const needs = w.postings.filter((x) => x.kind === 'need' && x.status === 'open' && x.neighborhoodId === hoodId);
+      const cats = Object.entries(needs.reduce<Record<string, number>>((acc, n) => ((acc[n.category] = (acc[n.category] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      return {
+        text: [
+          `${hood.name}: ${INDICATOR_LABEL[weakest].toLowerCase()} is weakest at ${pct(ind[weakest])}. ${pct(ind.participation)} of people take part in something; trust averages ${pct(ind.trust)}.`,
+          cats.length ? `Open needs here: ${cats.map(([c, n]) => `${CATEGORY_LABEL[c as keyof typeof CATEGORY_LABEL].toLowerCase()} (${n})`).join(', ')}.` : 'No open needs posted here right now.',
+        ].join('\n\n'),
+        links: [{ label: `${hood.name} on the map`, to: `/portland?hood=${hoodId}` }],
+      };
     }
     case 'my-impact': {
       const c = circulation(w, me.id);
-      const pjs = w.projects.filter((p) => p.requirements.some((r) => r.contributors.includes(me.id)));
-      const produced = pjs.filter((p) => p.producedTotal > 0);
-      const text = [
-        `Since you arrived in week ${w.player!.arrivedWeek + 1}: ${c.yourHours} hours given, an estimated $${c.yourValue} of value put into circulation at the model’s shadow prices.`,
-        pjs.length ? `You’re part of ${pjs.map((p) => p.name).join(', ')}.` : 'You haven’t joined a project yet.',
-        produced.length ? `Together those have produced ${produced.map((p) => `${p.producedTotal} ${p.output.unit}`).join(' and ')} so far.` : '',
-        'These are model estimates, not accounts. The assumptions page shows every number behind them.',
-      ].filter(Boolean).join('\n\n');
-      return { text, links: [{ label: 'The model’s assumptions', to: '/learn/model' }] };
+      const pjs = w.projects.filter((x) => w.commitments.some((cm) => cm.personId === me.id && cm.projectId === x.id));
+      const effects = activeEffects(w).filter((e) => pjs.some((x) => x.id === e.sourceId));
+      return {
+        text: [
+          `Since week ${w.player!.arrivedWeek + 1}: ${c.yourHours} hours given and an estimated $${c.yourValue.toLocaleString()} put into circulation at the model’s shadow prices.`,
+          pjs.length ? `You are part of ${pjs.map((x) => x.name).join(', ')}. Between them: ${pjs.filter((x) => x.producedTotal > 0).map((x) => `${x.producedTotal} ${x.operation.unit}`).join(', ') || 'nothing produced yet'}.` : 'You have not joined a place yet.',
+          effects.length ? `Their effects reach further: ${effects.map((e) => e.label.toLowerCase()).join('; ')}.` : '',
+          'The "if you had only watched" comparison on your home page shows the difference you made.',
+        ].filter(Boolean).join('\n\n'),
+        links: [{ label: 'The model’s assumptions', to: '/learn/model' }],
+      };
     }
     case 'how-matching': {
       return {
-        text: 'I score each possible match on five things: how well your skills or tags fit (40%), how near it is (25%), whether the times line up (15%), whether the budget works (10%) and whether the amount covers the need (10%). I show you the factors on every match, so you can disagree with me. I only use what you’ve chosen to share: your blueprint sets who sees your skills, needs, schedule, budget and location.',
-        links: [{ label: 'Your blueprint and permissions', to: '/you' }, { label: 'How the model works', to: '/learn/model' }],
+        text: 'I score each possible match on five things: fit of skills, items or tags (40%), nearness (25%), schedule (15%), budget (10%) and amount (10%). Every match shows its factors. I only rank what you are allowed to see, and I mark matches that need more trust before you can act on them. For other people, your visibility settings decide whether they can find you at all.',
+        links: [{ label: 'How the model works', to: '/learn/model' }],
       };
     }
   }
-  return { text: 'I didn’t catch that.' };
+  return { text: 'Ask me something from the list.' };
 }
 
-/** One-line reason for a match, for cards. */
-export function matchReason(m: Match): string {
-  const top = [...m.factors].sort((a, b) => b.weight * b.score - a.weight * a.score)[0];
-  return top ? top.note : '';
+export function storehouseSummary(w: World): string {
+  const s = w.stock[STOREHOUSE_ID] ?? {};
+  const top = Object.entries(s).filter(([, q]) => (q ?? 0) > 0).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 4);
+  return top.map(([k, q]) => fmtItem(k as keyof typeof ITEMS, Math.floor(q!))).join(', ');
 }
 
-export function describePerson(w: World, id: Id): string {
-  const p = w.people.find((x) => x.id === id);
-  if (!p) return '';
-  const hood = w.neighborhoods.find((n) => n.id === p.neighborhoodId)!;
-  return `${p.name}, ${hood.name}. ${p.bio}`;
-}
+export { TRUST_LABEL };
