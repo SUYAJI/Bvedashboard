@@ -75,6 +75,7 @@ export function groupLabel(w: World, g: string, cat?: FlowCat): string {
   if (g === 'end:outside') return 'Spent outside the network';
   if (g === 'end:used') return 'Used up';
   if (g === 'end:spoiled') return 'Spoiled';
+  if (g === 'end:eaten') return 'Eaten at home';
   if (g === 'people') return cat === 'hours' ? 'Neighbours giving time' : cat === 'goods' ? 'Neighbours’ homes' : 'Neighbours';
   if (g === 'end:people') return cat === 'goods' ? 'Neighbours’ homes' : cat === 'hours' ? 'Neighbours helped' : 'Neighbours';
   if (g.startsWith('place:')) {

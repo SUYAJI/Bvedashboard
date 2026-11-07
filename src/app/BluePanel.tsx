@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useWorld } from '../sim/store.ts';
-import { bluePrompts, blueAnswer, blueGreeting, type BlueReply, type BlueContext } from '../sim/blue.ts';
+import { bluePrompts, blueAnswer, blueGreeting, blueExplain, type BlueReply, type BlueContext } from '../sim/blue.ts';
+import type { Explanation } from '../sim/explain.ts';
+import { ExplanationView } from './Explain.tsx';
 import { Orb } from './ui.tsx';
 
 export function useBlueContext(): BlueContext {
@@ -14,6 +16,8 @@ export function useBlueContext(): BlueContext {
     if (path.startsWith('/you')) return { page: 'you' };
     if (path.startsWith('/portland')) return { page: 'portland', hoodId: qs.get('hood') ?? undefined };
     if (path.startsWith('/learn')) return { page: 'learn' };
+    if (path.startsWith('/listen')) return { page: 'learn' };
+    if (path.startsWith('/journey')) return { page: 'economy' };
     if (path.startsWith('/economy/futures')) return { page: 'futures' };
     if (path.startsWith('/economy')) return { page: 'economy' };
     if (path === '/') return { page: 'home' };
@@ -26,11 +30,13 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
   const ctx = useBlueContext();
   const [active, setActive] = useState<string | null>(null);
   const [reply, setReply] = useState<BlueReply | null>(null);
+  const [explained, setExplained] = useState<Explanation | null>(null);
   const [thinking, setThinking] = useState(false);
   const prompts = bluePrompts(world, ctx);
 
   useEffect(() => {
     setReply(null);
+    setExplained(null);
     setActive(null);
   }, [world.week, ctx.page, ctx.placeId]);
 
@@ -38,7 +44,9 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
     setActive(id);
     setThinking(true);
     setTimeout(() => {
-      setReply(blueAnswer(world, id, ctx));
+      const x = blueExplain(world, id, ctx);
+      setExplained(x);
+      setReply(x ? null : blueAnswer(world, id, ctx));
       setThinking(false);
     }, 280);
   };
@@ -51,11 +59,17 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
         <Orb size={40} thinking={thinking} />
         <div>
           <div className="font-display text-[1.05rem] font-semibold leading-tight">Blue</div>
-          <div className="text-[0.84rem] leading-snug text-ink-3">Answers from what the network knows</div>
+          <div className="text-[0.84rem] leading-snug text-ink-3">Explains from the simulation&rsquo;s own records</div>
         </div>
       </div>
       <p className="mt-4 text-[0.98rem] leading-relaxed">{blueGreeting(world)}</p>
-      {noteText && !reply && <p className="mt-3 border-l-2 border-blue/60 pl-3 text-[0.92rem] leading-snug text-ink-2">{noteText}</p>}
+      {noteText && !reply && !explained && <p className="mt-3 border-l-2 border-blue/60 pl-3 text-[0.92rem] leading-snug text-ink-2">{noteText}</p>}
+      {explained && (
+        <div className="mt-4 rounded-[var(--radius-obj)] bg-card p-3.5 shadow-[0_1px_0_var(--color-rule)]" aria-live="polite">
+          <div className="mb-2 font-display text-[0.95rem] font-semibold">{explained.title}</div>
+          <ExplanationView x={explained} onNavigate={onNavigate} />
+        </div>
+      )}
       {reply && (
         <div className="mt-4 rounded-[var(--radius-obj)] bg-card p-3.5 text-[0.95rem] leading-relaxed shadow-[0_1px_0_var(--color-rule)]" aria-live="polite">
           <div className="prose-tight">{reply.text.split('\n\n').map((para, i) => (<p key={i}>{para}</p>))}</div>
@@ -66,7 +80,7 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </div>
       )}
-      {world.player && (
+      {prompts.length > 0 && (
         <nav aria-label="Ask Blue" className="mt-4">
           <ul className="divide-y divide-rule border-y border-rule">
             {prompts.map((p) => (

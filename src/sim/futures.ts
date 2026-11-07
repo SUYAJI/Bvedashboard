@@ -147,6 +147,17 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * Derived only from the two runs' records: allocations, each place's weekly
  * record and bottlenecks, and the later rounds.
  */
+/** Lower-case a label such as "The panel’s draft" or "Your choice" where it falls mid-sentence. */
+export function midCase(text: string, labels: string[]) {
+  let out = text;
+  for (const l of labels) {
+    if (!/^(The|Your) /.test(l)) continue;
+    const low = l[0].toLowerCase() + l.slice(1);
+    out = out.split(l).map((part, i, arr) => (i === arr.length - 1 ? part : part + (i === 0 && part === '' ? l : /[.!?]\s*$/.test(part) || (i === 0 && part === '') ? l : low))).join('');
+  }
+  return out;
+}
+
 export function explain(a: FutureResult, b: FutureResult, base: World): string[] {
   const out: Array<{ score: number; text: string }> = [];
   const A = a.spec.label;
@@ -218,5 +229,5 @@ export function explain(a: FutureResult, b: FutureResult, base: World): string[]
   }
   if (!out.length) out.push({ score: 0, text: `Over ${a.series.length} weeks the two futures came out nearly the same. Small allocations can be absorbed by what places already had; the difference may show later, or not at all.` });
   void base;
-  return out.sort((x, y) => y.score - x.score).map((x) => x.text);
+  return out.sort((x, y) => y.score - x.score).map((x) => midCase(x.text, [A, B]));
 }

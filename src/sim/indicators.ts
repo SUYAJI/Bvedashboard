@@ -83,7 +83,7 @@ export function snapshot(w: World): Snapshot {
   const paused = w.projects.filter((p) => p.stage === 'paused').length;
   const cash = Math.round(w.projects.reduce((s, p) => s + bal(w, 'money', p.id), 0));
   return {
-    week: w.week, hoods, meals, housed, storehouse: stockCount(w.stock[STOREHOUSE_ID]), spoiled: Math.round(w.spoiledThisWeek), value,
+    week: w.week, hoods, meals, housed, storehouse: stockCount(w.stock[STOREHOUSE_ID]), spoiled: Math.round(w.spoiledThisWeek), eaten: Math.round(w.eatenThisWeek ?? 0), value,
     fund: Math.round(bal(w, 'money', FUND)), creditsOut: Math.round(-bal(w, 'credits', COMMONS)), running, paused, people: w.people.length, cash,
   };
 }

@@ -17,6 +17,7 @@ import { viability, HEALTH_LABEL, creditSummary, creditWeeks } from './econview.
 import { offersAt, redeemBlock, expectedNet, runs } from './economy.ts';
 import { bal } from './accounts.ts';
 import { weekLabel, harvestFactor } from './calendar.ts';
+import { explainPlace, explainFundRound, explainCredits, explainWeek, type Explanation } from './explain.ts';
 
 export interface BlueContext {
   page: 'home' | 'place' | 'exchange' | 'you' | 'portland' | 'learn' | 'economy' | 'futures' | 'other';
@@ -40,13 +41,31 @@ function placeProject(w: World, ctx: BlueContext): Project | undefined {
   return ctx.placeId ? projectsAt(w, ctx.placeId)[0] : undefined;
 }
 
-export function bluePrompts(w: World, ctx: BlueContext): BluePrompt[] {
-  if (!w.player) return [];
+/** Prompts answered with a structured, checkable explanation (see explain.ts). */
+export function blueExplain(w: World, id: string, ctx: BlueContext): Explanation | null {
+  const me = w.player?.personId;
   const p = placeProject(w, ctx);
-  const out: BluePrompt[] = [];
+  if (id === 'place-needs' && p) return explainPlace(w, p.id, me);
+  if (id === 'fund-round') return explainFundRound(w);
+  if (id === 'my-credits') return explainCredits(w, me);
+  if (id === 'week') return explainWeek(w);
+  return null;
+}
+
+export function bluePrompts(w: World, ctx: BlueContext): BluePrompt[] {
+  const p = placeProject(w, ctx);
+  if (!w.player) {
+    const out: BluePrompt[] = [];
+    if (p) out.push({ id: 'place-needs', label: `Why is ${p.name.replace(/^.*?: /, '')} where it is?` });
+    out.push({ id: 'week', label: 'What is happening this week?' });
+    if (currentRound(w)) out.push({ id: 'fund-round', label: 'What is the fund deciding?' });
+    out.push({ id: 'my-credits', label: 'What are Community Credits?' });
+    return out;
+  }
+  const out: BluePrompt[] = [{ id: 'week', label: 'What changed this week?' }];
   if (p) {
     const short = p.name.replace(/^.*?: /, '');
-    out.push({ id: 'place-needs', label: `What does ${short} need most?` });
+    out.push({ id: 'place-needs', label: `Why is ${short} where it is?` });
     out.push({ id: 'place-if', label: 'What would my help change here?' });
     out.push({ id: 'place-money', label: 'How does this place pay its way?' });
   }
