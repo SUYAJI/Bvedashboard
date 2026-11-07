@@ -46,9 +46,9 @@
     letter-spacing: -0.01em;
     line-height: 1.08;
   }
-  h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); font-weight: 700; }
-  h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); font-weight: 650; }
-  h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: 0; }
+  h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 700; letter-spacing: -0.018em; text-wrap: balance; }
+  h2 { font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.7rem); font-weight: 650; text-wrap: balance; }
+  h3 { font-size: 1.12rem; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
   button, input, select, textarea { font: inherit; }
   :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: var(--color-blue-tint); }
@@ -96,6 +96,7 @@
 
   .meter { height: 0.5rem; width: 100%; border-radius: 9999px; background: var(--color-paper-2); overflow: hidden; }
   .meter > i { display: block; height: 100%; border-radius: 9999px; transition: width 600ms cubic-bezier(.2,.8,.2,1); }
+  .meter-thin { height: 0.3rem; }
 
   .prose-tight p + p { margin-top: 0.6em; }
 
@@ -160,6 +161,16 @@
 .map-hood { cursor: pointer; transition: transform 200ms; transform-box: fill-box; transform-origin: center; }
 .map-hood:hover circle.hood-fill, .map-hood:focus-visible circle.hood-fill { stroke-width: 1; }
 .map-hood[aria-selected='true'] circle.hood-fill { stroke: var(--color-ink); stroke-width: 1.1; }
+
+/* Atlas and plans */
+.atlas-hood path { transition: fill 400ms ease; }
+.atlas-hood:hover path, .atlas-hood:focus-visible path { stroke: #1f2b29; stroke-width: 0.5; }
+.atlas-hood:focus-visible, .atlas-place:focus-visible, .plan-zone:focus-visible { outline: none; }
+.atlas-place:hover circle:first-of-type, .atlas-place:focus-visible circle:first-of-type { stroke-width: 0.5; }
+.atlas-flow { animation: flow 2.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -4.6; } }
+.plan-zone:hover rect:last-of-type, .plan-zone:focus-visible rect:last-of-type { stroke: #1e5bd6; stroke-width: 0.9; }
+@media (prefers-reduced-motion: reduce) { .atlas-flow { animation: none; } .atlas-hood path { transition: none; } }
 
 /* Legacy simulations expect a dark stage */
 .sim-stage { color-scheme: dark; color: #fff; }

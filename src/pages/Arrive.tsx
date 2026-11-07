@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useSim } from '../sim/store.ts';
-import type { BudgetBand, Category, Schedule } from '../sim/types.ts';
-import { SKILL_GROUPS, INTEREST_OPTIONS, CATEGORY_LABEL, SCHEDULE_LABEL } from '../sim/world/portland.ts';
+import type { BudgetBand, Category, Schedule, Stock, ItemKey } from '../sim/types.ts';
+import { SKILL_GROUPS, INTEREST_OPTIONS, CATEGORY_LABEL, SCHEDULE_LABEL, HOLDING_OPTIONS } from '../sim/world/portland.ts';
 import { Orb } from '../app/ui.tsx';
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -17,13 +17,18 @@ export function ArrivePage() {
   const [schedule, setSchedule] = useState<Schedule[]>([]);
   const [hours, setHours] = useState(4);
   const [budget, setBudget] = useState<BudgetBand>('modest');
+  const [holdings, setHoldings] = useState<ItemKey[]>([]);
+  const [grows, setGrows] = useState(false);
 
   if (world.player) return <Navigate to="/" replace />;
 
   const ready = hood && skills.length > 0 && interests.length > 0 && schedule.length > 0;
   const submit = () => {
     if (!ready) return;
-    dispatch({ type: 'arrive', name: name.trim() || 'You', neighborhoodId: hood, skills, interests, schedule, hoursPerWeek: hours, budget });
+    const stock: Stock = {};
+    for (const h of HOLDING_OPTIONS) if (holdings.includes(h.item)) stock[h.item] = h.qty;
+    if (grows) stock.produce = 3;
+    dispatch({ type: 'arrive', name: name.trim() || 'You', neighborhoodId: hood, skills, interests, schedule, hoursPerWeek: hours, budget, holdings: stock, grows });
     navigate('/');
   };
 
@@ -34,7 +39,7 @@ export function ArrivePage() {
         <div>
           <h1>Arrive</h1>
           <p className="mt-2 max-w-[60ch] text-[1.1rem] text-ink-2">
-            Blue needs to know three things: who you are, what you can offer, and when. You decide later who else gets to see each of them.
+            Blue needs to know who you are, what you can offer, what you have, and when. Afterwards you decide who else may see each part.
           </p>
         </div>
       </div>
@@ -53,7 +58,7 @@ export function ArrivePage() {
 
         <fieldset>
           <legend className="font-display text-[1.15rem] font-semibold">Where in Portland do you live?</legend>
-          <p className="mt-1 text-[0.95rem] text-ink-2">Nearness counts for a quarter of every match. The simulation runs in these twelve neighbourhoods.</p>
+          <p className="mt-1 text-[0.95rem] text-ink-2">You join that neighbourhood&rsquo;s pod. Nearness counts for a quarter of every match.</p>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {world.neighborhoods.map((n) => (
               <button
@@ -101,6 +106,19 @@ export function ArrivePage() {
         </fieldset>
 
         <fieldset>
+          <legend className="font-display text-[1.15rem] font-semibold">What do you have that could be shared?</legend>
+          <p className="mt-1 text-[0.95rem] text-ink-2">Real things in your stock. You can give them to a place, offer them, or bring them to the Storehouse.</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {HOLDING_OPTIONS.map((h) => (
+              <button type="button" key={h.item} className="pick" aria-pressed={holdings.includes(h.item)} onClick={() => setHoldings(toggle(holdings, h.item))}>
+                {h.label}
+              </button>
+            ))}
+            <button type="button" className="pick" aria-pressed={grows} onClick={() => setGrows(!grows)}>A vegetable garden</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend className="font-display text-[1.15rem] font-semibold">When are you free, and how much?</legend>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {(Object.keys(SCHEDULE_LABEL) as Schedule[]).map((s) => (
@@ -120,7 +138,7 @@ export function ArrivePage() {
 
         <fieldset>
           <legend className="font-display text-[1.15rem] font-semibold">Money, roughly</legend>
-          <p className="mt-1 text-[0.95rem] text-ink-2">Only used to filter paid offers to what fits. Hidden from everyone by default.</p>
+          <p className="mt-1 text-[0.95rem] text-ink-2">Only used to fit paid offers and pledges. Hidden from everyone by default.</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {(['tight', 'modest', 'comfortable'] as BudgetBand[]).map((b) => (
               <button type="button" key={b} className="pick" aria-pressed={budget === b} onClick={() => setBudget(b)}>

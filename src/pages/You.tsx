@@ -2,134 +2,203 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { usePlayer, dispatch } from '../sim/store.ts';
 import { circulation } from '../sim/metrics.ts';
-import { freeHoursFor } from '../sim/match.ts';
-import { SCHEDULE_LABEL, CATEGORY_LABEL } from '../sim/world/portland.ts';
-import type { Permissions, Visibility } from '../sim/types.ts';
-import { Section, Empty, Stat, hoodName, actorName, money, pct } from '../app/ui.tsx';
-import { PostingCard } from '../app/cards.tsx';
-import { readiness } from '../sim/engine.ts';
+import { freeHoursFor, totalHoursFor, stockOf, scorePostings } from '../sim/match.ts';
+import { trustOf, coworkers } from '../sim/trust.ts';
+import { canReachPlayer, VIS_LABEL } from '../sim/visibility.ts';
+import { TRUST_RULES, GATED_CATEGORIES } from '../sim/assumptions.ts';
+import { SCHEDULE_LABEL, CATEGORY_LABEL, STOREHOUSE_ID } from '../sim/world/portland.ts';
+import { ITEMS, ITEM_KEYS, fmtItem } from '../sim/items.ts';
+import type { Permissions, Visibility, World } from '../sim/types.ts';
+import { Section, Empty, Stat, hoodName, actorName, money, Avatar, TrustBadge, AvatarStack } from '../app/ui.tsx';
 
-const FIELDS: Array<{ key: keyof Permissions; label: string; what: string }> = [
-  { key: 'skills', label: 'Skills and offers', what: 'What you can do. Projects and neighbours match on this.' },
-  { key: 'needs', label: 'Needs', what: 'What you are asking for.' },
-  { key: 'schedule', label: 'When you are free', what: 'Used to check that times line up.' },
-  { key: 'location', label: 'Neighbourhood', what: 'Used for nearness. Never a street address.' },
-  { key: 'budget', label: 'Money, roughly', what: 'Only to filter paid offers. Nobody else sees the band.' },
+const FIELDS: Array<{ key: keyof Permissions; label: string; effect: Record<Visibility, string> }> = [
+  { key: 'needs', label: 'Your needs', effect: {
+    me: 'Nobody can answer them. Blue still shows you offers; you make the first move.',
+    pod: 'Only your pod can answer, unless you raise a need at a listening session.',
+    network: 'Anyone in the network can answer.',
+  } },
+  { key: 'skills', label: 'Your skills and offers', effect: {
+    me: 'No project can invite you, and nobody can ask for what you offer.',
+    pod: 'Only projects and people in your own neighbourhood can invite you or ask.',
+    network: 'Any project whose needs fit can invite you.',
+  } },
+  { key: 'location', label: 'Your neighbourhood', effect: {
+    me: 'Only people you have already worked or exchanged with will approach you.',
+    pod: 'People outside your pod approach you only if they already know you.',
+    network: 'Anyone who can see a post can tell where you are and approach you.',
+  } },
+  { key: 'schedule', label: 'When you are free', effect: {
+    me: 'People cannot check timing, so they are less likely to propose. Blue still uses it for you.',
+    pod: 'Your pod can check timing before proposing.',
+    network: 'Anyone can check timing before proposing.',
+  } },
+  { key: 'budget', label: 'Money, roughly', effect: {
+    me: 'Sellers only approach you if their price fits the budget on a post. Gifts and swaps still come.',
+    pod: 'Pod members with paid offers can approach you if your budget band fits.',
+    network: 'Anyone with a paid offer that fits your budget band can approach you.',
+  } },
 ];
-const LEVELS: Array<{ v: Visibility; l: string; d: string }> = [
-  { v: 'me', l: 'Only me', d: 'Blue uses it for your own matches; nobody else sees it.' },
-  { v: 'pod', l: 'My neighbourhood', d: 'Visible to people and projects in your neighbourhood and next door.' },
-  { v: 'network', l: 'The whole network', d: 'Visible across Portland.' },
-];
+
+function reachCounts(w: World) {
+  const me = w.player!.personId;
+  const out: { needs: { can: number; could: number } } = { needs: { can: 0, could: 0 } };
+  const posts = w.postings.filter((p) => p.ownerId === me && p.kind === 'need' && p.status === 'open');
+  const can = new Set<string>();
+  const could = new Set<string>();
+  for (const post of posts) {
+    for (const q of w.postings) {
+      if (q.kind !== 'offer' || q.status !== 'open' || q.ownerType !== 'person' || q.ownerId === me) continue;
+      const m = scorePostings(w, q, post);
+      if (!m || m.score < 0.5) continue;
+      could.add(q.ownerId);
+      if (canReachPlayer(w, post, q.ownerId).ok) can.add(q.ownerId);
+    }
+  }
+  out.needs = { can: can.size, could: could.size };
+  return out;
+}
 
 export function YouPage() {
   const { world, me, player } = usePlayer();
   if (!me || !player) return <Empty title="You have not arrived yet." to="/arrive" cta="Arrive">Your blueprint lives here once you have.</Empty>;
   const circ = circulation(world, me.id);
-  const mine = world.postings.filter((p) => p.ownerId === me.id);
+  const t = trustOf(world, me.id);
+  const cw = coworkers(world, me.id);
   const commits = world.commitments.filter((c) => c.personId === me.id);
-  const ledger = world.ledger.filter((x) => x.fromId === me.id || x.toId === me.id).slice(0, 12);
-  const events = world.events.filter((e) => e.attendees.includes(me.id));
+  const ledger = world.ledger.filter((x) => (x.fromId === me.id || x.toId === me.id) && x.kind !== 'harvest').slice(0, 14);
+  const holdings = ITEM_KEYS.filter((k) => stockOf(world, me.id, k) >= 1);
+  const reach = reachCounts(world);
+  const pod = world.pods.find((p) => p.id === me.podId)!;
+  const home = me.housedAt ? world.projects.find((p) => p.id === me.housedAt) : undefined;
+
   return (
-    <div className="max-w-[860px]">
-      <div className="font-display text-[0.95rem] text-ink-2">Your blueprint</div>
-      <h1>{me.name}</h1>
-      <p className="mt-1 text-[1.05rem] text-ink-2">
-        {hoodName(world, me.neighborhoodId)}. Free {me.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' and ')}, about {me.hoursPerWeek} hours a week.
-        {player.archetype ? ` Blueprint role: ${player.archetype}.` : ''}
-      </p>
-      <div className="mt-5 flex flex-wrap gap-8">
-        <Stat value={freeHoursFor(world, me.id)} label="hours free this week" />
-        <Stat value={circ.yourHours} label="hours given so far" />
+    <div className="max-w-[900px]">
+      <div className="flex items-start gap-4">
+        <Avatar w={world} id={me.id} size={60} link={false} />
+        <div>
+          <div className="font-display text-[0.95rem] text-ink-2">Your blueprint</div>
+          <h1>{me.name}</h1>
+          <p className="mt-1 text-[1.02rem] text-ink-2">
+            {hoodName(world, me.neighborhoodId)}, {pod.name}. Free {me.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' and ')}.{player.archetype ? ` Blueprint role: ${player.archetype}.` : ''}{home ? ` You live at ${home.name}.` : ''}
+          </p>
+        </div>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
+        <Stat value={`${freeHoursFor(world, me.id)} of ${totalHoursFor(world, me.id)}`} label="hours free this week" hint={totalHoursFor(world, me.id) > me.hoursPerWeek ? 'includes hours freed by the childcare co-op' : undefined} />
+        <Stat value={circ.yourHours} label="hours given" />
         <Stat value={money(circ.yourValue)} label="value you put in motion" hint="model estimate" />
-        <Stat value={world.week - player.arrivedWeek + 1} label={world.week - player.arrivedWeek === 0 ? 'week here' : 'weeks here'} />
+        <Stat value={<TrustBadge level={t.level} />} label="trust" />
       </div>
 
       <Section title="What you listed">
-        <div className="panel p-5">
-          <div className="flex flex-wrap gap-1.5">{me.skills.map((s) => (<span key={s} className="chip-gold">{s}</span>))}</div>
-          <div className="mt-2 flex flex-wrap gap-1.5">{me.interests.map((c) => (<span key={c} className="chip-blue">{CATEGORY_LABEL[c]}</span>))}</div>
-          {!player.archetype && (
-            <p className="mt-3 text-[0.95rem] text-ink-2">
-              Blueprint, in the 2018 brief, meant a private, encrypted profile that you control. Here it is this page, plus who may see each part of it below. <Link to="/learn" className="underline">The gifts exercise</Link> adds a role name if you want one.
-            </p>
-          )}
-        </div>
+        <div className="flex flex-wrap gap-1.5">{me.skills.map((s) => (<span key={s} className="chip-gold">{s}</span>))}</div>
+        <div className="mt-2 flex flex-wrap gap-1.5">{me.interests.map((c) => (<span key={c} className="chip-blue">{CATEGORY_LABEL[c as keyof typeof CATEGORY_LABEL] ?? c}</span>))}</div>
+        {!player.archetype && <p className="mt-3 text-[0.92rem] text-ink-2">In the 2018 brief, Blueprint DNA meant a private profile you control. Here it is this page, and the settings below decide who sees each part. <Link to="/learn" className="underline">The gifts exercise</Link> adds a role name if you want one.</p>}
       </Section>
 
-      <Section title="Who can see what">
-        <p className="-mt-1 mb-3 max-w-[62ch] text-[0.98rem] text-ink-2">Each part of your blueprint has its own setting. Blue only ever uses a part for other people&rsquo;s matches at the level you set here. In this prototype the settings are recorded and honoured by the interface; there is no server behind it yet.</p>
-        <ul className="panel divide-y divide-rule">
-          {FIELDS.map((f) => (
-            <li key={f.key} className="grid gap-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
-              <div>
-                <div className="font-display font-semibold">{f.label}</div>
-                <div className="text-[0.92rem] text-ink-2">{f.what}</div>
-              </div>
-              <div className="flex gap-1" role="radiogroup" aria-label={`Visibility of ${f.label}`}>
-                {LEVELS.map((l) => (
-                  <button key={l.v} role="radio" aria-checked={player.permissions[f.key] === l.v} className="pick" aria-pressed={player.permissions[f.key] === l.v} title={l.d} onClick={() => dispatch({ type: 'set-permission', field: f.key, level: l.v })}>{l.l}</button>
-                ))}
-              </div>
-            </li>
-          ))}
+      <Section title="What you hold" lead="Things you could share. Give them to a place, offer them on the exchange, or bring them to the Storehouse where any project can draw on them. Produce spoils by a quarter each week it sits.">
+        {holdings.length ? (
+          <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+            {holdings.map((k) => (
+              <li key={k} className="flex items-center justify-between gap-3 border-b border-rule py-2">
+                <span>{ITEMS[k].label}: <span className="num font-semibold">{Math.floor(stockOf(world, me.id, k))}</span> {ITEMS[k].unit}</span>
+                <button className="btn-quiet" onClick={() => dispatch({ type: 'deposit', item: k, qty: Math.floor(stockOf(world, me.id, k)), toId: STOREHOUSE_ID }) && toast(`Brought ${fmtItem(k, Math.floor(stockOf(world, me.id, k)))} to the Storehouse`)}>To the Storehouse</button>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-ink-2">Nothing at the moment.</p>}
+        {world.producers.some((p) => p.ownerId === me.id) && <p className="mt-2 text-[0.92rem] text-ink-2">Your garden adds 3 boxes of produce a week.</p>}
+      </Section>
+
+      <Section id="visibility" title="Who sees what" lead="These settings are rules, not labels. Matching, proposals and invitations follow them.">
+        {reach.needs.could > 0 && (
+          <p className="mb-4 rounded-[var(--radius-obj)] bg-blue-tint/50 px-4 py-3 text-[0.98rem]">
+            Right now {reach.needs.can} of the {reach.needs.could} {reach.needs.could === 1 ? 'person' : 'people'} whose offers fit your open needs can reach you.
+          </p>
+        )}
+        <ul className="divide-y divide-rule">
+          {FIELDS.map((f) => {
+            const level = player.permissions[f.key];
+            return (
+              <li key={f.key} className="grid gap-3 py-4 md:grid-cols-[1fr_auto] md:items-center">
+                <div>
+                  <div className="font-display font-semibold">{f.label}</div>
+                  <div className="text-[0.92rem] text-ink-2">{f.effect[level]}</div>
+                </div>
+                <div className="flex gap-1" role="radiogroup" aria-label={`Who sees ${f.label.toLowerCase()}`}>
+                  {(['me', 'pod', 'network'] as Visibility[]).map((v) => (
+                    <button key={v} role="radio" aria-checked={level === v} className="pick" aria-pressed={level === v} onClick={() => dispatch({ type: 'set-permission', field: f.key, level: v })}>{VIS_LABEL[v]}</button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
-      <Section title="Your commitments">
+      <Section id="trust" title="Trust" lead="Earned by being vouched for and by keeping your word. It decides who you can share housing, care and bodywork with, and how much you can pledge.">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div>
+            <div className="flex items-center gap-3"><TrustBadge level={t.level} /><span className="text-ink-2">{t.vouchers.length} {t.vouchers.length === 1 ? 'vouch' : 'vouches'}, {t.completed} completed {t.completed === 1 ? 'exchange' : 'exchanges'}</span></div>
+            {t.vouchers.length > 0 && <div className="mt-3"><AvatarStack w={world} ids={t.vouchers} max={8} size={28} /></div>}
+            {t.next && <p className="mt-3 text-[0.98rem]"><span className="font-display font-semibold">Next:</span> {t.next}</p>}
+            <ul className="mt-4 space-y-1 text-[0.9rem] text-ink-2">
+              {TRUST_RULES.map((r) => (<li key={r.level}><span className="font-display font-medium text-ink">{r.level[0].toUpperCase() + r.level.slice(1)}:</span> {r.rule}</li>))}
+              {Object.values(GATED_CATEGORIES).map((g) => (<li key={g}>{g}</li>))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-display font-semibold">People you have worked with</div>
+            {cw.length ? (
+              <ul className="mt-2 divide-y divide-rule">
+                {cw.slice(0, 10).map((pid) => {
+                  const done = world.vouches.some((v) => v.fromId === me.id && v.toId === pid);
+                  return (
+                    <li key={pid} className="flex items-center gap-3 py-2">
+                      <Avatar w={world} id={pid} size={28} />
+                      <Link to={`/people/${pid}`} className="min-w-0 flex-1 truncate underline-offset-4 hover:underline">{actorName(world, pid)}</Link>
+                      {done ? <span className="chip-moss">Vouched</span> : <button className="btn-quiet" onClick={() => dispatch({ type: 'vouch', personId: pid }) && toast(`You vouched for ${actorName(world, pid)}`)}>Vouch</button>}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : <p className="mt-1 text-[0.95rem] text-ink-2">Nobody yet. Join a crew and you will meet people.</p>}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Your crews and gifts">
         {commits.length ? (
-          <ul className="panel divide-y divide-rule">
-            {commits.map((c) => {
+          <ul className="divide-y divide-rule">
+            {commits.slice().reverse().map((c) => {
               const pj = world.projects.find((p) => p.id === c.projectId)!;
-              const req = pj.requirements.find((r) => r.id === c.requirementId)!;
               return (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
-                    <Link to={`/projects/${pj.id}`} className="font-display font-semibold hover:underline">{pj.name}</Link>
-                    <div className="text-[0.92rem] text-ink-2">{c.amount} {c.unit}, {req.label.toLowerCase()}. Since week {c.week + 1}. Project at {pct(readiness(pj))}.</div>
+                    <Link to={`/places/${pj.spaceId}`} className="font-display font-semibold underline-offset-4 hover:underline">{pj.name}</Link>
+                    <div className="text-[0.92rem] text-ink-2">{c.unit === 'hours/week' ? `${c.amount} hours a week` : c.item ? fmtItem(c.item, c.amount) : `${c.amount} ${c.unit}`}, since week {c.week + 1}.</div>
                   </div>
-                  {c.status === 'active' && pj.stage !== 'delivered' ? (
-                    <button className="btn-quiet" onClick={() => dispatch({ type: 'withdraw', commitmentId: c.id }) && toast(`Withdrew from ${pj.name}`)}>Withdraw</button>
-                  ) : (
-                    <span className="chip-grey">Done</span>
-                  )}
+                  {c.status === 'active' ? <button className="btn-quiet" onClick={() => dispatch({ type: 'withdraw', commitmentId: c.id }) && toast(`Stepped back from ${pj.name}`)}>Step back</button> : <span className="chip-grey">{c.unit === 'items' ? 'Given' : 'Done'}</span>}
                 </li>
               );
             })}
           </ul>
-        ) : (
-          <Empty title="No commitments yet." to="/" cta="See where you fit" />
-        )}
+        ) : <Empty title="Nothing yet." to="/places" cta="Find a place" />}
       </Section>
-
-      <Section title="Your offers and needs" aside={<Link to="/exchange?new=need" className="btn-quiet">Post something</Link>}>
-        {mine.length ? <div className="grid gap-3 md:grid-cols-2">{mine.map((p) => (<PostingCard key={p.id} world={world} posting={p} compact />))}</div> : <Empty title="Nothing posted yet." to="/exchange?new=need" cta="Post a need">The network works both ways.</Empty>}
-      </Section>
-
-      {events.length > 0 && (
-        <Section title="Gatherings">
-          <ul className="panel divide-y divide-rule">
-            {events.map((e) => (<li key={e.id} className="px-4 py-3"><span className="font-display font-medium">{e.name}</span> <span className="text-ink-2">{e.week < world.week ? `went, week ${e.week + 1}` : e.week === world.week ? 'this week' : `week ${e.week + 1}`}</span></li>))}
-          </ul>
-        </Section>
-      )}
 
       <Section title="Your ledger">
         {ledger.length ? (
-          <ul className="panel divide-y divide-rule text-[0.95rem]">
+          <ul className="divide-y divide-rule text-[0.95rem]">
             {ledger.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5">
+              <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
                 <span><span className="text-ink-3">W{x.week + 1}</span> {x.fromId === me.id ? `To ${actorName(world, x.toId)}` : `From ${actorName(world, x.fromId)}`}: {x.note}</span>
                 <span className="num">{money(x.estValue)}</span>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="text-ink-2">Empty until you commit, pledge or agree an exchange.</p>
-        )}
+        ) : <p className="text-ink-2">Empty until you give, pledge or exchange.</p>}
       </Section>
-
-      <p className="mt-10 text-[0.92rem] text-ink-3">To leave this world and start again, use the <Link to="/learn/model" className="underline">model page</Link>.</p>
+      <p className="mt-10 text-[0.9rem] text-ink-3">To leave this world and start again, use the <Link to="/learn/model" className="underline">model page</Link>.</p>
     </div>
   );
 }

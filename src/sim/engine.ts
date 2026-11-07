@@ -1,88 +1,227 @@
 // The reducer: every change to the world goes through `applyAction`.
 // The world is event-sourced, so a saved game is just (seed, actions[]).
 
-import type { World, Action, Person, Posting, Project, Exchange, ExchangeKind, LogEntry, Id, Unit, Category } from './types.ts';
+import type { World, Action, Person, Posting, Project, Exchange, ExchangeKind, LogEntry, Id, Unit, ItemKey, Flow, Agreement, Category, Proposal } from './types.ts';
 import { makeRng, subSeed } from './rng.ts';
 import { A } from './assumptions.ts';
-import { readiness, stageFor } from './world/generate.ts';
-import { scoreRequirement, boardMatches, freeHoursFor, personName } from './match.ts';
+import { ITEMS, ITEM_KEYS, fmtItem } from './items.ts';
+import { instantiateProject, newId } from './world/generate.ts';
+import { PROJECT_SEEDS, STOREHOUSE_ID } from './world/portland.ts';
+import { PLANS } from './world/plans.ts';
+import { scoreRequirement, scorePostings, boardMatches, freeHoursFor, personName, stockOf } from './match.ts';
+import { openPhase, openRequirements, findRequirement, buildProgress } from './projects.ts';
+import { activeEffects, buildSpeed, tableBonus, reachBonus } from './effects.ts';
+import { trustGate, trustOf, coworkers } from './trust.ts';
+import { canReachPlayer, canInvitePlayer, canSeePosting, placeCanSee } from './visibility.ts';
+import { hops } from './geo-graph.ts';
+import { snapshot } from './indicators.ts';
 
 const clone = <T>(x: T): T => (typeof structuredClone === 'function' ? structuredClone(x) : JSON.parse(JSON.stringify(x)));
 
-function nextId(w: World, prefix: string): Id {
-  return `${prefix}-${(w.counter++).toString(36)}`;
-}
-
 function log(w: World, kind: LogEntry['kind'], text: string, refType?: LogEntry['refType'], refId?: Id) {
-  w.log.unshift({ id: nextId(w, 'log'), week: w.week, kind, text, refType, refId });
-  if (w.log.length > 400) w.log.length = 400;
+  w.log.unshift({ id: newId(w, 'log'), week: w.week, kind, text, refType, refId });
+  if (w.log.length > 500) w.log.length = 500;
 }
 
-function estValue(unit: Unit | string, amount: number): number {
+const OUTPUT_VALUE: Record<string, number> = { meals: 8, loans: 10, repairs: 25, seats: 20, hours: 25, trips: 15, metres: 20, households: 15, items: 0, rooms: 175 };
+
+function estValue(unit: Unit | string, amount: number, item?: ItemKey): number {
+  if (item) return amount * ITEMS[item].value;
   if (unit === 'dollars') return amount;
   if (unit === 'hours' || unit === 'hours/week') return amount * A.shadowHourValue;
-  if (unit === 'items') return amount * A.shadowItemValue;
   if (unit === 'rooms') return amount * 700;
-  if (unit === 'seats') return amount * 20;
-  return amount * 10;
+  return amount * (OUTPUT_VALUE[unit] ?? 10);
 }
 
 function retentionFor(kind: ExchangeKind): number {
   switch (kind) {
-    case 'time-to-project':
-    case 'skill-swap':
-    case 'space-share':
-      return A.retentionTime;
-    case 'item-gift':
-    case 'item-to-project':
-      return A.retentionGift;
-    case 'money-to-project':
-      return A.retentionPledge;
-    case 'local-purchase':
-      return A.retentionLocalPurchase;
-    case 'project-output':
-      return 1;
+    case 'time-to-project': case 'skill-swap': case 'space-share': case 'project-output': case 'harvest': return A.retentionTime;
+    case 'item-gift': case 'item-to-project': case 'pool-deposit': case 'pool-dispatch': return A.retentionGift;
+    case 'money-to-project': return A.retentionPledge;
+    case 'local-purchase': return A.retentionLocalPurchase;
   }
 }
 
 function addExchange(w: World, e: Omit<Exchange, 'id' | 'week' | 'estValue' | 'localRetention'> & { estValue?: number }) {
   const { estValue: given, ...rest } = e;
-  const estValueV = given ?? estValue(e.unit, e.amount);
-  w.ledger.unshift({ id: nextId(w, 'x'), week: w.week, estValue: Math.round(estValueV), localRetention: retentionFor(e.kind), ...rest });
-  if (w.ledger.length > 600) w.ledger.length = 600;
+  w.ledger.unshift({ id: newId(w, 'x'), week: w.week, estValue: Math.round(given ?? estValue(e.unit, e.amount, e.item)), localRetention: retentionFor(e.kind), ...rest });
+  if (w.ledger.length > 1200) w.ledger.length = 1200;
+}
+
+function addFlow(w: World, f: Omit<Flow, 'week'>) {
+  if (f.qty <= 0) return;
+  const same = w.flows.find((x) => x.week === w.week && x.fromId === f.fromId && x.toId === f.toId && x.item === f.item && x.kind === f.kind);
+  if (same) same.qty += f.qty;
+  else w.flows.push({ week: w.week, ...f });
+}
+
+function stockAdd(w: World, owner: Id, item: ItemKey, qty: number) {
+  const s = (w.stock[owner] ??= {});
+  s[item] = Math.max(0, Math.round(((s[item] ?? 0) + qty) * 100) / 100);
+}
+
+/** Move up to qty of an item; returns what actually moved. */
+function transfer(w: World, from: Id, to: Id, item: ItemKey, qty: number): number {
+  const n = Math.max(0, Math.min(stockOf(w, from, item), Math.floor(qty)));
+  if (!n) return 0;
+  stockAdd(w, from, item, -n);
+  stockAdd(w, to, item, n);
+  return n;
 }
 
 function playerPerson(w: World): Person | undefined {
   return w.player ? w.people.find((p) => p.id === w.player!.personId) : undefined;
 }
 
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const hoodName = (w: World, id: Id) => w.neighborhoods.find((n) => n.id === id)?.name ?? id;
+
+function hashStr(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Common random numbers: one stream per (seed, week, purpose, entity). */
+function rngFor(w: World, salt: number, id: string) {
+  return makeRng(subSeed(w.seed, (w.week * 1_000_003 + salt * 7919 + hashStr(id)) >>> 0));
+}
+
+// ---- The Cooperation Fund -----------------------------------------------------
+
+export const FUND_ID = 'org-coop-fund';
+
+function fundLeft(w: World): number {
+  const spent = w.ledger.filter((x) => x.week === w.week && x.fromId === FUND_ID).reduce((s, x) => s + x.amount, 0);
+  return Math.max(0, A.fundWeekly - spent);
+}
+
+/** Match a neighbour's pledge from pooled contributions, up to the fund's weekly limit. Returns the match. */
+function matchPledge(w: World, p: Project, req: Project['phases'][number]['requirements'][number], dollars: number): number {
+  const m = Math.min(Math.round(dollars * A.fundMatch), req.needed - req.committed, fundLeft(w));
+  if (m <= 0) return 0;
+  req.committed += m;
+  if (!req.contributors.includes(FUND_ID)) req.contributors.push(FUND_ID);
+  addExchange(w, { fromId: FUND_ID, toId: p.id, kind: 'money-to-project', category: p.category, amount: m, unit: 'dollars', note: 'matched pledge' });
+  addFlow(w, { fromId: FUND_ID, toId: p.id, qty: m, kind: 'pledge' });
+  return m;
+}
+
+// ---- Phases ---------------------------------------------------------------
+
+function phaseComplete(ph: Project['phases'][number]): boolean {
+  return ph.requirements.every((r) => r.kind === 'crew' || r.committed >= r.needed) && ph.workDone >= ph.workNeeded;
+}
+
+function advancePhases(w: World, p: Project) {
+  if (p.stage !== 'building') return;
+  let ph = openPhase(p);
+  while (ph && phaseComplete(ph)) {
+    ph.status = 'done';
+    ph.doneWeek = w.week;
+    const crewIds = ph.requirements.filter((r) => r.kind === 'crew').map((r) => r.id);
+    for (const c of w.commitments) if (c.status === 'active' && crewIds.includes(c.requirementId)) c.status = 'done';
+    const plan = PLANS[p.spaceId];
+    const zoneNames = ph.zones.map((z) => plan?.zones.find((x) => x.id === z)?.label.toLowerCase()).filter(Boolean);
+    log(w, 'project', `${p.name}: "${ph.label}" is finished${zoneNames.length ? `. Now built: ${zoneNames.join(', ')}` : ''}.`, 'project', p.id);
+    const idx = p.phases.indexOf(ph);
+    const next = p.phases[idx + 1];
+    if (next) {
+      next.status = 'open';
+      ph = next;
+    } else {
+      p.stage = 'operating';
+      p.startedWeek = w.week;
+      log(w, 'project', `${p.name} has opened. It runs from next week.`, 'project', p.id);
+      ph = undefined;
+    }
+  }
+}
+
+// ---- Exchanges --------------------------------------------------------------
+
+function exchangeAllowed(w: World, offer: Posting, need: Posting): string | null {
+  if (offer.status !== 'open' || need.status !== 'open') return 'One side is no longer open.';
+  const gate = trustGate(w, offer.ownerId, need.ownerId, need.category);
+  if (gate) return gate;
+  if (offer.item && stockOf(w, offer.ownerId, offer.item) <= 0) return 'They no longer hold that item.';
+  return null;
+}
+
+function settleExchange(w: World, offer: Posting, need: Posting, byPlayer: boolean): Agreement | null {
+  if (exchangeAllowed(w, offer, need)) return null;
+  const qtyAvail = offer.item ? Math.min(offer.quantity, stockOf(w, offer.ownerId, offer.item)) : offer.quantity;
+  const amount = Math.max(1, Math.min(qtyAvail, need.quantity));
+  const price = offer.price ?? 0;
+  const immediate = offer.resource === 'item' || offer.resource === 'space';
+  const ag: Agreement = {
+    id: newId(w, 'ag'), offerId: offer.id, needId: need.id, providerId: offer.ownerId, receiverId: need.ownerId, quantity: amount, unit: need.unit,
+    item: offer.item, week: w.week, dueWeek: immediate ? w.week : w.week + 1, status: immediate ? 'completed' : 'agreed', category: need.category,
+  };
+  w.agreements.push(ag);
+  if (offer.item) {
+    const moved = transfer(w, offer.ownerId, need.ownerId, offer.item, amount);
+    addExchange(w, { fromId: offer.ownerId, toId: need.ownerId, kind: price > 0 ? 'local-purchase' : 'item-gift', category: need.category, amount: moved, unit: 'items', item: offer.item, estValue: price > 0 ? price : undefined, note: `${fmtItem(offer.item, moved)} of ${ITEMS[offer.item].label.toLowerCase()}` });
+    addFlow(w, { fromId: offer.ownerId, toId: need.ownerId, item: offer.item, qty: moved, kind: 'exchange' });
+  } else if (offer.resource === 'space') {
+    const receiver = w.people.find((p) => p.id === need.ownerId);
+    if (receiver) receiver.housedAt = offer.ownerId;
+    addExchange(w, { fromId: offer.ownerId, toId: need.ownerId, kind: price > 0 ? 'local-purchase' : 'space-share', category: need.category, amount: 1, unit: 'rooms', estValue: price > 0 ? price : undefined, note: offer.title.toLowerCase() });
+  }
+  need.status = immediate ? 'fulfilled' : 'agreed';
+  need.matchedWith = offer.id;
+  offer.quantity = Math.max(0, offer.quantity - amount);
+  if (offer.quantity <= 0 || offer.resource === 'space' || (offer.item && stockOf(w, offer.ownerId, offer.item) <= 0)) {
+    offer.status = immediate ? 'fulfilled' : 'agreed';
+    offer.matchedWith = need.id;
+  }
+  const a = personName(w, offer.ownerId);
+  const b = personName(w, need.ownerId);
+  log(w, byPlayer ? 'you' : 'network', immediate ? `${a} and ${b} agreed and it is done: ${offer.title.toLowerCase()} for ${need.title.toLowerCase()}.` : `${a} and ${b} agreed: ${offer.title.toLowerCase()} for ${need.title.toLowerCase()}. It happens this week.`, 'posting', need.id);
+  return ag;
+}
+
+function completeAgreement(w: World, ag: Agreement) {
+  ag.status = 'completed';
+  const offer = w.postings.find((p) => p.id === ag.offerId);
+  const need = w.postings.find((p) => p.id === ag.needId);
+  if (need) need.status = 'fulfilled';
+  if (offer && offer.status === 'agreed') offer.status = offer.quantity > 0 ? 'open' : 'fulfilled';
+  const price = offer?.price ?? 0;
+  const isHours = ag.unit === 'hours' || ag.unit === 'hours/week';
+  addExchange(w, { fromId: ag.providerId, toId: ag.receiverId, kind: price > 0 ? 'local-purchase' : 'skill-swap', category: ag.category, amount: ag.quantity, unit: isHours ? 'hours' : ag.unit, estValue: price > 0 ? price * (isHours ? ag.quantity : 1) : undefined, note: offer ? offer.title.toLowerCase() : 'an exchange' });
+  const rng = rngFor(w, 41, ag.id);
+  for (const [from, to] of [[ag.receiverId, ag.providerId], [ag.providerId, ag.receiverId]] as const) {
+    const isPerson = w.people.some((p) => p.id === from) && w.people.some((p) => p.id === to);
+    const playerIsFrom = w.player?.personId === from;
+    if (isPerson && !playerIsFrom && !w.vouches.some((v) => v.fromId === from && v.toId === to) && rng.chance(A.vouchAfterExchange)) {
+      w.vouches.push({ fromId: from, toId: to, week: w.week, context: 'exchange' });
+      if (w.player?.personId === to) log(w, 'you', `${personName(w, from)} vouched for you after your exchange.`, 'person', from);
+    }
+  }
+  const me = w.player?.personId;
+  log(w, me && (ag.providerId === me || ag.receiverId === me) ? 'you' : 'network', `${personName(w, ag.providerId)} and ${personName(w, ag.receiverId)} completed: ${offer?.title.toLowerCase() ?? 'an exchange'}.`, 'posting', ag.needId);
+}
+
+// ---- Actions ----------------------------------------------------------------
+
 export function applyAction(prev: World, action: Action): World {
   const w = clone(prev);
+  const me = playerPerson(w);
   switch (action.type) {
     case 'arrive': {
       if (w.player) return prev;
       const person: Person = {
-        id: nextId(w, 'you'),
-        name: action.name.trim() || 'You',
-        neighborhoodId: action.neighborhoodId,
-        bio: 'New to the network.',
-        skills: action.skills,
-        interests: action.interests,
-        schedule: action.schedule,
-        hoursPerWeek: action.hoursPerWeek,
-        budget: action.budget,
-        isPlayer: true,
+        id: newId(w, 'you'), name: action.name.trim() || 'You', neighborhoodId: action.neighborhoodId, podId: `pod-${action.neighborhoodId}`, bio: 'New to the network.',
+        skills: action.skills, interests: action.interests, schedule: action.schedule, hoursPerWeek: action.hoursPerWeek, budget: action.budget, isPlayer: true, sharing: 'network',
       };
       w.people.push(person);
-      w.player = {
-        personId: person.id,
-        permissions: { skills: 'network', needs: 'pod', schedule: 'pod', budget: 'me', location: 'pod' },
-        onboarded: true,
-        arrivedWeek: w.week,
-      };
+      w.pods.find((p) => p.id === person.podId)?.memberIds.push(person.id);
+      for (const [k, q] of Object.entries(action.holdings ?? {})) if (q && q > 0) stockAdd(w, person.id, k as ItemKey, q);
+      if (action.grows) w.producers.push({ ownerId: person.id, item: 'produce', perWeek: 3 });
+      w.player = { personId: person.id, permissions: { skills: 'network', needs: 'pod', schedule: 'pod', budget: 'me', location: 'pod' }, onboarded: true, arrivedWeek: w.week };
       const hood = w.neighborhoods.find((n) => n.id === action.neighborhoodId)!;
-      log(w, 'you', `You joined the network in ${hood.name}.`, 'neighborhood', hood.id);
-      log(w, 'blue', `Blue: Welcome. I can see ${w.projects.filter((p) => p.neighborhoodId === hood.id || hood.adjacent.includes(p.neighborhoodId)).length} projects within a neighbourhood of you.`);
+      log(w, 'you', `You joined the network and the ${hood.name} pod.`, 'neighborhood', hood.id);
       return w;
     }
     case 'set-archetype': {
@@ -91,101 +230,170 @@ export function applyAction(prev: World, action: Action): World {
       return w;
     }
     case 'set-permission': {
-      if (!w.player) return prev;
+      if (!w.player || !me) return prev;
       w.player.permissions[action.field] = action.level;
+      for (const p of w.postings) if (p.ownerId === me.id && p.status === 'open') p.visibility = p.kind === 'need' ? w.player.permissions.needs : w.player.permissions.skills;
+      me.sharing = w.player.permissions.skills;
       return w;
     }
     case 'post': {
-      const me = playerPerson(w);
       if (!me) return prev;
+      if (action.kind === 'offer' && action.resource === 'item') {
+        if (!action.item || stockOf(w, me.id, action.item) < action.quantity || action.quantity < 1) return prev;
+      }
       const posting: Posting = {
-        id: nextId(w, action.kind === 'offer' ? 'o' : 'n'),
-        kind: action.kind,
-        ownerId: me.id,
-        ownerType: 'person',
-        resource: action.resource,
-        category: action.category,
-        tags: action.tags,
-        title: action.title,
-        detail: action.detail ?? '',
-        quantity: action.quantity,
-        unit: action.unit,
-        neighborhoodId: me.neighborhoodId,
-        schedule: action.schedule ?? me.schedule,
-        price: action.price ?? 0,
-        status: 'open',
-        createdWeek: w.week,
+        id: newId(w, action.kind === 'offer' ? 'o' : 'n'), kind: action.kind, ownerId: me.id, ownerType: 'person', resource: action.resource, category: action.category,
+        tags: action.tags, title: action.title, detail: action.detail ?? '', quantity: action.quantity, unit: action.unit, neighborhoodId: me.neighborhoodId,
+        schedule: action.schedule ?? me.schedule, price: action.price ?? 0, item: action.item, visibility: action.kind === 'need' ? w.player!.permissions.needs : w.player!.permissions.skills,
+        status: 'open', createdWeek: w.week,
       };
       w.postings.push(posting);
       log(w, 'you', action.kind === 'offer' ? `You offered: ${action.title}.` : `You asked for: ${action.title}.`, 'posting', posting.id);
       return w;
     }
-    case 'commit': {
-      const me = playerPerson(w);
-      const pj = w.projects.find((p) => p.id === action.projectId);
-      const req = pj?.requirements.find((r) => r.id === action.requirementId);
-      if (!me || !pj || !req) return prev;
-      const isHours = req.unit === 'hours/week';
-      const amount = Math.max(1, Math.min(action.amount, req.needed - req.committed, isHours ? freeHoursFor(w, me.id) : Infinity));
-      if (!(amount > 0)) return prev;
-      const before = readiness(pj);
-      req.committed += amount;
-      if (!req.contributors.includes(me.id)) req.contributors.push(me.id);
-      w.commitments.push({ id: nextId(w, 'c'), personId: me.id, projectId: pj.id, requirementId: req.id, amount, unit: req.unit, week: w.week, status: 'active' });
-      if (req.resource === 'item') {
-        addExchange(w, { fromId: me.id, toId: pj.id, kind: 'item-to-project', category: req.category, amount, unit: req.unit, note: `${amount} ${req.unit} toward ${req.label.toLowerCase()}` });
-      } else if (req.unit === 'hours') {
-        addExchange(w, { fromId: me.id, toId: pj.id, kind: 'time-to-project', category: req.category, amount, unit: 'hours', note: `${amount} hours of ${req.label.toLowerCase()}` });
-      }
-      const prevStage = pj.stage;
-      pj.stage = stageFor(pj);
-      const after = readiness(pj);
-      log(w, 'you', `You committed ${amount} ${req.unit} to ${pj.name} (${req.label.toLowerCase()}). Readiness ${pct(before)} to ${pct(after)}.`, 'project', pj.id);
-      if (pj.stage !== prevStage) log(w, 'project', `${pj.name} is now ${pj.stage}.`, 'project', pj.id);
+    case 'withdraw-posting': {
+      const p = w.postings.find((x) => x.id === action.postingId && me && x.ownerId === me.id && x.status === 'open');
+      if (!p) return prev;
+      p.status = 'withdrawn';
+      for (const pr of w.proposals) if (pr.status === 'pending' && (pr.offerId === p.id || pr.needId === p.id)) pr.status = 'expired';
+      log(w, 'you', `You withdrew: ${p.title}.`, 'posting', p.id);
       return w;
     }
-    case 'withdraw': {
-      const c = w.commitments.find((x) => x.id === action.commitmentId && x.status === 'active');
-      const pj = c && w.projects.find((p) => p.id === c.projectId);
-      const req = pj?.requirements.find((r) => r.id === c!.requirementId);
-      if (!c || !pj || !req) return prev;
-      req.committed = Math.max(0, req.committed - c.amount);
-      c.status = 'done';
-      if (!w.commitments.some((x) => x.personId === c.personId && x.requirementId === req.id && x.status === 'active')) {
-        req.contributors = req.contributors.filter((id) => id !== c.personId);
-      }
-      if (pj.stage !== 'active' && pj.stage !== 'delivered') pj.stage = stageFor(pj);
-      log(w, 'you', `You withdrew ${c.amount} ${c.unit} from ${pj.name}.`, 'project', pj.id);
+    case 'commit': {
+      const p = w.projects.find((x) => x.id === action.projectId);
+      if (!me || !p) return prev;
+      const found = findRequirement(p, action.requirementId);
+      if (!found || !openRequirements(p).some((x) => x.req.id === found.req.id)) return prev;
+      const { req } = found;
+      const remaining = req.needed - req.committed;
+      if (remaining <= 0) return prev;
+      const before = buildProgress(p);
+      if (req.kind === 'crew') {
+        const amount = Math.min(action.amount, remaining, freeHoursFor(w, me.id));
+        if (amount < 1) return prev;
+        req.committed += amount;
+        if (!req.contributors.includes(me.id)) req.contributors.push(me.id);
+        w.commitments.push({ id: newId(w, 'c'), personId: me.id, projectId: p.id, requirementId: req.id, amount, unit: 'hours/week', week: w.week, status: 'active' });
+        log(w, 'you', `You joined ${p.name}: ${amount === 1 ? "an hour" : `${amount} hours`} a week, ${req.label.toLowerCase()}.`, 'project', p.id);
+      } else if (req.kind === 'item') {
+        const amount = Math.min(action.amount, remaining, stockOf(w, me.id, req.item!));
+        if (amount < 1) return prev;
+        stockAdd(w, me.id, req.item!, -amount);
+        req.committed += amount;
+        if (!req.contributors.includes(me.id)) req.contributors.push(me.id);
+        w.commitments.push({ id: newId(w, 'c'), personId: me.id, projectId: p.id, requirementId: req.id, amount, unit: 'items', item: req.item, week: w.week, status: 'done' });
+        addExchange(w, { fromId: me.id, toId: p.id, kind: 'item-to-project', category: req.category, amount, unit: 'items', item: req.item, note: `${fmtItem(req.item!, amount)} for ${req.label.toLowerCase()}` });
+        addFlow(w, { fromId: me.id, toId: p.id, item: req.item, qty: amount, kind: 'deposit' });
+        log(w, 'you', `You gave ${fmtItem(req.item!, amount)} to ${p.name}. Progress ${pct(before)} to ${pct(buildProgress(p))}.`, 'project', p.id);
+        advancePhases(w, p);
+      } else return prev;
       return w;
     }
     case 'pledge': {
-      const me = playerPerson(w);
-      const pj = w.projects.find((p) => p.id === action.projectId);
-      if (!me || !pj || !(action.dollars > 0)) return prev;
-      const dollars = Math.min(action.dollars, Math.max(0, pj.fundingGoal - pj.fundingRaised));
+      const p = w.projects.find((x) => x.id === action.projectId);
+      if (!me || !p) return prev;
+      const ph = openPhase(p);
+      const req = ph?.requirements.find((r) => r.id === action.requirementId && r.kind === 'funding');
+      if (!req) return prev;
+      const dollars = Math.min(Math.floor(action.dollars), req.needed - req.committed);
       if (dollars <= 0) return prev;
-      const before = readiness(pj);
-      pj.fundingRaised += dollars;
-      addExchange(w, { fromId: me.id, toId: pj.id, kind: 'money-to-project', category: pj.category, amount: dollars, unit: 'dollars', note: 'pledge' });
-      const prevStage = pj.stage;
-      pj.stage = stageFor(pj);
-      log(w, 'you', `You pledged $${dollars} to ${pj.name}. Readiness ${pct(before)} to ${pct(readiness(pj))}.`, 'project', pj.id);
-      if (pj.stage !== prevStage) log(w, 'project', `${pj.name} is now ${pj.stage}.`, 'project', pj.id);
+      if (dollars > A.pledgeTrustLimit && trustOf(w, me.id).level === 'new') return prev;
+      const before = buildProgress(p);
+      req.committed += dollars;
+      if (!req.contributors.includes(me.id)) req.contributors.push(me.id);
+      addExchange(w, { fromId: me.id, toId: p.id, kind: 'money-to-project', category: p.category, amount: dollars, unit: 'dollars', note: `pledge to ${req.label.toLowerCase()}` });
+      addFlow(w, { fromId: me.id, toId: p.id, qty: dollars, kind: 'pledge' });
+      const matched = matchPledge(w, p, req, dollars);
+      log(w, 'you', `You pledged $${dollars} to ${p.name}${matched ? `, and the Cooperation Fund matched it with $${matched}` : ''}. Progress ${pct(before)} to ${pct(buildProgress(p))}.`, 'project', p.id);
+      advancePhases(w, p);
       return w;
     }
     case 'exchange': {
-      const offer = w.postings.find((p) => p.id === action.offerId && p.kind === 'offer' && p.status === 'open');
-      const need = w.postings.find((p) => p.id === action.needId && p.kind === 'need' && p.status === 'open');
+      if (!me) return prev;
+      const offer = w.postings.find((p) => p.id === action.offerId && p.kind === 'offer');
+      const need = w.postings.find((p) => p.id === action.needId && p.kind === 'need');
       if (!offer || !need) return prev;
-      settleExchange(w, offer, need, true);
+      if (offer.ownerId !== me.id && need.ownerId !== me.id) return prev;
+      const other = offer.ownerId === me.id ? need : offer;
+      if (!canSeePosting(w, other, me.id)) return prev;
+      if (exchangeAllowed(w, offer, need)) return prev;
+      return settleExchange(w, offer, need, true) ? w : prev;
+    }
+    case 'respond': {
+      const pr = w.proposals.find((x) => x.id === action.proposalId && x.status === 'pending');
+      if (!pr || !me || pr.toId !== me.id) return prev;
+      if (!action.accept) {
+        pr.status = 'declined';
+        log(w, 'you', `You declined ${personName(w, pr.fromId)}’s ${pr.kind === 'invite' ? 'invitation' : 'proposal'}.`);
+        return w;
+      }
+      if (pr.kind === 'exchange') {
+        const offer = w.postings.find((p) => p.id === pr.offerId);
+        const need = w.postings.find((p) => p.id === pr.needId);
+        if (!offer || !need || exchangeAllowed(w, offer, need)) {
+          pr.status = 'expired';
+          return w;
+        }
+        settleExchange(w, offer, need, true);
+        pr.status = 'accepted';
+        for (const o of w.proposals) if (o.status === 'pending' && o.id !== pr.id && (o.needId === need.id || o.offerId === offer.id) && (need.status !== 'open' || offer.status !== 'open')) o.status = 'expired';
+        return w;
+      }
+      const p = w.projects.find((x) => x.id === pr.projectId);
+      const found = p && findRequirement(p, pr.requirementId!);
+      if (!p || !found) return prev;
+      const amount = Math.min(pr.amount ?? 2, found.req.needed - found.req.committed, freeHoursFor(w, me.id));
+      if (amount < 1) {
+        pr.status = 'expired';
+        return w;
+      }
+      found.req.committed += amount;
+      if (!found.req.contributors.includes(me.id)) found.req.contributors.push(me.id);
+      w.commitments.push({ id: newId(w, 'c'), personId: me.id, projectId: p.id, requirementId: found.req.id, amount, unit: 'hours/week', week: w.week, status: 'active' });
+      pr.status = 'accepted';
+      log(w, 'you', `You accepted ${personName(w, pr.fromId)}’s invitation: ${amount === 1 ? "an hour" : `${amount} hours`} a week at ${p.name}.`, 'project', p.id);
+      return w;
+    }
+    case 'deposit': {
+      if (!me) return prev;
+      const target = action.toId;
+      const isStore = target === STOREHOUSE_ID;
+      const p = w.projects.find((x) => x.id === target);
+      if (!isStore && !p) return prev;
+      if (p && !p.operation.supplies.some((s) => s.item === action.item)) return prev;
+      const moved = Math.min(Math.floor(action.qty), stockOf(w, me.id, action.item));
+      if (moved < 1) return prev;
+      stockAdd(w, me.id, action.item, -moved);
+      stockAdd(w, target, action.item, moved);
+      addExchange(w, { fromId: me.id, toId: target, kind: 'pool-deposit', category: ITEMS[action.item].category, amount: moved, unit: 'items', item: action.item, note: `${fmtItem(action.item, moved)} to ${isStore ? 'the Storehouse' : p!.name}` });
+      addFlow(w, { fromId: me.id, toId: target, item: action.item, qty: moved, kind: 'deposit' });
+      log(w, 'you', `You brought ${fmtItem(action.item, moved)} of ${ITEMS[action.item].label.toLowerCase()} to ${isStore ? 'the Storehouse, where any project can draw on it' : `the ${p!.name} pantry`}.`, isStore ? 'place' : 'project', isStore ? 'sp-storehouse' : p!.id);
+      return w;
+    }
+    case 'vouch': {
+      if (!me || action.personId === me.id) return prev;
+      if (!coworkers(w, me.id).includes(action.personId)) return prev;
+      if (w.vouches.some((v) => v.fromId === me.id && v.toId === action.personId)) return prev;
+      w.vouches.push({ fromId: me.id, toId: action.personId, week: w.week, context: 'worked together' });
+      log(w, 'you', `You vouched for ${personName(w, action.personId)}.`, 'person', action.personId);
       return w;
     }
     case 'join-event': {
-      const me = playerPerson(w);
       const ev = w.events.find((e) => e.id === action.eventId);
-      if (!me || !ev || ev.attendees.includes(me.id) || ev.attendees.length >= ev.capacity) return prev;
+      if (!me || !ev || ev.week < w.week || ev.attendees.includes(me.id) || ev.attendees.length >= ev.capacity) return prev;
       ev.attendees.push(me.id);
       log(w, 'you', `You signed up for ${ev.name} (week ${ev.week + 1}).`, 'event', ev.id);
+      return w;
+    }
+    case 'withdraw': {
+      const c = w.commitments.find((x) => x.id === action.commitmentId && x.status === 'active' && me && x.personId === me.id);
+      const p = c && w.projects.find((x) => x.id === c.projectId);
+      const found = p && findRequirement(p, c!.requirementId);
+      if (!c || !p || !found) return prev;
+      found.req.committed = Math.max(0, found.req.committed - c.amount);
+      c.status = 'done';
+      if (!w.commitments.some((x) => x.personId === c.personId && x.requirementId === found.req.id && x.status === 'active')) found.req.contributors = found.req.contributors.filter((id) => id !== c.personId);
+      log(w, 'you', `You stepped back from ${p.name} (${c.amount} hours a week).`, 'project', p.id);
       return w;
     }
     case 'advance-week': {
@@ -196,208 +404,520 @@ export function applyAction(prev: World, action: Action): World {
   return prev;
 }
 
-function pct(x: number) {
-  return `${Math.round(x * 100)}%`;
-}
-
-function settleExchange(w: World, offer: Posting, need: Posting, byPlayer: boolean) {
-  const amount = Math.min(offer.quantity, need.quantity);
-  const price = offer.price ?? 0;
-  const kind: ExchangeKind = price > 0 ? 'local-purchase' : offer.resource === 'item' ? 'item-gift' : offer.resource === 'space' ? 'space-share' : 'skill-swap';
-  const value = price > 0 ? price * (offer.unit === 'hours' || offer.unit === 'hours/week' ? amount : 1) : undefined;
-  addExchange(w, { fromId: offer.ownerId, toId: need.ownerId, kind, category: need.category, amount, unit: need.unit, estValue: value, note: `${offer.title} for ${need.title.toLowerCase()}` });
-  need.status = 'fulfilled';
-  need.matchedWith = offer.id;
-  offer.quantity -= amount;
-  if (offer.quantity <= 0 || offer.resource === 'space' || offer.unit === 'rooms') {
-    offer.status = 'fulfilled';
-    offer.matchedWith = need.id;
-  }
-  const a = personName(w, offer.ownerId);
-  const b = personName(w, need.ownerId);
-  log(w, byPlayer ? 'you' : 'network', `${a} and ${b} agreed: ${offer.title.toLowerCase()} for ${need.title.toLowerCase()}.`, 'posting', need.id);
-}
-
 // ---- Weekly tick -----------------------------------------------------------
 
-const NEW_NEEDS: Array<{ category: Category; tags: string[]; titles: string[]; unit: Unit; qty: [number, number]; budget: [number, number] }> = [
-  { category: 'repair', tags: ['carpentry', 'building'], titles: ['A fence that fell in the wind', 'Shelves for a food pantry', 'A ramp for a wheelchair'], unit: 'hours', qty: [3, 8], budget: [0, 120] },
-  { category: 'food', tags: ['produce', 'vegetables'], titles: ['Groceries for a family between paycheques', 'Produce for a school breakfast club'], unit: 'items', qty: [10, 25], budget: [0, 20] },
-  { category: 'care', tags: ['childcare', 'care'], titles: ['Evening childcare for a night-shift worker', 'A few hours of respite care'], unit: 'hours/week', qty: [3, 6], budget: [0, 50] },
-  { category: 'mobility', tags: ['driving', 'hauling'], titles: ['Rides to physiotherapy', 'Help moving out before the first'], unit: 'hours', qty: [2, 5], budget: [0, 40] },
-  { category: 'learning', tags: ['music', 'teaching', 'web'], titles: ['Someone to teach a kid the drums', 'Help setting up a neighbourhood newsletter'], unit: 'hours', qty: [2, 4], budget: [0, 60] },
-  { category: 'organizing', tags: ['translation', 'outreach'], titles: ['A translator for a school meeting', 'Flyering for a block clean-up'], unit: 'hours', qty: [2, 4], budget: [0, 40] },
-  { category: 'housing', tags: ['room', 'housing'], titles: ['A room for a student who just aged out of care', 'Short-term housing after a fire'], unit: 'rooms', qty: [1, 1], budget: [400, 800] },
+const NEW_NEEDS: Array<{ category: Category; tags: string[]; titles: string[]; unit: Unit; qty: [number, number]; budget: [number, number]; resource: Posting['resource'] }> = [
+  { category: 'repair', tags: ['carpentry', 'building'], titles: ['A fence that fell in the wind', 'Shelves for a food pantry', 'A ramp for a wheelchair'], unit: 'hours', qty: [3, 8], budget: [0, 120], resource: 'skill' },
+  { category: 'food', tags: ['produce', 'vegetables'], titles: ['Groceries for a family between paycheques', 'Produce for a school breakfast club'], unit: 'items', qty: [3, 6], budget: [0, 20], resource: 'item' },
+  { category: 'care', tags: ['childcare', 'care'], titles: ['Evening childcare for a night-shift worker', 'A few hours of respite care'], unit: 'hours/week', qty: [3, 6], budget: [0, 50], resource: 'time' },
+  { category: 'mobility', tags: ['driving', 'hauling'], titles: ['Rides to physiotherapy', 'Help moving out before the first'], unit: 'hours', qty: [2, 5], budget: [0, 40], resource: 'skill' },
+  { category: 'learning', tags: ['music', 'teaching'], titles: ['Someone to teach a kid the drums', 'Help setting up a neighbourhood newsletter'], unit: 'hours', qty: [2, 4], budget: [0, 60], resource: 'skill' },
+  { category: 'organizing', tags: ['translation', 'outreach'], titles: ['A translator for a school meeting', 'Flyering for a block clean-up'], unit: 'hours', qty: [2, 4], budget: [0, 40], resource: 'skill' },
+  { category: 'housing', tags: ['room', 'housing', 'short-stay'], titles: ['A room for a student who just aged out of care', 'Short-term housing after a fire', 'Somewhere to stay after a hospital discharge'], unit: 'rooms', qty: [1, 1], budget: [300, 800], resource: 'space' },
+  { category: 'repair', tags: ['tools'], titles: ['Borrow a ladder and a drill for a weekend', 'Borrow a pressure washer'], unit: 'items', qty: [1, 1], budget: [0, 20], resource: 'item' },
 ];
-
-function hashStr(id: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-/** Common random numbers: each decision gets its own stream keyed by (seed, week, entity),
- *  so a player's actions change outcomes only through the state they change, never by
- *  shifting a shared random sequence. This is what makes the counterfactual replay fair. */
-function rngFor(w: World, salt: number, id: string) {
-  return makeRng(subSeed(w.seed, (w.week * 1_000_003 + salt * 7919 + hashStr(id)) >>> 0));
-}
 
 function tick(w: World) {
   const me = playerPerson(w);
+  const effects = activeEffects(w);
   w.week += 1;
+  w.spoiledThisWeek = 0;
+  w.flows = w.flows.filter((f) => f.week >= w.week - 3);
   const summary: string[] = [];
 
-  // 1. Hours flow from active commitments into projects.
-  for (const c of w.commitments) {
-    if (c.status !== 'active' || c.unit !== 'hours/week') continue;
-    const pj = w.projects.find((p) => p.id === c.projectId)!;
-    addExchange(w, { fromId: c.personId, toId: pj.id, kind: 'time-to-project', category: pj.category, amount: c.amount, unit: 'hours', note: 'weekly hours' });
+  // 1. Food spoils; gardens and the farm produce.
+  for (const [owner, s] of Object.entries(w.stock)) {
+    for (const k of ITEM_KEYS) {
+      const q = s[k] ?? 0;
+      const per = ITEMS[k].perish;
+      if (!q || !per) continue;
+      const lost = Math.floor(q * per);
+      if (!lost) continue;
+      s[k] = q - lost;
+      w.spoiledThisWeek += lost * (k === 'produce' ? 1 : 0);
+      if (me && owner === me.id && k === 'produce') log(w, 'you', `${fmtItem('produce', lost)} of your produce spoiled. The Storehouse would have sent it somewhere.`);
+    }
+  }
+  for (const pr of w.producers) {
+    stockAdd(w, pr.ownerId, pr.item, pr.perWeek);
+    addExchange(w, { fromId: pr.ownerId, toId: pr.ownerId, kind: 'harvest', category: ITEMS[pr.item].category, amount: pr.perWeek, unit: 'items', item: pr.item, note: 'harvest' });
+  }
+  // Surplus is shared: organisations send it on every week, simulated gardeners usually.
+  for (const pr of w.producers) {
+    if (me && pr.ownerId === me.id) continue;
+    const isOrg = pr.ownerId.startsWith('org-');
+    const keep = pr.ownerId === 'org-lents-grown' ? 4 : isOrg ? 0 : 2;
+    const have = stockOf(w, pr.ownerId, pr.item);
+    if (have <= keep) continue;
+    if (!isOrg && !rngFor(w, 3, pr.ownerId).chance(0.6)) continue;
+    const target = pr.toId && w.projects.some((p) => p.id === pr.toId && (p.stage === 'operating' || p.stage === 'paused')) ? pr.toId : STOREHOUSE_ID;
+    const moved = transfer(w, pr.ownerId, target, pr.item, have - keep);
+    addExchange(w, { fromId: pr.ownerId, toId: target, kind: 'pool-deposit', category: ITEMS[pr.item].category, amount: moved, unit: 'items', item: pr.item, note: `${fmtItem(pr.item, moved)} of surplus` });
+    addFlow(w, { fromId: pr.ownerId, toId: target, item: pr.item, qty: moved, kind: 'harvest' });
+  }
+  // A few neighbours clear out a cupboard into the Storehouse each week.
+  for (const person of w.people) {
+    if (person.isPlayer) continue;
+    const rng = rngFor(w, 14, person.id);
+    if (!rng.chance(A.declutterChance)) continue;
+    const held = ITEM_KEYS.filter((k) => !ITEMS[k].perish && stockOf(w, person.id, k) > 0);
+    if (!held.length) continue;
+    const item = rng.pick(held);
+    const moved = transfer(w, person.id, STOREHOUSE_ID, item, Math.min(2, stockOf(w, person.id, item)));
+    if (!moved) continue;
+    addExchange(w, { fromId: person.id, toId: STOREHOUSE_ID, kind: 'pool-deposit', category: ITEMS[item].category, amount: moved, unit: 'items', item, note: `${fmtItem(item, moved)} of ${ITEMS[item].label.toLowerCase()}` });
+    addFlow(w, { fromId: person.id, toId: STOREHOUSE_ID, item, qty: moved, kind: 'deposit' });
   }
 
-  // 2. Simulated neighbours join projects. Momentum: readier projects attract more.
-  //    Order is fixed per week (not per action) so that who moves first does not depend on the player.
-  const freePeople = w.people
-    .filter((p) => !p.isPlayer && freeHoursFor(w, p.id) > 0)
-    .sort((a, b) => hashStr(`${a.id}:${w.week}`) - hashStr(`${b.id}:${w.week}`));
-  for (const person of freePeople) {
+  // 2. Agreements due this week are completed.
+  for (const ag of w.agreements) if (ag.status === 'agreed' && ag.dueWeek <= w.week) completeAgreement(w, ag);
+
+  // 3. Building work: crews put in their weekly hours.
+  for (const p of w.projects) {
+    if (p.stage !== 'building') continue;
+    const ph = openPhase(p);
+    if (!ph) continue;
+    const crewIds = ph.requirements.filter((r) => r.kind === 'crew').map((r) => r.id);
+    let hours = 0;
+    for (const c of w.commitments) {
+      if (c.status !== 'active' || !crewIds.includes(c.requirementId)) continue;
+      hours += c.amount;
+      addExchange(w, { fromId: c.personId, toId: p.id, kind: 'time-to-project', category: p.category, amount: c.amount, unit: 'hours', note: ph.label.toLowerCase() });
+      addFlow(w, { fromId: c.personId, toId: p.id, qty: c.amount, kind: 'hours' });
+    }
+    const speed = buildSpeed(w, p.neighborhoodId, effects);
+    ph.workDone = Math.min(ph.workNeeded, Math.round((ph.workDone + hours * speed) * 10) / 10);
+  }
+
+  // 4. The Storehouse sends pooled stock where it is needed, limited by its keepers.
+  const store = w.projects.find((p) => p.id === 'pj-storehouse');
+  if (store) {
+    const keepers = store.operation.crew[0];
+    const ratio = Math.min(1, keepers.committed / keepers.needed);
+    let capacity = Math.round(store.operation.capacity * ratio);
+    const cap0 = capacity;
+    const requests: Array<{ p: Project; item: ItemKey; want: number; build: boolean; reqId?: Id }> = [];
+    for (const p of w.projects) {
+      if (p.id === store.id) continue;
+      if (p.stage === 'operating' || p.stage === 'paused') {
+        for (const s of p.operation.supplies) {
+          const want = Math.max(0, s.perWeek * 1.5 - stockOf(w, p.id, s.item));
+          if (want > 0) requests.push({ p, item: s.item, want: Math.ceil(want), build: false });
+        }
+      } else if (p.stage === 'building') {
+        const ph = openPhase(p);
+        for (const r of ph?.requirements ?? []) if (r.kind === 'item' && r.committed < r.needed) requests.push({ p, item: r.item!, want: r.needed - r.committed, build: true, reqId: r.id });
+      }
+    }
+    // Perishables first, then whoever has waited longest (deterministic order).
+    requests.sort((a, b) => (ITEMS[b.item].perish - ITEMS[a.item].perish) || (a.build === b.build ? hashStr(a.p.id + w.week) - hashStr(b.p.id + w.week) : a.build ? 1 : -1));
+    for (const r of requests) {
+      if (capacity <= 0) break;
+      const have = stockOf(w, STOREHOUSE_ID, r.item);
+      const n = Math.min(have, r.want, capacity);
+      if (n < 1) continue;
+      stockAdd(w, STOREHOUSE_ID, r.item, -n);
+      if (r.build) {
+        const req = openPhase(r.p)!.requirements.find((x) => x.id === r.reqId)!;
+        req.committed += n;
+        if (!req.contributors.includes(STOREHOUSE_ID)) req.contributors.push(STOREHOUSE_ID);
+      } else stockAdd(w, r.p.id, r.item, n);
+      capacity -= n;
+      addExchange(w, { fromId: STOREHOUSE_ID, toId: r.p.id, kind: 'pool-dispatch', category: ITEMS[r.item].category, amount: n, unit: 'items', item: r.item, note: `${fmtItem(r.item, n)} from the Storehouse` });
+      addFlow(w, { fromId: STOREHOUSE_ID, toId: r.p.id, item: r.item, qty: n, kind: 'dispatch' });
+    }
+    const sent = cap0 - capacity;
+    store.output.push({ week: w.week, amount: sent, fraction: ratio, bottleneck: ratio < 1 ? 'Keepers' : null, ratios: [{ key: `crew:${keepers.id}`, label: 'Keepers', ratio }], consumed: {} });
+    store.producedTotal += sent;
+    store.weeksOperating += 1;
+    for (const c of w.commitments) if (c.status === 'active' && c.requirementId === keepers.id) addExchange(w, { fromId: c.personId, toId: store.id, kind: 'time-to-project', category: 'organizing', amount: c.amount, unit: 'hours', note: 'keeping the Storehouse' });
+  }
+
+  // 5. Phases that are now complete close, and places open.
+  for (const p of w.projects) {
+    const was = p.stage;
+    advancePhases(w, p);
+    if (was === 'building' && p.stage === 'operating') summary.push(`${p.name} opened.`);
+  }
+
+  // 6. Operations: each running place produces in proportion to its scarcest input.
+  for (const p of w.projects) {
+    if (p.id === 'pj-storehouse') continue;
+    if ((p.stage !== 'operating' && p.stage !== 'paused') || p.startedWeek === w.week) continue;
+    const op = p.operation;
+    const ratios: Array<{ key: string; label: string; ratio: number }> = [];
+    for (const r of op.crew) ratios.push({ key: `crew:${r.id}`, label: r.label, ratio: Math.min(1, r.committed / r.needed) });
+    for (const s of op.supplies) ratios.push({ key: `supply:${s.item}`, label: ITEMS[s.item].label, ratio: Math.min(1, stockOf(w, p.id, s.item) / s.perWeek) });
+    const min = ratios.length ? ratios.reduce((a, b) => (b.ratio < a.ratio ? b : a)) : null;
+    const fraction = min ? min.ratio : 1;
+    const runs = fraction >= A.operateThreshold;
+    const prevStage = p.stage;
+    p.stage = runs ? 'operating' : 'paused';
+    if (prevStage !== p.stage) log(w, 'project', runs ? `${p.name} is running again.` : `${p.name} paused this week: not enough ${min!.label.toLowerCase()}.`, 'project', p.id);
+    const consumed: Partial<Record<ItemKey, number>> = {};
+    let amount = 0;
+    if (runs) {
+      for (const s of op.supplies) {
+        const used = Math.min(stockOf(w, p.id, s.item), Math.round(s.perWeek * fraction));
+        stockAdd(w, p.id, s.item, -used);
+        consumed[s.item] = used;
+      }
+      for (const c of w.commitments) if (c.status === 'active' && c.projectId === p.id && op.crew.some((r) => r.id === c.requirementId)) {
+        addExchange(w, { fromId: c.personId, toId: p.id, kind: 'time-to-project', category: p.category, amount: c.amount, unit: 'hours', note: op.label.toLowerCase() });
+        addFlow(w, { fromId: c.personId, toId: p.id, qty: c.amount, kind: 'hours' });
+      }
+      if (op.housing) amount = allocateRooms(w, p);
+      else amount = Math.round(op.capacity * Math.min(1, fraction));
+      p.weeksOperating += 1;
+      p.producedTotal += amount;
+      if (!op.housing) addExchange(w, { fromId: p.id, toId: p.neighborhoodId, kind: 'project-output', category: op.satisfies, amount, unit: op.unit, note: `${amount} ${op.unit}: ${op.label.toLowerCase()}` });
+      // Running places meet open needs of their kind nearby.
+      const meet = (cat: Category, n: number, label: string) => {
+        const rng = rngFor(w, 9, p.id + cat);
+        const candidates = w.postings.filter((x) => x.kind === 'need' && x.status === 'open' && x.category === cat && hops(w, x.neighborhoodId, p.neighborhoodId) <= 1 && placeCanSee(w, x, p.neighborhoodId));
+        for (const need of rng.sample(candidates, n)) {
+          need.status = 'fulfilled';
+          need.matchedWith = p.id;
+          log(w, me && need.ownerId === me.id ? 'you' : 'network', `${me && need.ownerId === me.id ? 'Your need' : `${personName(w, need.ownerId)}’s need`} (${need.title.toLowerCase()}) was met by ${label}.`, 'posting', need.id);
+        }
+      };
+      if (!op.housing && op.satisfies !== 'organizing') meet(op.satisfies, fraction >= 0.6 ? 2 : 1, p.name);
+      if (op.extra) meet(op.extra.satisfies, op.extra.perWeek, `the ${p.name} workshop`);
+      if (op.goal && p.producedTotal >= op.goal) {
+        p.stage = 'complete';
+        for (const c of w.commitments) if (c.projectId === p.id && c.status === 'active') c.status = 'done';
+        log(w, 'project', `${p.name} reached its goal: ${p.producedTotal} ${op.unit}.`, 'project', p.id);
+        summary.push(`${p.name} finished.`);
+      }
+    }
+    p.output.push({ week: w.week, amount, fraction: runs ? fraction : 0, bottleneck: min && min.ratio < 1 ? min.label : null, ratios, consumed });
+    if (p.output.length > 80) p.output.shift();
+  }
+
+  // 7. Simulated neighbours join, give and pledge. Momentum: visible progress attracts help.
+  const bonus = reachBonus(w, effects);
+  const free = w.people.filter((p) => !p.isPlayer).sort((a, b) => hashStr(`${a.id}:${w.week}`) - hashStr(`${b.id}:${w.week}`));
+  for (const person of free) {
     const rng = rngFor(w, 1, person.id);
-    const free = freeHoursFor(w, person.id);
-    let best: { pj: Project; reqId: Id; score: number } | null = null;
-    for (const pj of w.projects) {
-      if (pj.stage === 'delivered') continue;
-      for (const req of pj.requirements) {
-        if (req.contributors.includes(person.id)) continue;
-        const m = scoreRequirement(w, person, pj, req, free);
-        if (m && (!best || m.score > best.score)) best = { pj, reqId: req.id, score: m.score };
+    const hours = freeHoursFor(w, person.id, effects);
+    let best: { p: Project; reqId: Id; score: number } | null = null;
+    for (const p of w.projects) {
+      for (const { req } of openRequirements(p)) {
+        if (req.kind === 'funding') continue;
+        if (req.kind === 'crew' && hours < 1) continue;
+        const m = scoreRequirement(w, person, p, req, hours, bonus);
+        if (m && (!best || m.score > best.score)) best = { p, reqId: req.id, score: m.score };
       }
     }
     if (!best) continue;
-    const r = readiness(best.pj);
-    const p = A.baseJoinChance * best.score * (1 + A.momentumGain * r * 2);
-    if (!rng.chance(p)) continue;
-    const req = best.pj.requirements.find((x) => x.id === best!.reqId)!;
+    const progress = best.p.stage === 'building' ? buildProgress(best.p) : 0.8;
+    const chance = A.baseJoinChance * best.score * (1 + A.momentumGain * progress * 2) * tableBonus(w, person.neighborhoodId, effects);
+    if (!rng.chance(chance)) continue;
+    const req = findRequirement(best.p, best.reqId)!.req;
     const remaining = req.needed - req.committed;
     if (remaining <= 0) continue;
-    const isWeekly = req.unit === 'hours/week';
-    const amount = isWeekly ? Math.max(1, Math.min(remaining, rng.int(1, Math.max(1, Math.min(free, 4))))) : req.unit === 'hours' ? Math.min(remaining, rng.int(1, 3)) : Math.min(remaining, rng.int(2, 8));
-    const before = readiness(best.pj);
-    req.committed += amount;
-    req.contributors.push(person.id);
-    w.commitments.push({ id: nextId(w, 'c'), personId: person.id, projectId: best.pj.id, requirementId: req.id, amount, unit: req.unit, week: w.week, status: 'active' });
-    if (req.resource === 'item') addExchange(w, { fromId: person.id, toId: best.pj.id, kind: 'item-to-project', category: req.category, amount, unit: req.unit, note: req.label.toLowerCase() });
-    const prevStage = best.pj.stage;
-    if (best.pj.stage !== 'active') best.pj.stage = stageFor(best.pj);
-    log(w, 'network', `${person.name} committed ${amount} ${req.unit} to ${best.pj.name}${me && best.pj.requirements.some((q) => q.contributors.includes(me.id)) ? ', a project you are part of' : ''}. Readiness ${pct(before)} to ${pct(readiness(best.pj))}.`, 'project', best.pj.id);
-    if (best.pj.stage !== prevStage) log(w, 'project', `${best.pj.name} is now ${best.pj.stage}.`, 'project', best.pj.id);
+    if (req.kind === 'crew') {
+      const amount = Math.max(1, Math.min(remaining, rng.int(1, Math.max(1, Math.min(hours, 4)))));
+      req.committed += amount;
+      req.contributors.push(person.id);
+      w.commitments.push({ id: newId(w, 'c'), personId: person.id, projectId: best.p.id, requirementId: req.id, amount, unit: 'hours/week', week: w.week, status: 'active' });
+      log(w, 'network', `${person.name} joined ${best.p.name}: ${amount === 1 ? "an hour" : `${amount} hours`} a week, ${req.label.toLowerCase()}${me && best.p.id && w.commitments.some((c) => c.personId === me.id && c.projectId === best!.p.id && c.status === 'active') ? '. You will be working together' : ''}.`, 'project', best.p.id);
+    } else {
+      const amount = Math.min(remaining, stockOf(w, person.id, req.item!));
+      if (amount < 1) continue;
+      stockAdd(w, person.id, req.item!, -amount);
+      req.committed += amount;
+      req.contributors.push(person.id);
+      w.commitments.push({ id: newId(w, 'c'), personId: person.id, projectId: best.p.id, requirementId: req.id, amount, unit: 'items', item: req.item, week: w.week, status: 'done' });
+      addExchange(w, { fromId: person.id, toId: best.p.id, kind: 'item-to-project', category: req.category, amount, unit: 'items', item: req.item, note: req.label.toLowerCase() });
+      addFlow(w, { fromId: person.id, toId: best.p.id, item: req.item, qty: amount, kind: 'deposit' });
+      log(w, 'network', `${person.name} gave ${fmtItem(req.item!, amount)} to ${best.p.name}.`, 'project', best.p.id);
+    }
+  }
+  for (const p of w.projects) {
+    const ph = openPhase(p);
+    const req = ph?.requirements.find((r) => r.kind === 'funding' && r.committed < r.needed);
+    if (!req) continue;
+    const rng = rngFor(w, 4, p.id);
+    const donors = w.people.filter((x) => !x.isPlayer && x.budget !== 'tight' && (x.neighborhoodId === p.neighborhoodId || x.interests.includes(p.category)));
+    for (let k = 0; k < A.pledgeAttempts && donors.length && req.committed < req.needed; k++) {
+      if (!rng.chance(A.pledgeChance * (0.5 + buildProgress(p)))) continue;
+      const donor = rng.pick(donors);
+      const dollars = Math.min(req.needed - req.committed, donor.budget === 'comfortable' ? rng.int(60, 250) : rng.int(20, 90));
+      req.committed += dollars;
+      if (!req.contributors.includes(donor.id)) req.contributors.push(donor.id);
+      addExchange(w, { fromId: donor.id, toId: p.id, kind: 'money-to-project', category: p.category, amount: dollars, unit: 'dollars', note: 'pledge' });
+      addFlow(w, { fromId: donor.id, toId: p.id, qty: dollars, kind: 'pledge' });
+      const matched = matchPledge(w, p, req, dollars);
+      log(w, 'network', `${donor.name} pledged $${dollars} to ${p.name}${matched ? ` (matched with $${matched})` : ''}.`, 'project', p.id);
+    }
+  }
+  for (const p of w.projects) advancePhases(w, p);
+
+  // 8. Trust grows between people who work together.
+  for (const p of w.projects) {
+    const crew = w.commitments.filter((c) => c.projectId === p.id && c.status === 'active' && c.unit === 'hours/week' && w.week - c.week >= 2);
+    const ids = [...new Set(crew.map((c) => c.personId))];
+    for (const a of ids) for (const b of ids) {
+      if (a === b || (me && a === me.id)) continue;
+      if (w.vouches.some((v) => v.fromId === a && v.toId === b)) continue;
+      if (!rngFor(w, 8, `${a}>${b}`).chance(A.vouchChance)) continue;
+      w.vouches.push({ fromId: a, toId: b, week: w.week, context: `worked together at ${p.name}` });
+      if (me && b === me.id) log(w, 'you', `${personName(w, a)} vouched for you after two weeks together at ${p.name}.`, 'person', a);
+    }
   }
 
-  // 3. Board matches between simulated people settle on their own sometimes.
-  for (const m of boardMatches(w, 0.6).slice(0, 6)) {
+  // 9. Strong pairings between simulated neighbours settle on their own sometimes.
+  for (const m of boardMatches(w, 0.6).slice(0, 8)) {
     const offer = w.postings.find((p) => p.id === m.targetId)!;
     const need = w.postings.find((p) => p.id === m.sourceId)!;
-    if (offer.status !== 'open' || need.status !== 'open') continue;
-    if (me && (offer.ownerId === me.id || need.ownerId === me.id)) continue; // the player's matches wait for the player
+    if (me && (offer.ownerId === me.id || need.ownerId === me.id)) continue;
+    if (m.gate) continue;
     if (rngFor(w, 2, m.id).chance(0.3 * m.score)) settleExchange(w, offer, need, false);
   }
 
-  // 4. Projects start, operate, produce and finish.
-  for (const pj of w.projects) {
-    if (pj.stage === 'delivered') continue;
-    const rng = rngFor(w, 3, pj.id);
-    const r = readiness(pj);
-    if (pj.stage !== 'active' && r >= A.readyThreshold) {
-      pj.stage = 'active';
-      pj.startedWeek = w.week;
-      log(w, 'project', `${pj.name} started operating this week.`, 'project', pj.id);
-      summary.push(`${pj.name} started.`);
-    } else if (pj.stage !== 'active') {
-      pj.stage = stageFor(pj);
-    }
-    if (pj.stage === 'active') {
-      pj.weeksActive += 1;
-      const produced = Math.round(pj.output.perWeek * Math.min(1.1, r));
-      pj.producedTotal += produced;
-      addExchange(w, { fromId: pj.id, toId: pj.neighborhoodId, kind: 'project-output', category: pj.output.satisfies, amount: produced, unit: pj.output.unit, estValue: estValue(pj.output.unit === 'meals' ? 'items' : pj.output.unit === 'hours' ? 'hours' : 'seats', produced), note: `${produced} ${pj.output.unit}: ${pj.output.label.toLowerCase()}` });
-      const hood = w.neighborhoods.find((n) => n.id === pj.neighborhoodId)!;
-      const satisfiable = w.postings.filter((p) => p.kind === 'need' && p.status === 'open' && p.category === pj.output.satisfies && (p.neighborhoodId === hood.id || hood.adjacent.includes(p.neighborhoodId)) && (!me || p.ownerId !== me.id));
-      for (const need of rng.sample(satisfiable, 1)) {
-        need.status = 'fulfilled';
-        need.matchedWith = pj.id;
-        log(w, 'network', `${personName(w, need.ownerId)}\u2019s need (${need.title.toLowerCase()}) was met by ${pj.name}.`, 'posting', need.id);
-      }
-      if (pj.duration > 0 && pj.weeksActive >= pj.duration) {
-        pj.stage = 'delivered';
-        for (const c of w.commitments) if (c.projectId === pj.id) c.status = 'done';
-        log(w, 'project', `${pj.name} is complete: ${pj.producedTotal} ${pj.output.unit} in all.`, 'project', pj.id);
-        summary.push(`${pj.name} finished.`);
-      }
-    }
-  }
+  // 10. Proposals and invitations to the player, only from people the settings allow.
+  if (me) proposalsForPlayer(w, me);
 
-  // 4b. Neighbours with room in their budget pledge small amounts to projects that are moving.
-  for (const pj of w.projects) {
-    if (pj.stage === 'delivered' || pj.fundingRaised >= pj.fundingGoal) continue;
-    const rng = rngFor(w, 4, pj.id);
-    const r = readiness(pj);
-    if (!rng.chance(A.pledgeChance * (0.4 + r))) continue;
-    const donors = w.people.filter((p) => !p.isPlayer && p.budget !== 'tight' && (p.neighborhoodId === pj.neighborhoodId || p.interests.includes(pj.category)));
-    if (!donors.length) continue;
-    const donor = rng.pick(donors);
-    const dollars = Math.min(pj.fundingGoal - pj.fundingRaised, donor.budget === 'comfortable' ? rng.int(40, 150) : rng.int(15, 60));
-    const before = readiness(pj);
-    pj.fundingRaised += dollars;
-    addExchange(w, { fromId: donor.id, toId: pj.id, kind: 'money-to-project', category: pj.category, amount: dollars, unit: 'dollars', note: 'pledge' });
-    if (pj.stage !== 'active') pj.stage = stageFor(pj);
-    const afterP = readiness(pj);
-    log(w, 'network', `${donor.name} pledged $${dollars} to ${pj.name}${pct(afterP) !== pct(before) ? `. Readiness ${pct(before)} to ${pct(afterP)}` : ''}.`, 'project', pj.id);
-  }
-
-  // 5. New needs appear.
+  // 11. New needs appear.
   {
     const rng = rngFor(w, 5, 'needs');
-    const newNeeds = 1 + (rng.chance(A.newNeedChance) ? 1 : 0);
-    for (let k = 0; k < newNeeds; k++) {
+    const count = 1 + (rng.chance(A.newNeedChance) ? 1 : 0);
+    for (let k = 0; k < count; k++) {
       const t = rng.pick(NEW_NEEDS);
       const owner = rng.pick(w.people.filter((p) => !p.isPlayer));
       const posting: Posting = {
-        id: nextId(w, 'n'), kind: 'need', ownerId: owner.id, ownerType: 'person', resource: t.unit === 'items' ? 'item' : t.unit === 'rooms' ? 'space' : 'skill', category: t.category, tags: t.tags,
-        title: rng.pick(t.titles), detail: 'Posted at this week\u2019s listening session.', quantity: rng.int(t.qty[0], t.qty[1]), unit: t.unit, neighborhoodId: owner.neighborhoodId, schedule: owner.schedule,
-        price: rng.int(t.budget[0], t.budget[1]), status: 'open', createdWeek: w.week,
+        id: newId(w, 'n'), kind: 'need', ownerId: owner.id, ownerType: 'person', resource: t.resource, category: t.category, tags: t.tags, title: rng.pick(t.titles),
+        detail: 'Posted this week.', quantity: rng.int(t.qty[0], t.qty[1]), unit: t.unit, neighborhoodId: owner.neighborhoodId, schedule: owner.schedule,
+        price: rng.int(t.budget[0], t.budget[1]), visibility: t.category === 'housing' || t.category === 'care' ? 'pod' : rng.chance(0.7) ? 'network' : 'pod', status: 'open', createdWeek: w.week,
       };
       w.postings.push(posting);
-      log(w, 'network', `New need in ${w.neighborhoods.find((n) => n.id === owner.neighborhoodId)!.name}: ${posting.title.toLowerCase()}.`, 'posting', posting.id);
+      log(w, 'network', `New need in ${hoodName(w, owner.neighborhoodId)}: ${posting.title.toLowerCase()}.`, 'posting', posting.id);
     }
   }
 
-  // 6. Events that happened this week connect people; recurring ones roll forward.
-  for (const ev of w.events) {
-    if (ev.week === w.week - 1) {
-      const rng = rngFor(w, 6, ev.id);
-      const newcomers = rng.sample(w.people.filter((p) => !p.isPlayer && !ev.attendees.includes(p.id)), rng.int(1, 4));
-      ev.attendees.push(...newcomers.map((p) => p.id));
-      log(w, 'event', `${ev.name} happened with ${ev.attendees.length} people.`, 'event', ev.id);
-      if (me && ev.attendees.includes(me.id)) summary.push(`You went to ${ev.name}.`);
+  // 12. Events: what happened last week, and what is on next week.
+  runEvents(w, me);
+
+  // 13. Success spreads.
+  emerge(w);
+
+  // 14. Proposals that nobody answered expire.
+  //     So do exchange proposals whose offer was taken by someone else in the meantime.
+  for (const pr of w.proposals) {
+    if (pr.status !== 'pending') continue;
+    if (pr.expiresWeek < w.week) pr.status = 'expired';
+    else if (pr.kind === 'exchange') {
+      const offer = w.postings.find((x) => x.id === pr.offerId);
+      const need = w.postings.find((x) => x.id === pr.needId);
+      if (!offer || !need || exchangeAllowed(w, offer, need)) pr.status = 'expired';
     }
   }
-  const recurring = w.events.filter((e) => e.week === w.week - 1 && (e.kind === 'listening-session' || e.kind === 'open-kitchen' || e.kind === 'work-party'));
-  for (const ev of recurring) {
-    const already = w.events.some((e) => e.name === ev.name && e.week >= w.week);
-    if (already) continue;
-    const rng = rngFor(w, 7, ev.id);
-    w.events.push({ ...ev, id: nextId(w, 'ev'), week: w.week + (ev.kind === 'work-party' ? 1 : 0), attendees: rng.sample(ev.attendees.filter((a) => !me || a !== me.id), Math.ceil(ev.attendees.length / 2)) });
-  }
-  if (w.events.length > 60) w.events = w.events.filter((e) => e.week >= w.week - 6);
 
-  // 7. Blue's weekly note.
+  // 15. Blue's weekly note.
   if (me) {
-    const mine = w.projects.filter((p) => p.requirements.some((r) => r.contributors.includes(me.id)));
+    const mine = w.projects.filter((p) => w.commitments.some((c) => c.personId === me.id && c.projectId === p.id));
     const bits: string[] = [];
-    if (mine.length) bits.push(`Your ${mine.length === 1 ? 'project' : 'projects'}: ${mine.map((p) => `${p.name} at ${pct(readiness(p))}`).join('; ')}.`);
-    const openNeeds = w.postings.filter((p) => p.kind === 'need' && p.status === 'open' && p.neighborhoodId === me.neighborhoodId).length;
-    bits.push(`${openNeeds} open ${openNeeds === 1 ? 'need' : 'needs'} in your neighbourhood.`);
-    log(w, 'blue', `Blue, week ${w.week + 1}: ${[...summary, ...bits].join(' ')}`);
+    for (const p of mine.slice(0, 3)) {
+      const out = p.output[p.output.length - 1];
+      if (p.stage === 'building') bits.push(`${p.name}: ${openPhase(p)?.label.toLowerCase() ?? 'building'}, ${pct(buildProgress(p))} of the way to opening.`);
+      else if (out?.week === w.week) bits.push(`${p.name}: ${out.amount} ${p.operation.unit}${out.bottleneck ? `, held back by ${out.bottleneck.toLowerCase()}` : ''}.`);
+    }
+    const pending = w.proposals.filter((x) => x.toId === me.id && x.status === 'pending').length;
+    if (pending) bits.push(`${pending} ${pending === 1 ? 'proposal is' : 'proposals are'} waiting for your answer.`);
+    log(w, 'blue', `Blue, week ${w.week + 1}: ${[...summary, ...bits].join(' ') || 'A quiet week. Advance again, or look for somewhere to help.'}`);
+  }
+
+  w.history.push(snapshot(w));
+  if (w.history.length > 120) w.history.shift();
+}
+
+function allocateRooms(w: World, p: Project): number {
+  const op = p.operation;
+  // Stays that have ended.
+  for (const r of p.residents) if (r.until !== undefined && r.until === w.week) {
+    const person = w.people.find((x) => x.id === r.personId);
+    if (person && person.housedAt === p.id) person.housedAt = undefined;
+    log(w, 'project', `${personName(w, r.personId)} finished a ${op.housing?.stayWeeks}-week stay at ${p.name}.`, 'project', p.id);
+  }
+  const current = () => p.residents.filter((r) => r.until === undefined || r.until > w.week);
+  const vacancies = op.capacity - current().length;
+  if (vacancies > 0) {
+    const reach = op.housing?.stayWeeks ? 9 : 2;
+    const candidates = w.postings
+      .filter((x) => x.kind === 'need' && x.status === 'open' && x.category === 'housing' && x.unit === 'rooms' && hops(w, x.neighborhoodId, p.neighborhoodId) <= reach && placeCanSee(w, x, p.neighborhoodId))
+      .sort((a, b) => (op.housing?.stayWeeks ? (b.tags.includes('short-stay') ? 1 : 0) - (a.tags.includes('short-stay') ? 1 : 0) : 0) || a.createdWeek - b.createdWeek);
+    let filled = 0;
+    for (const need of candidates) {
+      if (filled >= vacancies) break;
+      const level = trustOf(w, need.ownerId).level;
+      if (level === 'new') {
+        if (w.player?.personId === need.ownerId && !w.log.some((l) => l.week === w.week && l.text.startsWith('Blue: a room'))) log(w, 'blue', `Blue: a room opened at ${p.name}, but the steward needs someone in the network to know you first. One vouch or one completed exchange is enough.`);
+        continue;
+      }
+      need.status = 'fulfilled';
+      need.matchedWith = p.id;
+      const person = w.people.find((x) => x.id === need.ownerId);
+      if (person) person.housedAt = p.id;
+      p.residents.push({ personId: need.ownerId, since: w.week, until: op.housing?.stayWeeks ? w.week + op.housing.stayWeeks : undefined });
+      filled++;
+      const isMe = w.player?.personId === need.ownerId;
+      log(w, isMe ? 'you' : 'project', `${isMe ? 'You' : personName(w, need.ownerId)} moved into ${p.name}${op.housing?.stayWeeks ? ` for up to ${op.housing.stayWeeks} weeks` : ''}. ("${need.title}")`, 'project', p.id);
+      addExchange(w, { fromId: p.id, toId: need.ownerId, kind: 'space-share', category: 'housing', amount: 1, unit: 'rooms', note: `a room at ${p.name}` });
+    }
+  }
+  return current().length;
+}
+
+function proposalsForPlayer(w: World, me: Person) {
+  const perms = w.player!.permissions;
+  const pending = (filter: (p: Proposal) => boolean) => w.proposals.filter((p) => p.status === 'pending' && p.toId === me.id && filter(p)).length;
+  const mine = w.postings.filter((p) => p.ownerId === me.id && p.status === 'open');
+  for (const post of mine) {
+    if (pending((p) => p.offerId === post.id || p.needId === post.id) >= 2) continue;
+    const complements = w.postings.filter((q) => q.status === 'open' && q.kind !== post.kind && q.ownerId !== me.id && q.ownerType === 'person');
+    const scored = complements
+      .map((q) => ({ q, m: post.kind === 'need' ? scorePostings(w, q, post) : scorePostings(w, post, q) }))
+      .filter((x) => x.m && x.m.score >= 0.5 && !x.m.gate)
+      .sort((a, b) => b.m!.score - a.m!.score);
+    for (const { q, m } of scored.slice(0, 3)) {
+      if (w.proposals.some((p) => p.fromId === q.ownerId && (p.offerId === post.id || p.needId === post.id))) continue;
+      const reach = canReachPlayer(w, post, q.ownerId);
+      if (!reach.ok) continue;
+      // Sellers only approach you if their price fits what you shared: the budget on the post, or your budget band if visible.
+      const price = q.price ?? 0;
+      if (post.kind === 'need' && price > 0) {
+        const bandMax = perms.budget === 'me' ? 0 : { tight: 20, modest: 50, comfortable: 120 }[me.budget];
+        if (price > Math.max(post.price ?? 0, bandMax)) continue;
+      }
+      let score = m!.score;
+      if (perms.schedule === 'me') score *= 0.7;
+      const raised = post.raisedWeek !== undefined && w.week - post.raisedWeek <= 2;
+      const chance = A.proposalChance * score * (raised ? 2 : 1);
+      if (!rngFor(w, 12, `${post.id}:${q.id}`).chance(chance)) continue;
+      const offerId = post.kind === 'need' ? q.id : post.id;
+      const needId = post.kind === 'need' ? post.id : q.id;
+      const from = q.ownerId;
+      const reason = post.kind === 'need'
+        ? `${personName(w, from).split(' ')[0]} can help: ${q.title.toLowerCase()}. ${m!.factors[0].note}; ${m!.factors[1].note.toLowerCase()}. They ${reach.why}.`
+        : `${personName(w, from).split(' ')[0]} needs ${q.title.toLowerCase()} and saw your offer. ${m!.factors[1].note}. They ${reach.why}.`;
+      w.proposals.push({ id: newId(w, 'pr'), kind: 'exchange', fromId: from, toId: me.id, week: w.week, expiresWeek: w.week + 2, status: 'pending', reason, offerId, needId });
+      log(w, 'you', `${personName(w, from)} sent you a proposal about "${post.title}".`, 'person', from);
+      break;
+    }
+  }
+  // Invitations from projects that can see your skills.
+  if (pending((p) => p.kind === 'invite') >= 3) return;
+  const hours = freeHoursFor(w, me.id);
+  if (hours < 1) return;
+  const invites: Array<{ p: Project; reqId: Id; score: number; label: string }> = [];
+  for (const p of w.projects) {
+    if (!canInvitePlayer(w, p.neighborhoodId)) continue;
+    for (const { req } of openRequirements(p)) {
+      if (req.kind !== 'crew') continue;
+      const m = scoreRequirement(w, me, p, req, hours);
+      if (m && m.score >= 0.62 && req.tags.some((t) => me.skills.includes(t))) invites.push({ p, reqId: req.id, score: m.score, label: req.label });
+    }
+  }
+  invites.sort((a, b) => b.score - a.score);
+  for (const inv of invites.slice(0, 2)) {
+    if (w.proposals.some((x) => x.kind === 'invite' && x.requirementId === inv.reqId && (x.status === 'pending' || w.week - x.week < 4))) continue;
+    if (!rngFor(w, 13, inv.reqId).chance(0.3 * inv.score)) continue;
+    const organiser = w.commitments.find((c) => c.projectId === inv.p.id && c.status === 'active' && c.personId !== me.id)?.personId ?? inv.p.orgId ?? inv.p.id;
+    const shared = me.skills.filter((s) => findRequirement(inv.p, inv.reqId)!.req.tags.includes(s));
+    w.proposals.push({
+      id: newId(w, 'pr'), kind: 'invite', fromId: organiser, toId: me.id, week: w.week, expiresWeek: w.week + 2, status: 'pending', projectId: inv.p.id, requirementId: inv.reqId, amount: Math.min(3, hours),
+      reason: `${inv.p.name} needs ${inv.label.toLowerCase()}, and your blueprint lists ${shared.join(', ')}. They could see your skills because you share them with ${perms.skills === 'network' ? 'the network' : 'your pod'}.`,
+    });
+    log(w, 'you', `${personName(w, organiser)} invited you to ${inv.p.name}.`, 'project', inv.p.id);
   }
 }
 
-export { readiness, stageFor };
+function runEvents(w: World, me: Person | undefined) {
+  // What happened last week.
+  for (const ev of w.events) {
+    if (ev.week !== w.week - 1) continue;
+    const rng = rngFor(w, 6, ev.id);
+    const newcomers = rng.sample(w.people.filter((p) => !p.isPlayer && !ev.attendees.includes(p.id)), rng.int(1, 4));
+    ev.attendees.push(...newcomers.map((p) => p.id));
+    if (ev.kind === 'listening-session') {
+      // Whatever attendees raise is heard by everyone in the room.
+      for (const pid of ev.attendees) {
+        for (const post of w.postings) if (post.ownerId === pid && post.kind === 'need' && post.status === 'open' && post.visibility !== 'me') post.raisedWeek = ev.week;
+      }
+      if (me && ev.attendees.includes(me.id)) {
+        const mine = w.postings.filter((p) => p.ownerId === me.id && p.kind === 'need' && p.status === 'open' && p.raisedWeek === ev.week);
+        log(w, 'you', mine.length ? `At the listening session you raised ${mine.map((p) => `"${p.title}"`).join(' and ')}. Everyone in the room heard it, ${ev.attendees.length - 1} people, whatever pod they are in.` : `You went to the listening session. Next time, post a need first and you can raise it there.`, 'event', ev.id);
+      }
+    }
+    if (ev.kind === 'class') {
+      const need = w.postings.find((x) => x.kind === 'need' && x.status === 'open' && x.category === 'learning' && hops(w, x.neighborhoodId, w.spaces.find((s) => s.id === ev.spaceId)!.neighborhoodId) <= 1);
+      if (need) {
+        need.status = 'fulfilled';
+        log(w, 'network', `${personName(w, need.ownerId)}’s need (${need.title.toLowerCase()}) was met at the ${ev.name.toLowerCase()}.`, 'posting', need.id);
+      }
+    }
+    log(w, 'event', `${ev.name} happened with ${ev.attendees.length} people.`, 'event', ev.id);
+  }
+  // What is on next week: recurring gatherings follow the places that run them.
+  const ensure = (key: string, make: () => Omit<import('./types.ts').CommunityEvent, 'id' | 'week' | 'attendees'>) => {
+    if (w.events.some((e) => e.name === key && e.week === w.week)) return;
+    const rng = rngFor(w, 7, key);
+    const base = make();
+    const space = w.spaces.find((s) => s.id === base.spaceId)!;
+    const locals = w.people.filter((p) => !p.isPlayer && hops(w, p.neighborhoodId, space.neighborhoodId) <= 1);
+    w.events.push({ ...base, id: newId(w, 'ev'), week: w.week, attendees: rng.sample(locals, Math.min(base.capacity, rng.int(4, 12))).map((p) => p.id) });
+  };
+  ensure('Listening session', () => ({ name: 'Listening session', kind: 'listening-session', spaceId: 'sp-storehouse', hostId: 'org-cacoon', schedule: 'weekday-eve', capacity: 30, tags: ['organizing', 'learning'], detail: 'An orchestrator hosts. Everyone says one thing they have and one thing they need. Whatever you raise here is heard by everyone in the room, whatever your pod settings, for two weeks.' }));
+  for (const p of w.projects) {
+    if (p.stage !== 'operating') continue;
+    if (p.initiative === 'open-kitchen') ensure(`${p.name} night`, () => ({ name: `${p.name} night`, kind: 'open-kitchen', spaceId: p.spaceId, hostId: p.orgId ?? p.id, projectId: p.id, schedule: 'weekday-eve', capacity: p.operation.capacity, tags: ['food', 'hosting'], detail: 'Cooking from five, eating from seven. Bring a cutting board if you have one.' }));
+    if (p.id === 'pj-repair-cafe-stjohns') ensure('Repair Cafe', () => ({ name: 'Repair Cafe', kind: 'repair-cafe', spaceId: p.spaceId, hostId: p.orgId!, projectId: p.id, schedule: 'weekend', capacity: 40, tags: ['repair'], detail: 'Bring the broken thing. Stay while it gets fixed.' }));
+    if (p.id === 'pj-sellwood-riverbank') ensure('Riverbank work party', () => ({ name: 'Riverbank work party', kind: 'work-party', spaceId: p.spaceId, hostId: p.orgId!, projectId: p.id, schedule: 'weekend', capacity: 60, tags: ['land', 'outdoors'], detail: 'Gloves provided. Nine to noon, coffee after.' }));
+  }
+  if (w.spawned.includes('kitchen-class')) {
+    const ok = w.projects.find((p) => p.id === 'pj-open-kitchen-montavilla');
+    if (ok && ok.stage === 'operating') ensure('Kitchen skills class', () => ({ name: 'Kitchen skills class', kind: 'class', spaceId: ok.spaceId, hostId: ok.orgId!, projectId: ok.id, schedule: 'weekend', capacity: 16, tags: ['food', 'learning', 'cooking'], detail: 'The Open Kitchen cooks teach knife work, stocks and cooking for forty. Grew out of the Thursday crew.' }));
+  }
+  if (w.events.length > 80) w.events = w.events.filter((e) => e.week >= w.week - 6 || (me && e.attendees.includes(me.id)));
+}
+
+function emerge(w: World) {
+  const spawn = (key: string, seedId: string, reason: string, fromId: Id, setup?: (p: Project) => void) => {
+    if (w.spawned.includes(key)) return;
+    const seed = PROJECT_SEEDS.find((s) => s.id === seedId)!;
+    const space = w.spaces.find((s) => s.id === seed.spaceId)!;
+    space.dormant = false;
+    const p = instantiateProject(w, seed, rngFor(w, 21, seedId), w.week);
+    p.origin = { fromProjectId: fromId, week: w.week, reason };
+    setup?.(p);
+    w.projects.push(p);
+    w.spawned.push(key);
+    log(w, 'effect', reason, 'project', p.id);
+    log(w, 'blue', `Blue: something new grew out of ${personName(w, fromId)}. ${p.name} is looking for its first crew.`);
+  };
+  const ok = w.projects.find((p) => p.id === 'pj-open-kitchen-montavilla');
+  if (ok) {
+    const recent = ok.output.slice(-A.replicateWeeks);
+    if (recent.length >= A.replicateWeeks && recent.every((o) => o.fraction >= 0.5)) {
+      spawn('ok-lents', 'pj-open-kitchen-lents', `Open Kitchen: Montavilla has run well for ${A.replicateWeeks} weeks. Regulars from Lents asked the international market for its back kitchen, and Open Kitchen: Lents was proposed.`, ok.id);
+    }
+    const cooks = ok.operation.crew[0]?.contributors.length ?? 0;
+    if (ok.stage === 'operating' && cooks >= 4 && !w.spawned.includes('kitchen-class')) {
+      w.spawned.push('kitchen-class');
+      log(w, 'effect', `With ${cooks} regular cooks, Open Kitchen: Montavilla started a weekend kitchen skills class.`, 'project', ok.id);
+    }
+  }
+  const cully = w.projects.find((p) => p.id === 'pj-haus-cully');
+  if (cully && cully.phases[1]?.status === 'done') {
+    const widow = w.people.filter((p) => p.neighborhoodId === 'sellwood' && !p.isPlayer).sort((a, b) => a.id.localeCompare(b.id))[0];
+    spawn('haus-sellwood', 'pj-haus-sellwood', `After seeing the Cully house’s new porch and barn, ${widow?.name ?? 'a Sellwood neighbour'} offered two rooms of her bungalow to the HAUS network.`, cully.id, (p) => {
+      const space = w.spaces.find((s) => s.id === p.spaceId)!;
+      if (widow) {
+        space.ownerId = widow.id;
+        p.orgId = undefined;
+      }
+    });
+  }
+}
+
