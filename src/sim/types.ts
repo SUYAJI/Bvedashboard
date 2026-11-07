@@ -1,4 +1,4 @@
-// Core entity types for the Blue Voice / CACOON simulation (model v2).
+// Core entity types for the Blue Voice / CACOON simulation (model v3: the cooperative economy).
 // Pure data. No React, no DOM.
 
 export type Id = string;
@@ -105,6 +105,10 @@ export interface Person {
   sharing: Visibility;
   /** Week this person moved into a HAUS room, if they did. */
   housedAt?: Id;
+  /** Weekly Cooperation Fund dues in simulated dollars (0 = not a dues-paying member). */
+  dues: number;
+  /** Week this person joined the network (negative = before the simulation starts). */
+  joinedWeek: number;
 }
 
 export type PostingKind = 'offer' | 'need';
@@ -134,6 +138,8 @@ export interface Posting {
   matchedWith?: Id;
   /** Raised aloud at a listening session this week: heard by everyone in the room. */
   raisedWeek?: number;
+  /** Offers of time: the provider will take Community Credits, an hour for an hour, instead of the asking price. */
+  acceptsCredits?: boolean;
 }
 
 export type Initiative = 'open-kitchen' | 'haus' | 'cacoon' | 'commons';
@@ -153,6 +159,8 @@ export interface Requirement {
   contributors: Id[];
   /** Which zone of the place plan this requirement is about. */
   zone?: string;
+  /** Reusable items go back to the Storehouse when the stage is built. */
+  returns?: boolean;
 }
 
 export interface Phase {
@@ -188,6 +196,32 @@ export interface Operation {
   housing?: { stayWeeks?: number };
   /** A secondary effect, e.g. the HAUS workshop meeting repair needs nearby. */
   extra?: { label: string; satisfies: Category; perWeek: number };
+  /** Running cost in simulated dollars a week: rent share, utilities, insurance, stipends. */
+  upkeep: number;
+  /** Money that comes in while running, per unit of output (pay-what-you-can, fees). */
+  income?: { perUnit: number; label: string };
+  /** Rent per occupied room per week (HAUS). */
+  rent?: number;
+  /** What the owning organisation puts in every week. */
+  sponsor?: number;
+  /** Condition lost per week of running at full output. */
+  wear: number;
+  /** What it costs to bring the place from nothing back to full condition. */
+  repairCost: number;
+  heated?: boolean;
+  outdoor?: boolean;
+  /** Non-essential extras offered for Community Credits from spare capacity. */
+  offers?: CreditOffer[];
+}
+
+export interface CreditOffer {
+  key: string;
+  label: string;
+  detail: string;
+  credits: number;
+  perWeek: number;
+  /** Goods the redeemer takes home, if any. */
+  item?: ItemKey;
 }
 
 export type ProjectStage = 'building' | 'operating' | 'paused' | 'complete';
@@ -199,6 +233,8 @@ export interface OutputRecord {
   bottleneck: string | null;
   ratios: Array<{ key: string; label: string; ratio: number }>;
   consumed: Stock;
+  condition?: number;
+  cash?: number;
 }
 
 export interface Project {
@@ -222,6 +258,12 @@ export interface Project {
   stock: Stock;
   residents: Array<{ personId: Id; since: number; until?: number }>;
   origin?: { fromProjectId: Id; week: number; reason: string };
+  /** 0..1. Wears with use, restored by maintenance spending. Below a threshold the place cannot run. */
+  condition: number;
+  /** Running costs that could not be paid. */
+  arrears: number;
+  /** Credit offers redeemed this week, by offer key. */
+  offerUses: Record<string, { week: number; n: number }>;
 }
 
 export interface Commitment {
@@ -277,6 +319,8 @@ export interface Agreement {
   dueWeek: number;
   status: 'agreed' | 'completed' | 'cancelled';
   category: Category;
+  /** Community Credits the receiver paid the provider when it completed. */
+  credits?: number;
 }
 
 export interface Proposal {
@@ -365,6 +409,12 @@ export interface Producer {
 }
 
 export interface HoodSnapshot {
+  /** Hours given to places by people living here this week. */
+  hoursGiven?: number;
+  /** Net Community Credits held by people here. */
+  credits?: number;
+  /** Fund dollars allocated to places here, cumulative. */
+  fundIn?: number;
   coop: number;
   food: number;
   housing: number;
@@ -383,6 +433,92 @@ export interface Snapshot {
   storehouse: number;
   spoiled: number;
   value: number;
+  fund?: number;
+  creditsOut?: number;
+  running?: number;
+  paused?: number;
+  people?: number;
+  cash?: number;
+}
+
+// ---- Accounts ------------------------------------------------------------
+
+export type AccountCategory = 'money' | 'credits';
+export type EntryKind =
+  // money (simulated dollars)
+  | 'seed' | 'dues' | 'contribution' | 'pledge' | 'sponsor' | 'income' | 'rent' | 'allocation' | 'match' | 'surplus'
+  | 'build-spend' | 'upkeep' | 'repair' | 'purchase' | 'arrears'
+  // credits
+  | 'earned' | 'recycled' | 'redeemed' | 'retired' | 'swap' | 'gift' | 'expired';
+
+export interface Entry {
+  week: number;
+  cat: AccountCategory;
+  from: Id;
+  to: Id;
+  amount: number;
+  kind: EntryKind;
+  /** Who acted, when the account is a group or the outside world. */
+  by?: Id;
+  memo: string;
+}
+
+export interface Policy {
+  credits: boolean;
+  fund: boolean;
+  storehouse: boolean;
+  /** Share of the fund held back at each round. */
+  reserveFloor: number;
+}
+
+export type ProposalKind = 'build' | 'materials' | 'operate' | 'repair' | 'winter-food' | 'match';
+
+export interface FundProposal {
+  id: Id;
+  round: number;
+  projectId: Id;
+  kind: ProposalKind;
+  requirementId?: Id;
+  amount: number;
+  purpose: string;
+  intent: string;
+  essential: boolean;
+  /** Why it was put forward: computed from the place's state when the round opened. */
+  basis: string;
+}
+
+export interface FundRound {
+  n: number;
+  opensWeek: number;
+  decidesWeek: number;
+  proposals: FundProposal[];
+  panel: Id[];
+  playerDraft?: Record<Id, number>;
+  /** Exploration only: a draft forced through without a vote (futures lab). */
+  forcedDraft?: Record<Id, number>;
+  status: 'open' | 'decided';
+  available?: number;
+  floor?: number;
+  panelDraft?: Record<Id, number>;
+  support?: { panel: number; player: number; voters: number };
+  adopted?: 'panel' | 'player' | 'forced';
+  allocations?: Record<Id, number>;
+  /** Pledge-match money used under the previous round's pool, recorded when this round decided. */
+  matchUsedBefore?: number;
+}
+
+export interface FundState {
+  rounds: FundRound[];
+  /** Dollars set aside by the last round to match neighbours' pledges. */
+  matchPool: number;
+  matched: number;
+  /** Cumulative dollars allocated per project. */
+  allocatedTo: Record<Id, number>;
+}
+
+export interface GoodsAudit {
+  created: Stock;
+  destroyed: Stock;
 }
 
 export interface World {
@@ -411,6 +547,30 @@ export interface World {
   spoiledThisWeek: number;
   player?: PlayerProfile;
   counter: number;
+  // ---- the cooperative economy (model v3) ----
+  /** Simulated dollars by account. 'ext' is the outside economy; the sum of all accounts is always zero. */
+  money: Record<Id, number>;
+  /** Community Credits by account. 'commons' issues them; the sum of all accounts is always zero. */
+  credits: Record<Id, number>;
+  /** Recent money and credit entries (last 13 weeks). */
+  journal: Entry[];
+  /** Flows aggregated by group, per week, for the circulation views: `${cat}|${from}|${to}` → amount. */
+  links: Record<number, Record<string, number>>;
+  fund: FundState;
+  goods: GoodsAudit;
+  policy: Policy;
+  /** Running counts since the start, for comparisons between futures. */
+  tally: Tally;
+}
+
+export interface Tally {
+  exchanges: number;
+  creditSwaps: number;
+  needsMet: number;
+  redemptions: number;
+  joined: number;
+  steppedBack: number;
+  arrived: number;
 }
 
 // ---- Actions (event-sourced) -------------------------------------------
@@ -453,6 +613,13 @@ export interface AdvanceAction { type: 'advance-week' }
 export interface PermissionAction { type: 'set-permission'; field: keyof Permissions; level: Visibility }
 export interface ArchetypeAction { type: 'set-archetype'; archetype: string }
 export interface WithdrawAction { type: 'withdraw'; commitmentId: Id }
+export interface RedeemAction { type: 'redeem'; projectId: Id; offerKey: string }
+export interface GiveCreditsAction { type: 'give-credits'; personId: Id; credits: number }
+export interface FundContributeAction { type: 'fund-contribute'; dollars: number }
+export interface SetDuesAction { type: 'set-dues'; dollars: number }
+export interface FundDraftAction { type: 'fund-draft'; round: number; lines: Record<Id, number> | null }
+export interface SetPolicyAction { type: 'set-policy'; policy: Partial<Policy> }
+export interface ForceDraftAction { type: 'force-draft'; round: number; lines: Record<Id, number> }
 
 export type Action =
   | ArriveAction
@@ -468,7 +635,14 @@ export type Action =
   | AdvanceAction
   | PermissionAction
   | ArchetypeAction
-  | WithdrawAction;
+  | WithdrawAction
+  | RedeemAction
+  | GiveCreditsAction
+  | FundContributeAction
+  | SetDuesAction
+  | FundDraftAction
+  | SetPolicyAction
+  | ForceDraftAction;
 
 // ---- Matching ------------------------------------------------------------
 

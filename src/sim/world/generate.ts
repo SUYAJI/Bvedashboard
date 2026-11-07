@@ -6,6 +6,9 @@ import type { World, Person, Posting, Project, Requirement, Phase, CommunityEven
 import { makeRng, type Rng } from '../rng.ts';
 import { NEIGHBORHOODS, ORGS, SPACES, PROJECT_SEEDS, STOREHOUSE_ID, type ProjectSeed, type ReqSeed } from './portland.ts';
 import { snapshot } from '../indicators.ts';
+import { A } from '../assumptions.ts';
+import { post, EXT, FUND, totalStock, goodsInRequirements } from '../accounts.ts';
+import { openRound } from '../fund.ts';
 
 const FIRST = [
   'Amara', 'Luis', 'Priya', 'Theo', 'Rosa', 'Dmitri', 'Hana', 'Marcus', 'Yuki', 'Nadia', 'Owen', 'Fatima', 'Jonah', 'Ingrid', 'Kofi', 'Leila',
@@ -85,7 +88,7 @@ const NEED_TEMPLATES: Array<{ category: Category; resource: ResourceKind; tags: 
   { category: 'care', resource: 'skill', tags: ['first-aid', 'nursing', 'care'], title: 'Someone to check on my mother twice a week', detail: 'She is fine, mostly. She would like company and someone who notices things.', unit: 'hours/week', qty: [2, 3], budget: [0, 40], schedule: ['weekday-day'] },
 ];
 
-const SKILL_OFFERS: Array<{ category: Category; tags: string[]; title: string; detail: string; unit: Unit; qty: [number, number]; price: [number, number]; schedule?: Schedule[]; resource?: ResourceKind }> = [
+export const SKILL_OFFERS: Array<{ category: Category; tags: string[]; title: string; detail: string; unit: Unit; qty: [number, number]; price: [number, number]; schedule?: Schedule[]; resource?: ResourceKind }> = [
   { category: 'repair', tags: ['carpentry', 'building'], title: 'Weekend carpentry', detail: 'Decks, steps, shelves. Trade for food, music lessons or a fair hourly.', unit: 'hours', qty: [4, 8], price: [0, 35], schedule: ['weekend'] },
   { category: 'repair', tags: ['electrical', 'trades'], title: 'Small electrical jobs, evenings', detail: 'Outlets, fixtures, fan installs. Not a full rewire.', unit: 'hours', qty: [2, 4], price: [0, 45], schedule: ['weekday-eve'] },
   { category: 'care', tags: ['childcare', 'care'], title: 'Afternoon childcare swap', detail: 'I have two, there is room for two more. Looking to trade days.', unit: 'hours/week', qty: [4, 8], price: [0, 0], schedule: ['weekday-day'], resource: 'time' },
@@ -121,22 +124,58 @@ function addStock(w: World, owner: string, item: ItemKey, qty: number) {
   s[item] = (s[item] ?? 0) + qty;
 }
 
+export const ARCHETYPE_COUNT = ARCHETYPES.length;
+
+/** Dues follow budget: most comfortable members pay, fewer of those on tight budgets. */
+function duesFor(rng: Rng, budget: BudgetBand): number {
+  if (budget === 'comfortable') return rng.chance(0.8) ? A.duesComfortable : 0;
+  if (budget === 'modest') return rng.chance(0.6) ? A.duesModest : 0;
+  return rng.chance(0.3) ? A.duesTight : 0;
+}
+
+/** A new simulated neighbour. Used at generation and when people join over time. */
+export function makePerson(w: World, rng: Rng, hoodId: string, archetypeIx: number, name: string, joinedWeek: number, holdings = true): Person {
+  const a = ARCHETYPES[archetypeIx % ARCHETYPES.length];
+  const budget = rng.pick(a.budget);
+  const person: Person = {
+    id: newId(w, 'p'), name, neighborhoodId: hoodId, podId: `pod-${hoodId}`,
+    bio: a.bio, skills: a.skills.slice(), interests: a.interests.slice(), schedule: rng.pick(a.schedule).slice(), hoursPerWeek: rng.int(a.hours[0], a.hours[1]),
+    budget, sharing: rng.chance(0.8) ? 'network' : 'pod', dues: duesFor(rng, budget), joinedWeek,
+  };
+  const org = ORGS.find((o) => o.neighborhoodId === hoodId && o.id !== 'org-coop-fund' && o.id !== 'org-cacoon');
+  if (org && rng.chance(0.3)) person.orgId = org.id;
+  w.people.push(person);
+  w.pods.find((p) => p.id === person.podId)?.memberIds.push(person.id);
+  if (holdings && a.holds) for (const [k, q] of Object.entries(a.holds)) addStock(w, person.id, k as ItemKey, q! + rng.int(0, 1));
+  if (a.grows) w.producers.push({ ownerId: person.id, item: 'produce', perWeek: a.grows });
+  return person;
+}
+
+export function personNameFor(seed: number, ix: number): string {
+  const r = makeRng(seed ^ 0x51ed27);
+  const firsts = r.shuffle(FIRST);
+  const lasts = r.shuffle(LAST);
+  return `${firsts[ix % firsts.length]} ${lasts[(ix * 7 + Math.floor(ix / firsts.length)) % lasts.length]}`;
+}
+
 /** Create a project from a seed. Pre-filled amounts are attributed to real people as commitments. */
 export function instantiateProject(w: World, seed: ProjectSeed, rng: Rng, week: number): Project {
   const hood = NEIGHBORHOODS.find((n) => n.id === seed.neighborhoodId)!;
   const locals = w.people.filter((p) => !p.isPlayer && (p.neighborhoodId === hood.id || hood.adjacent.includes(p.neighborhoodId)));
   const usedHours = (pid: string) => w.commitments.filter((c) => c.personId === pid && c.status === 'active' && c.unit === 'hours/week').reduce((s, c) => s + c.amount, 0);
   const projectId = seed.id;
+  const pendingFunds: Array<{ amount: number; label: string; done: boolean }> = [];
   const mkReq = (r: ReqSeed): Requirement => {
     const req: Requirement = {
       id: newId(w, 'rq'), kind: r.kind, label: r.label, category: r.category, tags: r.tags ?? [], item: r.item, needed: r.needed, committed: 0,
-      unit: r.kind === 'crew' ? 'hours/week' : r.kind === 'funding' ? 'dollars' : 'items', contributors: [], zone: r.zone,
+      unit: r.kind === 'crew' ? 'hours/week' : r.kind === 'funding' ? 'dollars' : 'items', contributors: [], zone: r.zone, returns: r.returns,
     };
     let pre = r.pre ?? 0;
     if (pre <= 0) return req;
     if (r.kind === 'funding') {
       req.committed = pre;
       if (seed.orgId) req.contributors.push(seed.orgId);
+      pendingFunds.push({ amount: pre, label: r.label, done: false });
       return req;
     }
     if (r.kind === 'crew') {
@@ -171,10 +210,15 @@ export function instantiateProject(w: World, seed: ProjectSeed, rng: Rng, week: 
     }
     return req;
   };
-  const phases: Phase[] = seed.phases.map((ph, i) => ({
-    id: newId(w, 'ph'), label: ph.label, summary: ph.summary, requirements: ph.reqs.map(mkReq), workNeeded: ph.work, workDone: ph.workPre ?? 0,
-    status: ph.done ? 'done' : 'locked', zones: ph.zones, doneWeek: ph.done ? week - 4 : undefined,
-  }));
+  const phases: Phase[] = seed.phases.map((ph) => {
+    const before = pendingFunds.length;
+    const phase: Phase = {
+      id: newId(w, 'ph'), label: ph.label, summary: ph.summary, requirements: ph.reqs.map(mkReq), workNeeded: ph.work, workDone: ph.workPre ?? 0,
+      status: ph.done ? 'done' : 'locked', zones: ph.zones, doneWeek: ph.done ? week - 4 : undefined,
+    };
+    if (ph.done) for (let i = before; i < pendingFunds.length; i++) pendingFunds[i].done = true;
+    return phase;
+  });
   const firstOpen = phases.findIndex((p) => p.status !== 'done');
   if (firstOpen >= 0) phases[firstOpen].status = 'open';
   const allDone = firstOpen < 0;
@@ -184,10 +228,21 @@ export function instantiateProject(w: World, seed: ProjectSeed, rng: Rng, week: 
     operation: {
       label: seed.op.label, unit: seed.op.unit, capacity: seed.op.capacity, satisfies: seed.op.satisfies, crew: seed.op.crew.map(mkReq),
       supplies: seed.op.supplies ?? [], goal: seed.op.goal, housing: seed.op.housing, extra: seed.op.extra,
+      upkeep: seed.op.upkeep, income: seed.op.income, rent: seed.op.rent, sponsor: seed.op.sponsor, wear: seed.op.wear, repairCost: seed.op.repairCost,
+      heated: seed.op.heated, outdoor: seed.op.outdoor, offers: seed.op.offers,
     },
     stage: allDone ? 'operating' : 'building', startedWeek: allDone ? week - 6 : undefined, weeksOperating: allDone ? 6 : 0, producedTotal: 0,
-    output: [], stock: { ...(seed.stock ?? {}) }, residents: [],
+    output: [], stock: {}, residents: [], condition: seed.condition ?? 0.9, arrears: 0, offerUses: {},
   };
+  // A place's pantry lives with every other holder's stock.
+  if (seed.stock) {
+    const st = (w.stock[projectId] ??= {});
+    for (const [k, q] of Object.entries(seed.stock)) st[k as ItemKey] = (st[k as ItemKey] ?? 0) + (q ?? 0);
+  }
+  // Money already raised for stages not yet built sits in the place's account until the stage is built and it is spent.
+  const sponsorId = seed.orgId ?? (w.spaces.find((s) => s.id === seed.spaceId)?.ownerId);
+  for (const f of pendingFunds) if (!f.done) post(w, 'money', EXT, projectId, f.amount, 'sponsor', { by: sponsorId, memo: `already raised: ${f.label.toLowerCase()}` });
+  if (seed.cash) post(w, 'money', EXT, projectId, seed.cash, 'sponsor', { by: sponsorId, memo: 'starting cash for running costs' });
   return project;
 }
 
@@ -197,6 +252,9 @@ export function generateWorld(seed: number): World {
     seed, week: 0, neighborhoods: NEIGHBORHOODS, pods: [], spaces: SPACES.map((s) => ({ ...s })), orgs: ORGS, people: [], postings: [], projects: [],
     commitments: [], agreements: [], proposals: [], vouches: [], stock: {}, producers: [], ledger: [], flows: [], events: [], log: [], history: [],
     spawned: [], spoiledThisWeek: 0, counter: 1,
+    money: {}, credits: {}, journal: [], links: {}, fund: { rounds: [], matchPool: 0, matched: 0, allocatedTo: {} }, goods: { created: {}, destroyed: {} },
+    policy: { credits: true, fund: true, storehouse: true, reserveFloor: A.reserveFloor },
+    tally: { exchanges: 0, creditSwaps: 0, needsMet: 0, redemptions: 0, joined: 0, steppedBack: 0, arrived: 0 },
   };
 
   // Pods ---------------------------------------------------------------------
@@ -204,24 +262,12 @@ export function generateWorld(seed: number): World {
   w.pods = pods;
 
   // People -------------------------------------------------------------------
-  const firsts = rng.shuffle(FIRST);
-  const lasts = rng.shuffle(LAST);
-  const arch = rng.shuffle(ARCHETYPES);
+  const arch = rng.shuffle(ARCHETYPES.map((_, i) => i));
   let ix = 0;
   for (const hood of NEIGHBORHOODS) {
     for (let i = 0; i < 8; i++) {
-      const a = arch[(ix * 11) % arch.length]; // 11 is coprime with the archetype count, so every archetype appears
-      const person: Person = {
-        id: newId(w, 'p'), name: `${firsts[ix % firsts.length]} ${lasts[(ix * 7) % lasts.length]}`, neighborhoodId: hood.id, podId: `pod-${hood.id}`,
-        bio: a.bio, skills: a.skills.slice(), interests: a.interests.slice(), schedule: rng.pick(a.schedule).slice(), hoursPerWeek: rng.int(a.hours[0], a.hours[1]),
-        budget: rng.pick(a.budget), sharing: rng.chance(0.8) ? 'network' : 'pod',
-      };
-      const org = ORGS.find((o) => o.neighborhoodId === hood.id);
-      if (org && rng.chance(0.3)) person.orgId = org.id;
-      w.people.push(person);
-      pods.find((p) => p.id === person.podId)!.memberIds.push(person.id);
-      if (a.holds) for (const [k, q] of Object.entries(a.holds)) addStock(w, person.id, k as ItemKey, q! + rng.int(0, 1));
-      if (a.grows) w.producers.push({ ownerId: person.id, item: 'produce', perWeek: a.grows });
+      // 11 is coprime with the archetype count, so every archetype appears.
+      makePerson(w, rng, hood.id, arch[(ix * 11) % arch.length], personNameFor(seed, ix), -rng.int(4, 104));
       ix++;
     }
   }
@@ -273,7 +319,7 @@ export function generateWorld(seed: number): World {
     w.postings.push({
       id: newId(w, 'o'), kind: 'offer', ownerId: owner.id, ownerType: 'person', resource: t.resource ?? 'skill', category: t.category, tags: t.tags, title: t.title, detail: t.detail,
       quantity: rng.int(t.qty[0], t.qty[1]), unit: t.unit, neighborhoodId: owner.neighborhoodId, schedule: t.schedule ?? owner.schedule, price: rng.int(t.price[0], t.price[1]),
-      visibility: vis(), status: 'open', createdWeek: -rng.int(0, 4),
+      visibility: vis(), status: 'open', createdWeek: -rng.int(0, 4), acceptsCredits: (t.unit === 'hours' || t.unit === 'hours/week') && rng.chance(0.75),
     });
   }
   // Item offers come from what people actually hold.
@@ -302,6 +348,18 @@ export function generateWorld(seed: number): World {
   ];
   w.events = evs;
 
+  // The fund's starting balance, and its first allocation round.
+  post(w, 'money', EXT, FUND, A.fundSeed, 'seed', { memo: 'balance carried over from earlier fundraising (invented)' });
+
+  // Goods audit: everything in the world at the start counts as created at the start.
+  const all = totalStock(w);
+  const held = goodsInRequirements(w);
+  for (const [k, q] of Object.entries(held)) all[k as ItemKey] = (all[k as ItemKey] ?? 0) + (q ?? 0);
+  w.goods.created = all;
+  w.journal = w.journal.map((e) => ({ ...e, week: 0 }));
+  w.links = {};
+
+  openRound(w);
   w.history.push(snapshot(w));
   return w;
 }

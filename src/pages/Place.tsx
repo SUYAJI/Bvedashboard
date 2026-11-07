@@ -13,6 +13,10 @@ import { PlacePlan, PlanLegend } from '../app/PlacePlan.tsx';
 import { RequirementRow, EventRow } from '../app/cards.tsx';
 import { Section, Stat, StageChip, Meter, pct, hoodName, actorName, actorLink, money, AvatarStack, Spark, Empty } from '../app/ui.tsx';
 import { Log } from './Home.tsx';
+import { viability, HEALTH_LABEL, HEALTH_TONE } from '../sim/econview.ts';
+import { offersAt, redeemBlock, usesThisWeek, expectedNet, upkeepNow, runs } from '../sim/economy.ts';
+import { bal } from '../sim/accounts.ts';
+import { Glyph, BasisTag } from '../app/econ-ui.tsx';
 
 export function ProjectRedirect() {
   const { id } = useParams();
@@ -95,6 +99,7 @@ export function PlacePage() {
 
       {project && project.operation.supplies.length > 0 && <Pantry w={world} p={project} />}
       {isStore && <StorehouseShelves w={world} />}
+      {project && <Economics w={world} p={project} />}
 
       {project && <Connections w={world} p={project} />}
 
@@ -429,6 +434,71 @@ function Gatherings({ w, spaceId }: { w: World; spaceId: Id }) {
   return (
     <Section title="Gatherings here">
       <ul className="divide-y divide-rule">{evs.map((ev) => (<EventRow key={ev.id} world={w} ev={ev} />))}</ul>
+    </Section>
+  );
+}
+
+function Economics({ w, p }: { w: World; p: Project }) {
+  const { me } = usePlayer();
+  const v = viability(w, p);
+  const n = expectedNet(w, p);
+  const offers = p.operation.offers ?? [];
+  const live = offersAt(w, p);
+  const entries = w.journal.filter((e) => e.cat === 'money' && (e.to === p.id || e.from === p.id)).slice(-10).reverse();
+  return (
+    <Section title="Running costs and credits" aside={<span className={HEALTH_TONE[v.health]}>{HEALTH_LABEL[v.health]}</span>} lead={runs(p) ? 'What it takes to keep the doors open, where that comes from, and what the place can offer for credits from its spare capacity. Simulated money.' : 'Once it opens, this is what it will cost to run and what it can offer for credits.'}>
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="obj p-4">
+          <div className="flex items-center justify-between font-display text-ink-2"><span><Glyph cat="money" /> A typical week</span><BasisTag k="measured" /></div>
+          <ul className="mt-2 space-y-1 text-[0.92rem]">
+            {p.operation.income && <li className="flex justify-between"><span>{p.operation.income.label}</span><span className="num">+{money(p.operation.income.perUnit * p.operation.capacity)} at full output</span></li>}
+            {p.operation.rent && <li className="flex justify-between"><span>Rent, ${p.operation.rent} a room</span><span className="num">+{money(n.income)}</span></li>}
+            {!!p.operation.sponsor && <li className="flex justify-between"><span>{p.orgId ? actorName(w, p.orgId) : 'Host'}</span><span className="num">+{money(p.operation.sponsor)}</span></li>}
+            <li className="flex justify-between"><span>Running costs{p.operation.heated ? ' (heated)' : ''}</span><span className="num">&minus;{money(upkeepNow(w, p))}</span></li>
+            <li className="flex justify-between border-t border-rule pt-1 font-display"><span>Net, at recent output</span><span className={`num ${n.net < 0 ? 'text-plum' : 'text-moss'}`}>{n.net >= 0 ? '+' : '\u2212'}{money(Math.abs(n.net))}</span></li>
+          </ul>
+        </div>
+        <div className="obj p-4">
+          <div className="flex items-center justify-between font-display text-ink-2"><span>Cash and condition</span><BasisTag k="measured" /></div>
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <div><div className="num text-[1.4rem] font-semibold">{money(v.cash)}</div><div className="text-[0.84rem] text-ink-3">{Number.isFinite(v.runway) ? `${Math.floor(v.runway)} weeks of running costs` : 'covers its costs'}</div></div>
+            <div><div className="num text-[1.4rem] font-semibold">{p.operation.repairCost > 0 ? `${Math.round(p.condition * 100)}%` : 'n/a'}</div><div className="text-[0.84rem] text-ink-3">condition{p.operation.repairCost > 0 ? `; a full repair costs ${money(p.operation.repairCost)}` : ''}</div></div>
+          </div>
+          {p.arrears > 0 && <p className="mt-2 text-[0.88rem] text-plum">Owes {money(p.arrears)} in unpaid running costs.</p>}
+          {v.fundIn > 0 && <p className="mt-2 text-[0.88rem] text-ink-2">Received {money(v.fundIn)} from the Cooperation Fund so far.</p>}
+          {v.cashSeries.length > 2 && <div className="mt-2"><Spark values={v.cashSeries.map((x) => Math.max(0, x))} max={Math.max(1, ...v.cashSeries)} tone="#4a7a44" w={200} h={26} /></div>}
+        </div>
+        <div className="obj p-4">
+          <div className="flex items-center justify-between font-display text-ink-2"><span><Glyph cat="credits" /> Credits here</span><BasisTag k="measured" /></div>
+          <p className="mt-1 text-[0.9rem] text-ink-2">Crews earn a credit per hour worked. The place holds <span className="num font-semibold">{Math.round(bal(w, 'credits', p.id))}</span> credits taken in from extras, and pays its crew from them first.</p>
+          {offers.length ? (
+            <ul className="mt-2 space-y-2">
+              {offers.map((o) => {
+                const open = live.some((x) => x.key === o.key);
+                const block = !open ? 'Only while the place is running.' : me ? redeemBlock(w, me.id, p, o) : 'Arrive first.';
+                return (
+                  <li key={o.key} className="text-[0.9rem]">
+                    <div className="flex items-start justify-between gap-2"><span className="font-display font-medium">{o.label}</span><span className="shrink-0 font-display font-semibold text-blue">{o.credits} cr</span></div>
+                    <div className="flex items-center justify-between gap-2 text-ink-3"><span>{open ? `${o.perWeek - usesThisWeek(w, p, o.key)} of ${o.perWeek} left this week` : o.detail}</span>
+                      {open && <button className="btn-quiet min-h-0 px-2 py-1" disabled={!!block} title={block ?? undefined} onClick={() => { if (dispatch({ type: 'redeem', projectId: p.id, offerKey: o.key })) toast('Credits used', { description: `${o.credits} credits to ${p.name}.` }); }}>Use</button>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : <p className="mt-2 text-[0.88rem] text-ink-3">No extras offered here. Essentials are never priced in credits.</p>}
+        </div>
+      </div>
+      {v.causes.length > 0 && <ul className="mt-3 list-disc space-y-0.5 pl-5 text-[0.95rem] text-ink-2">{v.causes.map((c, i) => <li key={i}>{c}</li>)}</ul>}
+      {entries.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer font-display text-[0.92rem] text-ink-2">Recent money entries</summary>
+          <ul className="mt-2 divide-y divide-rule/60 text-[0.9rem]">
+            {entries.map((e, i) => <li key={i} className="flex justify-between gap-3 py-1"><span>Week {e.week + 1}: {e.memo}</span><span className={`num ${e.to === p.id ? 'text-moss' : 'text-ink-2'}`}>{e.to === p.id ? '+' : '\u2212'}{money(e.amount)}</span></li>)}
+          </ul>
+        </details>
+      )}
+      <Link to="/economy/places" className="btn-quiet mt-2 px-0">Compare with every place</Link>
     </Section>
   );
 }

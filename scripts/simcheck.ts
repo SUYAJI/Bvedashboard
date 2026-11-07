@@ -89,6 +89,11 @@ if (props.length) {
 // Run the main world forward.
 w = applyAction(w, { type: 'deposit', item: 'tools', qty: 2, toId: STOREHOUSE_ID });
 ok(stockOf(w, me, 'tools') === 2, 'deposit moves tools to the Storehouse');
+{
+  const store = w.projects.find((p) => p.id === 'pj-storehouse')!;
+  const keepers = store.operation.crew[0];
+  w = applyAction(w, { type: 'commit', projectId: store.id, requirementId: keepers.id, amount: 2 });
+}
 const sim = run(w, weeks(12));
 console.log('w12 stages:', sim.projects.map((p) => `${p.name}=${p.stage}${p.stage === 'building' ? ` ${openPhase(p)?.label} ${Math.round(buildProgress(p) * 100)}%` : ` out ${p.output.at(-1)?.amount ?? 0}${p.output.at(-1)?.bottleneck ? ` (short: ${p.output.at(-1)!.bottleneck})` : ''}`}`).join('\n  '));
 ok(sim.projects.some((p) => p.stage === 'operating' && p.output.length > 0 && p.output.at(-1)!.amount > 0), 'places open and produce');
@@ -104,7 +109,8 @@ console.log('zones Cully:', zoneViews(sim, 'sp-cully-house').map((z) => `${z.id}
 console.log('zones kitchen:', zoneViews(sim, 'sp-hollow-oak-kitchen').map((z) => `${z.id}=${z.state}:${Math.round(z.level * 100)}`).join(' '));
 
 // Determinism of replay and a fair counterfactual.
-const all: Action[] = [arrive, { type: 'commit', projectId: 'pj-haus-cully', requirementId: lumberReq.id, amount: 3 }, { type: 'commit', projectId: 'pj-haus-cully', requirementId: crewReq.id, amount: 4 }, { type: 'deposit', item: 'tools', qty: 2, toId: STOREHOUSE_ID }, ...weeks(12)];
+const keepersReq = generateWorld(42).projects.find((p) => p.id === 'pj-storehouse')!.operation.crew[0];
+const all: Action[] = [arrive, { type: 'commit', projectId: 'pj-haus-cully', requirementId: lumberReq.id, amount: 3 }, { type: 'commit', projectId: 'pj-haus-cully', requirementId: crewReq.id, amount: 4 }, { type: 'deposit', item: 'tools', qty: 2, toId: STOREHOUSE_ID }, { type: 'commit', projectId: 'pj-storehouse', requirementId: keepersReq.id, amount: 2 }, ...weeks(12)];
 const replay = run(generateWorld(42), all);
 ok(JSON.stringify(replay) === JSON.stringify(sim), 'replaying the action log reproduces the world exactly');
 const passive = run(generateWorld(42), [arrive, ...weeks(12)]);

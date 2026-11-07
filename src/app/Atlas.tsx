@@ -136,9 +136,36 @@ function Glyph({ kind, x, y, s = 1 }: { kind: Space['kind']; x: number; y: numbe
   }
 }
 
+/** Economy layers are counts, not shares; each is scaled to its highest value across all recorded weeks. */
+export type EconLayer = 'hoursGiven' | 'credits' | 'fundIn';
+export type MapLayer = IndicatorKey | EconLayer;
+export const ECON_LAYERS: EconLayer[] = ['hoursGiven', 'credits', 'fundIn'];
+export const ECON_LAYER_INFO: Record<EconLayer, { label: string; unit: string; ramp: [string, string]; help: string }> = {
+  hoursGiven: { label: 'Hours given', unit: 'hours this week', ramp: ['#ebeeed', '#3b4a48'], help: 'Hours that people living here gave at places this week, wherever the place is. Measured.' },
+  credits: { label: 'Credits held', unit: 'credits', ramp: ['#e4eaf6', '#173f99'], help: 'Community Credits held by people living here, net of any credit line used. Measured.' },
+  fundIn: { label: 'Fund money in', unit: 'simulated dollars so far', ramp: ['#f2eadb', '#8a5c0c'], help: 'Cooperation Fund allocations to places located here, all rounds so far. Measured.' },
+};
+export const isEcon = (l: MapLayer): l is EconLayer => (ECON_LAYERS as string[]).includes(l);
+export function layerLabel(l: MapLayer) {
+  return isEcon(l) ? ECON_LAYER_INFO[l].label : INDICATOR_LABEL[l];
+}
+export function econMax(w: World, l: EconLayer) {
+  let m = 1;
+  for (const h of w.history) for (const v of Object.values(h.hoods)) m = Math.max(m, v[l] ?? 0);
+  return m;
+}
+function layerColor(w: World, l: MapLayer, v: number, max: number) {
+  if (!isEcon(l)) return rampColor(l, v);
+  const [a, b] = ECON_LAYER_INFO[l].ramp;
+  return mix(a, b, Math.max(0, Math.min(1, v / max)));
+}
+function layerText(l: MapLayer, v: number) {
+  return isEcon(l) ? `${Math.round(v)} ${ECON_LAYER_INFO[l].unit}` : `${Math.round(v * 100)}%`;
+}
+
 export interface AtlasProps {
   w: World;
-  layer: IndicatorKey;
+  layer: MapLayer;
   snap: Snapshot;
   selectedHood?: Id | null;
   onHood?: (id: Id) => void;
@@ -176,12 +203,14 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
 
   const labels = useMemo(() => placeLabels(w, cells, spaces, compact ? 2.3 : 2.5, homeId), [w, cells, spaces.length, compact, homeId]);
 
+  const max = useMemo(() => (isEcon(layer) ? econMax(w, layer) : 1), [w, layer]);
+
   const hp = hoverPlace ? spaces.find((s) => s.id === hoverPlace) : null;
   const hpProject = hp ? projectsAt(w, hp.id)[0] : undefined;
 
   return (
     <div className="relative">
-      <svg viewBox="0 0 100 100" className="block h-auto w-full" role="img" aria-label={`Map of Portland neighbourhoods coloured by ${INDICATOR_LABEL[layer].toLowerCase()}`}>
+      <svg viewBox="0 0 100 100" className="block h-auto w-full" role="img" aria-label={`Map of Portland neighbourhoods coloured by ${layerLabel(layer).toLowerCase()}`}>
         <defs>
           <pattern id="atlas-dots" width="2.5" height="2.5" patternUnits="userSpaceOnUse">
             <circle cx="1.25" cy="1.25" r="0.18" fill="#c4cfcb" />
@@ -200,7 +229,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
               className={onHood ? 'atlas-hood cursor-pointer' : 'atlas-hood'}
               role={onHood ? 'button' : undefined}
               tabIndex={onHood ? 0 : -1}
-              aria-label={`${n.name}: ${INDICATOR_LABEL[layer]} ${Math.round(v * 100)}%`}
+              aria-label={`${n.name}: ${layerLabel(layer)} ${layerText(layer, v)}`}
               aria-pressed={onHood ? sel : undefined}
               onClick={() => onHood?.(n.id)}
               onKeyDown={(e) => {
@@ -210,7 +239,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
                 }
               }}
             >
-              <path d={roundedPath(inset(poly, 0.965), 2.2)} fill={rampColor(layer, v)} stroke={sel ? '#1f2b29' : '#ffffff'} strokeWidth={sel ? 0.7 : 0.5} />
+              <path d={roundedPath(inset(poly, 0.965), 2.2)} fill={layerColor(w, layer, v, max)} stroke={sel ? '#1f2b29' : '#ffffff'} strokeWidth={sel ? 0.7 : 0.5} />
             </g>
           );
         })}
@@ -307,7 +336,20 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
   );
 }
 
-export function AtlasLegend({ layer }: { layer: IndicatorKey }) {
+export function AtlasLegend({ layer, w }: { layer: MapLayer; w?: World }) {
+  if (isEcon(layer)) {
+    const [a, b] = ECON_LAYER_INFO[layer].ramp;
+    const max = w ? econMax(w, layer) : 1;
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.84rem] text-ink-2">
+        <span className="inline-flex items-center gap-2">
+          <span>0</span>
+          <span className="inline-block h-2.5 w-24 rounded-full" style={{ background: `linear-gradient(90deg, ${a}, ${b})` }} />
+          <span>{Math.round(max)} {ECON_LAYER_INFO[layer].unit}, the most any neighbourhood has had</span>
+        </span>
+      </div>
+    );
+  }
   const [a, b] = RAMPS[layer];
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.84rem] text-ink-2">

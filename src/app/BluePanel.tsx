@@ -14,6 +14,8 @@ export function useBlueContext(): BlueContext {
     if (path.startsWith('/you')) return { page: 'you' };
     if (path.startsWith('/portland')) return { page: 'portland', hoodId: qs.get('hood') ?? undefined };
     if (path.startsWith('/learn')) return { page: 'learn' };
+    if (path.startsWith('/economy/futures')) return { page: 'futures' };
+    if (path.startsWith('/economy')) return { page: 'economy' };
     if (path === '/') return { page: 'home' };
     return { page: 'other' };
   }, [loc.pathname, loc.search]);

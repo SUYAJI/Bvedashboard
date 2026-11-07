@@ -9,19 +9,20 @@ import { canSeePosting } from '../sim/visibility.ts';
 import { projectsAt, buildProgress, lastOutput } from '../sim/projects.ts';
 import { RIVER } from '../sim/world/portland.ts';
 import type { World, Id } from '../sim/types.ts';
-import { Atlas, AtlasLegend, rampColor } from '../app/Atlas.tsx';
+import { Atlas, AtlasLegend, rampColor, ECON_LAYERS, ECON_LAYER_INFO, isEcon, type MapLayer } from '../app/Atlas.tsx';
 import { Stat, StageChip, pct, hoodName, actorName, money, AvatarStack, Spark, Avatar } from '../app/ui.tsx';
 import { PostingCard, EventRow } from '../app/cards.tsx';
 import { smoothLine } from '../app/geo.ts';
 
-type Tab = 'map' | 'network' | 'economy';
+type Tab = 'map' | 'network';
 
 export function PortlandPage() {
   const { world, me } = usePlayer();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const tab = (params.get('view') as Tab) || 'map';
-  const layer = (params.get('layer') as IndicatorKey) || 'coop';
+  const tab: Tab = params.get('view') === 'network' ? 'network' : 'map';
+  const layerParam = params.get('layer') as MapLayer | null;
+  const layer: MapLayer = layerParam && (isEcon(layerParam) || (INDICATOR_KEYS as readonly string[]).includes(layerParam)) ? layerParam : 'coop';
   const selected = params.get('hood') || me?.neighborhoodId || 'montavilla';
   const weekParam = params.get('week');
   const viewWeek = weekParam !== null ? Math.max(0, Math.min(world.week, Number(weekParam))) : world.week;
@@ -38,9 +39,9 @@ export function PortlandPage() {
           <p className="mt-1 max-w-[62ch] text-ink-2">Twelve neighbourhoods on approximate geography, {world.people.length} invented neighbours, {world.projects.length} places in the network.</p>
         </div>
         <div className="flex gap-1" role="tablist" aria-label="View">
-          {(['map', 'network', 'economy'] as Tab[]).map((t) => (
+          {(['map', 'network'] as Tab[]).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className="pick" aria-pressed={tab === t} onClick={() => set('view', t)}>
-              {t === 'map' ? 'Map' : t === 'network' ? 'Network' : 'Economy'}
+              {t === 'map' ? 'Map' : 'Network'}
             </button>
           ))}
         </div>
@@ -52,6 +53,10 @@ export function PortlandPage() {
             <div className="mb-3 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Colour the map by">
               {INDICATOR_KEYS.map((k) => (
                 <button key={k} role="radio" aria-checked={layer === k} className="pick" aria-pressed={layer === k} onClick={() => set('layer', k)}>{INDICATOR_LABEL[k]}</button>
+              ))}
+              <span className="mx-1 h-5 w-px bg-rule" aria-hidden="true" />
+              {ECON_LAYERS.map((k) => (
+                <button key={k} role="radio" aria-checked={layer === k} className="pick" aria-pressed={layer === k} onClick={() => set('layer', k)}>{ECON_LAYER_INFO[k].label}</button>
               ))}
             </div>
             <div className="panel overflow-hidden p-2 sm:p-3">
@@ -67,8 +72,8 @@ export function PortlandPage() {
                   <label className="flex items-center gap-2 text-[0.9rem] text-ink-2"><input type="checkbox" checked={flows} onChange={(e) => setFlows(e.target.checked)} className="accent-blue" /> This week&rsquo;s flows</label>
                 )}
               </div>
-              <AtlasLegend layer={layer} />
-              <p className="text-[0.86rem] text-ink-3">{INDICATOR_LABEL[layer]}: {INDICATOR_HELP[layer]} City average {pct(cityIndicator(snap, layer))}{viewWeek !== world.week ? ` in week ${viewWeek + 1}. Place markers always show now.` : '.'}</p>
+              <AtlasLegend layer={layer} w={world} />
+              <p className="text-[0.86rem] text-ink-3">{isEcon(layer) ? <>{ECON_LAYER_INFO[layer].label}: {ECON_LAYER_INFO[layer].help} <Link to="/economy" className="underline">How the economy works</Link></> : <>{INDICATOR_LABEL[layer]}: {INDICATOR_HELP[layer]} City average {pct(cityIndicator(snap, layer))}</>}{viewWeek !== world.week ? ` In week ${viewWeek + 1}. Place markers always show now.` : isEcon(layer) ? '' : '.'}</p>
             </div>
             {effects.length > 0 && (
               <div className="mt-6">
@@ -87,11 +92,10 @@ export function PortlandPage() {
               </div>
             )}
           </div>
-          <HoodDrawer w={world} hoodId={selected} layer={layer} />
+          <HoodDrawer w={world} hoodId={selected} layer={isEcon(layer) ? 'coop' : layer} />
         </div>
       )}
       {tab === 'network' && <NetworkView w={world} />}
-      {tab === 'economy' && <EconomyView w={world} />}
     </div>
   );
 }
@@ -252,54 +256,3 @@ function NetworkView({ w }: { w: World }) {
   );
 }
 
-function EconomyView({ w }: { w: World }) {
-  const circ = useMemo(() => circulation(w, w.player?.personId), [w]);
-  const last = w.history[w.history.length - 1];
-  const kindLabel: Record<string, string> = { 'time-to-project': 'hours to places', 'item-to-project': 'things to places', 'money-to-project': 'pledges and matches', 'skill-swap': 'skill swaps', 'item-gift': 'things shared', 'local-purchase': 'paid locally', 'space-share': 'rooms', 'pool-deposit': 'brought to the Storehouse' };
-  const series = w.history.map((h) => ({ label: `W${h.week + 1}`, meals: h.meals, housed: h.housed, spoiled: h.spoiled, value: h.value }));
-  return (
-    <div className="mt-6 space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="panel p-4"><Stat value={money(circ.totalValue)} label="value moved, all weeks" hint="model estimate at shadow prices" /></div>
-        <div className="panel p-4"><Stat value={pct(circ.totalValue ? circ.totalRetained / circ.totalValue : 0)} label="kept in the neighbourhoods" hint="weighted by kind of exchange" /></div>
-        <div className="panel p-4"><Stat value={last.meals} label="meals shared last week" /></div>
-        <div className="panel p-4"><Stat value={last.spoiled} label="boxes of produce spoiled" hint="last week, anywhere in the city" /></div>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="panel p-5">
-          <h3>Value moved each week</h3>
-          <div className="mt-3 h-52">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={circ.series.map((s) => ({ ...s, label: `W${s.week + 1}` }))} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" tick={{ fontSize: 11, fontFamily: 'Bricolage Grotesque' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                <YAxis tick={{ fontSize: 11, fontFamily: 'Bricolage Grotesque' }} axisLine={false} tickLine={false} width={44} tickFormatter={(v) => `$${v >= 1000 ? `${Math.round(v / 100) / 10}k` : v}`} />
-                <Tooltip cursor={{ fill: '#e3e8e6' }} contentStyle={{ borderRadius: 10, border: '1px solid #cfd7d5', fontFamily: 'Source Serif 4' }} formatter={(v: number, n: string) => [`$${v.toLocaleString()}`, n === 'value' ? 'Moved' : 'Kept local']} />
-                <Bar dataKey="value" fill="#cfd7d5" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="retained" fill="#4a7a44" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.88rem] text-ink-2">
-            {Object.entries(circ.byKind).sort((a, b) => b[1] - a[1]).map(([k, v]) => (<li key={k}><span className="num text-ink">{money(v)}</span> {kindLabel[k] ?? k}</li>))}
-          </ul>
-        </div>
-        <div className="panel p-5">
-          <h3>Meals, rooms and waste</h3>
-          <div className="mt-3 h-52">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" tick={{ fontSize: 11, fontFamily: 'Bricolage Grotesque' }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                <YAxis tick={{ fontSize: 11, fontFamily: 'Bricolage Grotesque' }} axisLine={false} tickLine={false} width={34} />
-                <Tooltip cursor={{ fill: '#e3e8e6' }} contentStyle={{ borderRadius: 10, border: '1px solid #cfd7d5', fontFamily: 'Source Serif 4' }} formatter={(v: number, n: string) => [v, n === 'meals' ? 'Meals shared' : n === 'spoiled' ? 'Produce boxes spoiled' : 'People housed']} />
-                <Bar dataKey="meals" fill="#c58a1b" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="spoiled" fill="#cfd7d5" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="mt-3 text-[0.9rem] text-ink-2">Produce spoils when it sits. Once kitchens run, the Storehouse sends it on before it goes, and the grey bars shrink.</p>
-        </div>
-      </div>
-      <p className="text-[0.9rem] text-ink-3">Shadow prices put an hour at $25 and each kind of item at its own value so that time, things and money sit on one scale. Nobody is paid these amounts. Every assumption is on the <Link to="/learn/model" className="underline">model page</Link>.</p>
-    </div>
-  );
-}

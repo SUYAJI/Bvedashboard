@@ -2,7 +2,9 @@ import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useSim, usePlayer, dispatch } from '../sim/store.ts';
-import { ASSUMPTIONS, TRUST_RULES, GATED_CATEGORIES } from '../sim/assumptions.ts';
+import { ASSUMPTIONS, TRUST_RULES, GATED_CATEGORIES, GROUP_LABEL } from '../sim/assumptions.ts';
+import { HARVEST_BY_MONTH, NEED_PRESSURE_BY_MONTH } from '../sim/calendar.ts';
+import { LESSONS } from './Lessons.tsx';
 import { INDICATOR_KEYS, INDICATOR_LABEL, INDICATOR_HELP } from '../sim/indicators.ts';
 import { ITEMS, ITEM_KEYS } from '../sim/items.ts';
 import { Section, Empty } from '../app/ui.tsx';
@@ -13,10 +15,10 @@ const BlueprintDNASim = lazy(() => import('../components/simulations/BlueprintDN
 
 type SimId = 'value' | 'local' | 'blueprint';
 
-const SIMS: Array<{ id: SimId; title: string; minutes: number; what: string; connects: string }> = [
+const SIMS: Array<{ id: SimId; title: string; minutes: number; what: string; connects: string; to?: string }> = [
+  { id: 'value', title: 'Splitting a surplus', minutes: 8, what: 'Split a cooperative’s surplus between workers, a community fund, regeneration and reinvestment, and see what each choice does over time.', connects: 'In the simulation, places with income keep eight weeks of costs and send a quarter of the rest to the Cooperation Fund.', to: '/economy/fund' },
+  { id: 'local', title: 'Where money goes', minutes: 6, what: 'Watch what happens to a neighbourhood when spending leaves it, and when it circulates between three local businesses.', connects: 'The circulation view shows where the network’s own simulated dollars end up, including what is spent outside.', to: '/economy' },
   { id: 'blueprint', title: 'Blueprint: your gifts', minutes: 3, what: 'Choose the two or three ways you most naturally contribute and see the role they add up to.', connects: 'The role is saved to your blueprint. Matching still runs on the skills and things you actually listed.' },
-  { id: 'value', title: 'Value distribution', minutes: 8, what: 'Split a cooperative’s surplus between workers, a community fund, regeneration and reinvestment, and see what each choice does over time.', connects: 'The idea behind the Cooperation Fund: who gets what, decided together. The fund itself is modelled next.' },
-  { id: 'local', title: 'Where money goes', minutes: 6, what: 'Watch what happens to a neighbourhood when spending leaves it, and when it circulates between three local businesses.', connects: 'The Economy view on the Portland page uses the same logic: each kind of exchange keeps a different share local.' },
 ];
 
 export function LearnPage() {
@@ -26,14 +28,28 @@ export function LearnPage() {
   return (
     <div>
       <h1>Learn by doing</h1>
-      <p className="mt-2 max-w-[62ch] text-[1.1rem] text-ink-2">Three short interactive pieces about how cooperation works, kept from the first prototype, and the page that shows every rule and number this simulation runs on.</p>
+      <p className="mt-2 max-w-[62ch] text-[1.1rem] text-ink-2">Short pieces you play rather than read. Each one ends by showing the same idea at work in the Portland simulation right now.</p>
       <div className="mt-6 grid gap-3 md:grid-cols-3">
+        {LESSONS.map((l, i) => (
+          <article key={l.id} className="obj flex flex-col p-4">
+            <LessonMark i={i} />
+            <div className="mt-2 text-[0.9rem] text-ink-3">About {l.minutes} minutes</div>
+            <h3 className="mt-1">{l.title}</h3>
+            <p className="mt-1 flex-1 text-ink-2">{l.what}</p>
+            <p className="mt-2 text-[0.9rem] text-ink-3">{l.connects}</p>
+            <Link to={`/learn/${l.id}`} className="btn-primary mt-4 self-start">Play</Link>
+          </article>
+        ))}
+      </div>
+      <h2 className="mt-10">From the first prototype</h2>
+      <p className="mt-1 max-w-[62ch] text-ink-2">Three full-screen pieces kept from the original exercises, now linked to the parts of the simulation they explain.</p>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
         {SIMS.map((s) => (
           <article key={s.id} className="obj flex flex-col p-4">
             <div className="text-[0.9rem] text-ink-3">About {s.minutes} minutes</div>
             <h3 className="mt-1">{s.title}</h3>
             <p className="mt-1 flex-1 text-ink-2">{s.what}</p>
-            <p className="mt-2 text-[0.9rem] text-ink-3">{s.connects}</p>
+            <p className="mt-2 text-[0.9rem] text-ink-3">{s.connects} {s.to && <Link to={s.to} className="underline">See it</Link>}</p>
             <button className="btn-secondary mt-4 self-start" onClick={() => setOpen(s.id)}>Open</button>
           </article>
         ))}
@@ -48,7 +64,7 @@ export function LearnPage() {
         <div className="prose-tight max-w-[66ch] text-[1.02rem]">
           <p>The nine portals of the 2018 CACOON dashboard are still the skeleton here: a private blueprint, learning, connections, community programs, what you have and want, your resources, projects, a showcase, and analytics of your choices. Blue&rsquo;s four jobs are also from that brief: schedule, budget, mentor and match.</p>
           <p>Open Kitchen, HAUS, the Storehouse and the Creative Action Centers carry the later ideas of the collaboration. HAUS is a proposal for reusing existing houses and spaces; here it grows from one co-op farmhouse into a network.</p>
-          <p>What is new in this version: the Portland setting and its invented population, the scoring weights, the stages and scarcest-input rule, the shadow prices, the trust and visibility rules, the effects between places and the counterfactual replay. These are design proposals made in 2026 to give the original idea a working form, not reconstructions of anyone&rsquo;s historical formulas.</p>
+          <p>What is new in this version: the Portland setting and its invented population, the scoring weights, the stages and scarcest-input rule, the shadow prices, the trust and visibility rules, the effects between places, the counterfactual replay, and the whole cooperative economy: how Community Credits are issued and spent, the Cooperation Fund's dues, rounds and voting, running costs and wear, the seasons, and the futures lab. These are design proposals made in 2026 to give the original idea a working form, not reconstructions of anyone&rsquo;s historical formulas.</p>
         </div>
       </Section>
       {open && (
@@ -68,6 +84,16 @@ export function LearnPage() {
         </div>
       )}
     </div>
+  );
+}
+
+function LessonMark({ i }: { i: number }) {
+  return (
+    <svg width="56" height="28" viewBox="0 0 56 28" aria-hidden>
+      {i === 0 && [10, 18, 6, 22].map((h, k) => <rect key={k} x={4 + k * 13} y={26 - h} width="9" height={h} rx="2" fill={k === 2 ? '#6f3f7a' : '#c9d2cf'} />)}
+      {i === 1 && [0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={28 + Math.cos((k / 6) * Math.PI * 2) * 11} cy={14 + Math.sin((k / 6) * Math.PI * 2) * 11} r="3.4" fill="none" stroke="#1e5bd6" strokeWidth="1.8" />)}
+      {i === 2 && <>{[0, 1, 2, 3, 4].map((k) => <rect key={k} x={2 + k * 7} y={4} width="5" height="5" rx="1" fill="#b07a12" />)}<path d="M18 11 L28 20" stroke="#7c8a88" /><rect x="22" y="18" width="16" height="9" rx="2" fill="none" stroke="#1f2b29" strokeWidth="1.5" /></>}
+    </svg>
   );
 }
 
@@ -116,22 +142,47 @@ export function ModelPage() {
 
       <Section title="What happens each week">
         <ol className="prose-tight max-w-[66ch] list-decimal space-y-2 pl-5 text-[1.02rem]">
-          <li>Produce in every stock loses a quarter. Gardens, the farm and a few organisations produce; their surplus goes to the Storehouse or straight to the place that uses it. A few neighbours bring things from their cupboards.</li>
-          <li>Exchanges agreed last week are completed. People who kept their word may vouch for each other.</li>
-          <li>Building crews put in their weekly hours; a running tool library within two neighbourhoods makes those hours go further.</li>
-          <li>The Storehouse sends pooled stock to running places that are short and to building stages that need it, perishables first, as many items as its keepers can handle.</li>
-          <li>Stages with every line covered and their work hours done finish, and the next opens. When the last finishes, the place opens.</li>
-          <li>Each running place produces its capacity times its scarcest input, uses up its supplies, and meets nearby needs of its kind. Below a quarter of any input it pauses. HAUS houses offer free rooms to people who need them and are known in the network.</li>
-          <li>Neighbours join crews and give things where they fit best, more often where progress is visible and near a running Open Kitchen. Up to three neighbours a week consider pledging to each project; the Cooperation Fund matches pledges until its weekly limit.</li>
-          <li>People who have worked together for two weeks may vouch for each other.</li>
-          <li>Strong pairings between simulated neighbours sometimes settle on their own. People who can see your posts may send you proposals; projects that can see your skills may invite you.</li>
-          <li>New needs are posted. Gatherings happen, the listening session raises its attendees&rsquo; needs, and successful places may be copied elsewhere.</li>
-          <li>Blue writes a note, and the week&rsquo;s indicators are recorded.</li>
+          <li>The calendar moves on a week. Week 1 is the week of 5 October 2026, so the first months run from harvest into winter. Holidays and August thin the crews; rain thins outdoor work parties.</li>
+          <li>Produce in every stock loses a quarter. Gardens and the farm harvest by season; their surplus goes to the Storehouse, or straight to the place that uses it. A few neighbours bring things from their cupboards.</li>
+          <li>Exchanges agreed last week are completed. Time swaps are paid in credits, an hour for an hour, when the person helped can.</li>
+          <li>Building crews put in the hours that actually turn up, and earn a credit for each.</li>
+          <li>The Storehouse buys staples and winter produce together for running kitchens, as far as its cash allows, then sends pooled stock where it is short, limited by its keepers.</li>
+          <li>Stages with every line covered and their work done finish. Money raised for them is spent, materials are used up, site tools go back to the Storehouse.</li>
+          <li>Each running place produces its capacity times its scarcest input: crews, supplies, its condition and whether its bills are paid. Crews earn credits. Places earn income where they have any.</li>
+          <li>Places pay running costs (more in winter for heated buildings), wear a little with use and spend spare cash on maintenance. Unpaid costs build up; past three weeks&rsquo; worth, a place stops. Surplus beyond eight weeks of costs is partly shared with the fund. Members pay dues.</li>
+          <li>Neighbours join crews and give things where they fit best. Some pledge money; the fund matches pledges only from money members set aside for it.</li>
+          <li>Some volunteers step back: more if overcommitted or if their place keeps not opening, fewer if they have friends on the crew or recently got something back for their credits.</li>
+          <li>Trust grows between co-workers. Neighbours settle exchanges, use credits on extras nearby, and balances above the floor fade a little.</li>
+          <li>New needs and offers are posted (more housing and food needs in the cold months). Gatherings happen; successful places may be copied; a few newcomers join through Open Kitchen nights and listening sessions.</li>
+          <li>Every fourth week the Cooperation Fund decides its round and opens the next. Blue writes a note and the week is recorded.</li>
         </ol>
       </Section>
 
-      {(['projects', 'people', 'trust', 'network', 'value'] as const).map((g) => (
-        <Section key={g} title={{ projects: 'How places run', people: 'How neighbours behave', trust: 'Trust', network: 'Effects between places', value: 'Value and money' }[g]}>
+      <Section title="The accounts">
+        <ul className="prose-tight max-w-[66ch] list-disc space-y-1.5 pl-5 text-[1.02rem]">
+          <li>Four kinds of thing are recorded separately and never added together: hours (counted), goods (counted by item), simulated dollars and Community Credits (both double-entry balances).</li>
+          <li>Every dollar or credit that moves is taken from one account and added to another. Money from outside the network is drawn from an &ldquo;outside&rdquo; account; credits are issued by the commons. So in each currency all accounts sum to exactly zero, and the tests check this every week.</li>
+          <li>Goods are audited the same way: everything created (harvested, bought, brought by newcomers) minus everything destroyed (eaten, used, spoiled, worn) equals everything held.</li>
+          <li>No account except the outside world and the commons may go below zero, except that a person may go down to &minus;{ASSUMPTIONS.creditLine.value} credits to receive help.</li>
+          <li>Comparisons across kinds, where shown, use shadow prices and are labelled as estimates.</li>
+        </ul>
+      </Section>
+
+      <Section title="Seasons">
+        <div className="grid max-w-[66ch] grid-cols-12 items-end gap-1">
+          {HARVEST_BY_MONTH.map((h, i) => (
+            <div key={i} className="flex flex-col items-center gap-1">
+              <div className="w-full rounded-t-sm bg-moss/70" style={{ height: `${h * 60}px` }} title={`Harvest ${Math.round(h * 100)}%`} />
+              <div className="w-full rounded-t-sm bg-plum/50" style={{ height: `${(NEED_PRESSURE_BY_MONTH[i] - 0.8) * 50}px` }} title={`Need pressure ${NEED_PRESSURE_BY_MONTH[i]}`} />
+              <span className="text-[0.72rem] text-ink-3">{'JFMAMJJASOND'[i]}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 max-w-[66ch] text-[0.95rem] text-ink-2">Green: share of a full harvest by month. Purple: how much more often housing and food needs appear. Both are assumptions for a Pacific Northwest city.</p>
+      </Section>
+
+      {(['economy', 'credits', 'fund', 'projects', 'people', 'trust', 'network', 'value'] as const).map((g) => (
+        <Section key={g} title={GROUP_LABEL[g]}>
           <ul className="divide-y divide-rule border-y border-rule">
             {Object.values(ASSUMPTIONS).filter((a) => a.group === g).map((a) => (
               <li key={a.key} className="grid gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[1fr_auto]">

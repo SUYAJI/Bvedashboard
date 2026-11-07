@@ -159,7 +159,7 @@ export function PostingCard({ world, posting, match, onAccept, compact = false, 
         <span>
           {showOwner ? (mine ? 'You' : actorName(world, posting.ownerId)) + ', ' : ''}
           {hoodName(world, posting.neighborhoodId)}. {qtyText}
-          {posting.kind === 'offer' ? (posting.price ? `, asking ${money(posting.price)}` : ', gift or swap') : posting.price ? `, budget up to ${money(posting.price)}` : ''}.
+          {posting.kind === 'offer' ? (posting.price ? `, asking ${money(posting.price)}${posting.acceptsCredits ? ' or an hour\u2019s credit per hour' : ''}` : (posting.unit === 'hours' || posting.unit === 'hours/week') ? ', a credit an hour, or as a gift' : ', gift or swap') : posting.price ? `, budget up to ${money(posting.price)}` : ''}.
           {posting.schedule?.length && !compact ? ` ${posting.schedule.map((s) => SCHEDULE_LABEL[s]).join(' or ')}.` : ''}
         </span>
       </div>
