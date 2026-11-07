@@ -6,6 +6,7 @@ import { hops } from './geo-graph.ts';
 import { trustOf, TRUST_SCORE } from './trust.ts';
 import { stockCount } from './items.ts';
 import { STOREHOUSE_ID } from './world/portland.ts';
+import { bal, COMMONS, FUND } from './accounts.ts';
 
 /** How much weekly output counts as "enough" for one neighbourhood. */
 export const BASELINE: Record<'food' | 'repair' | 'care' | 'housing', number> = { food: 60, repair: 18, care: 40, housing: 3 };
@@ -64,7 +65,12 @@ export function hoodIndicators(w: World, hood: Id): HoodSnapshot {
   const coop = 0.35 * participation + 0.4 * ((food + housing + repair + care) / 4) + 0.25 * trust;
   const openNeeds = w.postings.filter((p) => p.kind === 'need' && p.status === 'open' && p.neighborhoodId === hood).length;
   const r = (x: number) => Math.round(x * 1000) / 1000;
-  return { coop: r(coop), food: r(food), housing: r(housing), repair: r(repair), care: r(care), participation: r(participation), trust: r(trust), openNeeds };
+  const links = w.links[w.week] ?? {};
+  let hoursGiven = 0;
+  for (const [k, v] of Object.entries(links)) if (k.startsWith(`hours|hood:${hood}|`)) hoursGiven += v;
+  const credits = people.reduce((s, p) => s + bal(w, 'credits', p.id), 0);
+  const fundIn = w.projects.filter((p) => p.neighborhoodId === hood).reduce((s, p) => s + (w.fund.allocatedTo[p.id] ?? 0), 0);
+  return { coop: r(coop), food: r(food), housing: r(housing), repair: r(repair), care: r(care), participation: r(participation), trust: r(trust), openNeeds, hoursGiven: Math.round(hoursGiven), credits: Math.round(credits), fundIn: Math.round(fundIn) };
 }
 
 export function snapshot(w: World): Snapshot {
@@ -73,7 +79,13 @@ export function snapshot(w: World): Snapshot {
   const meals = w.projects.filter((p) => p.initiative === 'open-kitchen').reduce((s, p) => s + (p.output[p.output.length - 1]?.week === w.week ? p.output[p.output.length - 1].amount : 0), 0);
   const housed = w.projects.reduce((s, p) => s + p.residents.filter((r) => r.until === undefined || r.until > w.week).length, 0);
   const value = Math.round(w.ledger.filter((x) => x.week === w.week && x.kind !== 'project-output').reduce((s, x) => s + x.estValue, 0));
-  return { week: w.week, hoods, meals, housed, storehouse: stockCount(w.stock[STOREHOUSE_ID]), spoiled: Math.round(w.spoiledThisWeek), value };
+  const running = w.projects.filter((p) => p.stage === 'operating').length;
+  const paused = w.projects.filter((p) => p.stage === 'paused').length;
+  const cash = Math.round(w.projects.reduce((s, p) => s + bal(w, 'money', p.id), 0));
+  return {
+    week: w.week, hoods, meals, housed, storehouse: stockCount(w.stock[STOREHOUSE_ID]), spoiled: Math.round(w.spoiledThisWeek), value,
+    fund: Math.round(bal(w, 'money', FUND)), creditsOut: Math.round(-bal(w, 'credits', COMMONS)), running, paused, people: w.people.length, cash,
+  };
 }
 
 export function cityIndicator(s: Snapshot, key: IndicatorKey): number {

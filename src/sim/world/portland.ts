@@ -1,7 +1,7 @@
 // Curated Portland setting. Geography is approximate and recognisable; the
 // population, organisations, spaces and projects are fictional demonstration data.
 
-import type { Neighborhood, Org, Space, Category, Schedule, Initiative, ItemKey, Unit } from '../types.ts';
+import type { Neighborhood, Org, Space, Category, Schedule, Initiative, ItemKey, Unit, CreditOffer } from '../types.ts';
 
 // Map coordinates come from approximate lat/lng:
 //   x = (lng + 122.80) / 0.28 * 100   (west 0 .. east 100)
@@ -55,7 +55,7 @@ export const ORGS: Org[] = [
   { id: 'org-bridgetown-aid', name: 'Bridgetown Mutual Aid', neighborhoodId: 'buckman', kind: 'collective', mission: 'A dispatch network for rides, groceries, moving days and emergencies.', tags: ['mobility', 'food', 'care', 'organizing'] },
   { id: 'org-kenton-credit', name: 'Kenton Credit Circle', neighborhoodId: 'kenton', kind: 'coop', mission: 'A small lending circle, a land trust study, and a duplex it is turning into short-stay rooms.', tags: ['housing', 'organizing'] },
   { id: 'org-alder-clinic', name: 'Alder Street Clinic', neighborhoodId: 'downtown', kind: 'nonprofit', mission: 'Sliding-scale care, with a waiting room that doubles as a resource desk.', tags: ['wellness', 'care'] },
-  { id: 'org-coop-fund', name: 'Cooperation Fund', neighborhoodId: 'buckman', kind: 'coop', mission: 'Pooled membership contributions that match neighbours\u2019 pledges. A placeholder for the cooperative economics still to be modelled.', tags: ['organizing'] },
+  { id: 'org-coop-fund', name: 'Cooperation Fund', neighborhoodId: 'buckman', kind: 'coop', mission: 'Members\u2019 dues and places\u2019 surplus, pooled and allocated together once a month at the listening session. Simulated money only.', tags: ['organizing'] },
   { id: 'org-cacoon', name: 'CACOON Portland', neighborhoodId: 'buckman', kind: 'collective', mission: 'The Creative Action Center network: keeps the Storehouse, hosts the Thursday listening sessions, trains orchestrators.', tags: ['organizing', 'learning', 'arts'] },
 ];
 
@@ -91,6 +91,8 @@ export interface ReqSeed {
   needed: number;
   pre?: number;
   zone?: string;
+  /** Reusable items (site tools) go back to the Storehouse when the stage is built. */
+  returns?: boolean;
 }
 export interface PhaseSeed {
   label: string;
@@ -123,8 +125,21 @@ export interface ProjectSeed {
     goal?: number;
     housing?: { stayWeeks?: number };
     extra?: { label: string; satisfies: Category; perWeek: number };
+    upkeep: number;
+    income?: { perUnit: number; label: string };
+    rent?: number;
+    sponsor?: number;
+    wear: number;
+    repairCost: number;
+    heated?: boolean;
+    outdoor?: boolean;
+    offers?: CreditOffer[];
   };
   stock?: Partial<Record<ItemKey, number>>;
+  /** Simulated dollars the place starts with for running costs. */
+  cash?: number;
+  /** Starting condition (default 0.9). */
+  condition?: number;
   /** Spawned later by the network, not present at the start. */
   latent?: boolean;
 }
@@ -150,8 +165,12 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Cooks', category: 'food', tags: ['cooking', 'kitchen'], needed: 12, pre: 5, zone: 'stoves' },
         { kind: 'crew', label: 'Hosts and clean-up', category: 'organizing', tags: ['hosting', 'cleaning', 'organizing'], needed: 8, pre: 3, zone: 'hall' },
       ],
-      supplies: [{ item: 'produce', perWeek: 24, zone: 'pantry' }, { item: 'staples', perWeek: 3, zone: 'pantry' }] },
+      supplies: [{ item: 'produce', perWeek: 24, zone: 'pantry' }, { item: 'staples', perWeek: 3, zone: 'pantry' }],
+      upkeep: 55, income: { perUnit: 0.5, label: 'Pay-what-you-can jar' }, sponsor: 15, wear: 0.012, repairCost: 1800, heated: true,
+      offers: [{ key: 'cook-along', label: 'A cook-along seat', detail: 'Learn one dish for forty from the Thursday crew, and take a portion home.', credits: 2, perWeek: 6 }] },
     stock: { staples: 6, produce: 4 },
+    cash: 220,
+    condition: 0.62,
   },
   {
     id: 'pj-haus-cully', name: 'HAUS: the Cully house', neighborhoodId: 'cully', orgId: 'org-cully-commons', initiative: 'haus', category: 'housing',
@@ -165,7 +184,7 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
       { label: 'Repair the structure', summary: 'New porch and stairs, roof patched, the barn made weathertight for the workshop.', work: 80, workPre: 26, zones: ['porch', 'barn', 'stairs'], reqs: [
         { kind: 'crew', label: 'Carpentry crew', category: 'repair', tags: ['carpentry', 'building', 'framing'], needed: 16, pre: 6, zone: 'porch' },
         { kind: 'item', label: 'Lumber', category: 'repair', item: 'lumber', needed: 24, pre: 10, zone: 'barn' },
-        { kind: 'item', label: 'Tools for the site', category: 'repair', item: 'tools', needed: 8, pre: 4, zone: 'barn' },
+        { kind: 'item', label: 'Tools for the site', category: 'repair', item: 'tools', needed: 8, pre: 4, zone: 'barn', returns: true },
       ] },
       { label: 'Wiring and plumbing', summary: 'Rewire the upstairs, a second bathroom, a kitchen that can cook for forty.', work: 32, zones: ['kitchen', 'bath'], reqs: [
         { kind: 'crew', label: 'Electricians and plumbers', category: 'repair', tags: ['electrical', 'plumbing', 'trades'], needed: 8, zone: 'kitchen' },
@@ -182,7 +201,9 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
     ],
     op: { label: 'Rooms lived in', unit: 'rooms', capacity: 4, satisfies: 'housing', housing: {},
       crew: [{ kind: 'crew', label: 'House steward', category: 'housing', tags: ['organizing', 'hosting', 'facilitation'], needed: 3, zone: 'kitchen' }],
-      extra: { label: 'Workshop repairs for the street', satisfies: 'repair', perWeek: 1 } },
+      extra: { label: 'Workshop repairs for the street', satisfies: 'repair', perWeek: 1 },
+      upkeep: 260, rent: 110, wear: 0.006, repairCost: 6000, heated: true,
+      offers: [{ key: 'barn-bench', label: 'A bench session in the barn workshop', detail: 'Three hours at a bench with the shared tools, for your own project.', credits: 2, perWeek: 6 }] },
     stock: { lumber: 2 },
   },
   {
@@ -199,7 +220,9 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
       ] },
     ],
     op: { label: 'Short stays', unit: 'rooms', capacity: 2, satisfies: 'housing', housing: { stayWeeks: 6 },
-      crew: [{ kind: 'crew', label: 'Stay steward', category: 'housing', tags: ['organizing', 'hosting', 'care'], needed: 2, zone: 'yard' }] },
+      crew: [{ kind: 'crew', label: 'Stay steward', category: 'housing', tags: ['organizing', 'hosting', 'care'], needed: 2, zone: 'yard' }],
+      upkeep: 70, sponsor: 35, wear: 0.01, repairCost: 2500, heated: true },
+    cash: 240,
   },
   {
     id: 'pj-storehouse', name: 'The Storehouse', neighborhoodId: 'buckman', orgId: 'org-cacoon', initiative: 'cacoon', category: 'organizing',
@@ -208,8 +231,14 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
     spaceId: 'sp-storehouse', schedule: ['weekday-eve', 'weekend'],
     phases: [{ label: 'Open the doors', summary: 'Shelving, a sign-out book, a key rota.', work: 0, zones: ['shelves', 'dock', 'room'], done: true, reqs: [] }],
     op: { label: 'Items sent out', unit: 'items', capacity: 70, satisfies: 'organizing',
-      crew: [{ kind: 'crew', label: 'Keepers', category: 'organizing', tags: ['organizing', 'coordination', 'hauling', 'data'], needed: 6, pre: 3, zone: 'dock' }] },
+      crew: [{ kind: 'crew', label: 'Keepers', category: 'organizing', tags: ['organizing', 'coordination', 'hauling', 'data'], needed: 6, pre: 3, zone: 'dock' }],
+      upkeep: 60, sponsor: 55, wear: 0.004, repairCost: 1500, heated: true,
+      offers: [
+        { key: 'shelf-tools', label: 'Take a tool home for good', detail: 'From the pooled shelves, when there are spares.', credits: 2, perWeek: 3, item: 'tools' },
+        { key: 'shelf-furniture', label: 'A piece of furniture for your home', detail: 'From the pooled shelves, when there are spares.', credits: 3, perWeek: 2, item: 'furniture' },
+      ] },
     stock: {},
+    cash: 300,
   },
   {
     id: 'pj-lents-tool-library', name: 'Lents Tool Library', neighborhoodId: 'lents', orgId: 'org-eastside-tools', initiative: 'commons', category: 'repair',
@@ -225,7 +254,10 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
       crew: [
         { kind: 'crew', label: 'Counter volunteers', category: 'repair', tags: ['hosting', 'organizing', 'tools'], needed: 10, pre: 4, zone: 'counter' },
         { kind: 'crew', label: 'Fix-it bench', category: 'repair', tags: ['repair', 'carpentry', 'mechanic', 'electronics'], needed: 4, zone: 'bench' },
-      ] },
+      ],
+      upkeep: 35, income: { perUnit: 0.3, label: 'Suggested donation per loan' }, sponsor: 15, wear: 0.008, repairCost: 1000,
+      offers: [{ key: 'trailer', label: 'The tool trailer for a weekend', detail: 'Everything for a deck or a fence, hitched and returned on Monday.', credits: 3, perWeek: 2 }] },
+    cash: 150,
   },
   {
     id: 'pj-repair-cafe-stjohns', name: 'St. Johns Repair Cafe', neighborhoodId: 'st-johns', orgId: 'org-peninsula-makers', initiative: 'commons', category: 'repair',
@@ -241,7 +273,10 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Repairers: electronics, bikes, textiles', category: 'repair', tags: ['electronics', 'bikes', 'sewing', 'repair'], needed: 10, pre: 5, zone: 'benches' },
         { kind: 'crew', label: 'Welcome table', category: 'organizing', tags: ['hosting', 'organizing'], needed: 3, zone: 'door' },
       ],
-      supplies: [{ item: 'parts', perWeek: 3, zone: 'benches' }] },
+      supplies: [{ item: 'parts', perWeek: 3, zone: 'benches' }],
+      upkeep: 20, income: { perUnit: 1, label: 'Tip jar' }, sponsor: 10, wear: 0.008, repairCost: 800,
+      offers: [{ key: 'mentor-bench', label: 'Bench time with a mentor', detail: 'Bring your own project; someone who knows sits with you.', credits: 2, perWeek: 4 }] },
+    cash: 120,
   },
   {
     id: 'pj-alberta-music-lab', name: 'Alberta Youth Music Lab', neighborhoodId: 'alberta', orgId: 'org-alberta-sound', initiative: 'cacoon', category: 'arts',
@@ -258,8 +293,11 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Music teachers and mentors', category: 'arts', tags: ['music', 'teaching', 'guitar', 'drums', 'piano', 'production'], needed: 12, pre: 5, zone: 'room' },
         { kind: 'crew', label: 'Recording help', category: 'tech', tags: ['audio', 'production', 'tech'], needed: 3, zone: 'booth' },
       ],
-      supplies: [{ item: 'supplies', perWeek: 1, zone: 'rack' }] },
+      supplies: [{ item: 'supplies', perWeek: 1, zone: 'rack' }],
+      upkeep: 45, sponsor: 30, wear: 0.006, repairCost: 1500,
+      offers: [{ key: 'recording', label: 'A recording hour', detail: 'The booth, the interface and someone to run it.', credits: 3, perWeek: 4 }] },
     stock: { supplies: 2 },
+    cash: 120,
   },
   {
     id: 'pj-foster-childcare', name: 'Foster-Powell Childcare Co-op', neighborhoodId: 'foster-powell', orgId: 'org-foster-circle', initiative: 'commons', category: 'care',
@@ -275,7 +313,8 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Caregivers', category: 'care', tags: ['childcare', 'care', 'teaching'], needed: 26, pre: 13, zone: 'play' },
         { kind: 'crew', label: 'First-aid trained lead', category: 'care', tags: ['first-aid', 'nursing'], needed: 4, zone: 'office' },
       ],
-      supplies: [{ item: 'supplies', perWeek: 1, zone: 'cupboard' }] },
+      supplies: [{ item: 'supplies', perWeek: 1, zone: 'cupboard' }],
+      upkeep: 75, income: { perUnit: 0.8, label: 'Sliding-scale family fees' }, sponsor: 20, wear: 0.008, repairCost: 1200, heated: true },
   },
   {
     id: 'pj-sellwood-riverbank', name: 'Oaks Bottom riverbank restoration', neighborhoodId: 'sellwood', orgId: 'org-slough-stewards', initiative: 'commons', category: 'land',
@@ -290,7 +329,8 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Work-party hands', category: 'land', tags: ['outdoors', 'gardening', 'labour'], needed: 30, pre: 14, zone: 'bank' },
         { kind: 'crew', label: 'Truck for green waste', category: 'mobility', tags: ['truck', 'driving', 'hauling'], needed: 4, zone: 'path' },
       ],
-      supplies: [{ item: 'plants', perWeek: 12, zone: 'bank' }] },
+      supplies: [{ item: 'plants', perWeek: 12, zone: 'bank' }],
+      upkeep: 8, sponsor: 10, wear: 0, repairCost: 0, outdoor: true },
     stock: { plants: 10 },
   },
   {
@@ -298,14 +338,15 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
     summary: 'Door-to-door organising to see whether Kenton can hold its own land in trust.',
     story: 'The credit circle has watched three houses on one block get flipped. A community land trust would let the neighbourhood buy the next one. First: a survey of every household, translated, and Thursday meetings where people decide whether they want it.',
     spaceId: 'sp-kenton-office', schedule: eve,
-    phases: [{ label: 'Fund the study', summary: 'A part-time organiser and a lawyer’s review.', work: 0, zones: ['table'], reqs: [
-      { kind: 'funding', label: 'Organiser stipend and legal review', category: 'organizing', needed: 2000, pre: 900 },
+    phases: [{ label: 'Fund the study', summary: 'A lawyer’s review and translated survey forms. Then a part-time organiser’s stipend every week it runs.', work: 0, zones: ['table'], reqs: [
+      { kind: 'funding', label: 'Legal review and translation', category: 'organizing', needed: 2000, pre: 900 },
     ] }],
     op: { label: 'Households surveyed', unit: 'households', capacity: 20, satisfies: 'organizing', goal: 320,
       crew: [
         { kind: 'crew', label: 'Community organiser', category: 'organizing', tags: ['organizing', 'facilitation', 'outreach'], needed: 8, pre: 3, zone: 'table' },
         { kind: 'crew', label: 'Door-knockers and translators', category: 'organizing', tags: ['outreach', 'languages', 'translation'], needed: 12, pre: 3, zone: 'map' },
-      ] },
+      ],
+      upkeep: 130, sponsor: 50, wear: 0, repairCost: 0 },
   },
   {
     id: 'pj-bridgetown-rides', name: 'Bridgetown ride and grocery dispatch', neighborhoodId: 'buckman', orgId: 'org-bridgetown-aid', initiative: 'commons', category: 'mobility',
@@ -321,7 +362,10 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
       crew: [
         { kind: 'crew', label: 'Drivers and riders', category: 'mobility', tags: ['driving', 'cycling', 'hauling'], needed: 18, pre: 9, zone: 'bikes' },
         { kind: 'crew', label: 'Dispatcher', category: 'organizing', tags: ['organizing', 'phone', 'coordination'], needed: 5, pre: 2, zone: 'board' },
-      ] },
+      ],
+      upkeep: 50, income: { perUnit: 0.5, label: 'Gas money' }, sponsor: 20, wear: 0.015, repairCost: 1600,
+      offers: [{ key: 'errand-ride', label: 'A ride for a non-urgent errand', detail: 'Hardware store, the dump, a friend across the river. Urgent and medical rides stay free.', credits: 1, perWeek: 6 }] },
+    cash: 150,
   },
   // ---- Latent: proposed by the network when conditions are met ----
   {
@@ -339,7 +383,9 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
         { kind: 'crew', label: 'Cooks', category: 'food', tags: ['cooking', 'kitchen'], needed: 8, zone: 'stoves' },
         { kind: 'crew', label: 'Hosts and clean-up', category: 'organizing', tags: ['hosting', 'cleaning', 'organizing'], needed: 5, zone: 'hall' },
       ],
-      supplies: [{ item: 'produce', perWeek: 16, zone: 'pantry' }, { item: 'staples', perWeek: 2, zone: 'pantry' }] },
+      supplies: [{ item: 'produce', perWeek: 16, zone: 'pantry' }, { item: 'staples', perWeek: 2, zone: 'pantry' }],
+      upkeep: 40, income: { perUnit: 0.5, label: 'Pay-what-you-can jar' }, sponsor: 10, wear: 0.01, repairCost: 1200, heated: true,
+      offers: [{ key: 'cook-along', label: 'A cook-along seat', detail: 'Learn one dish for forty from the Thursday crew, and take a portion home.', credits: 2, perWeek: 6 }] },
   },
   {
     id: 'pj-haus-sellwood', name: 'HAUS: the Sellwood bungalow', neighborhoodId: 'sellwood', initiative: 'haus', category: 'housing', latent: true,
@@ -358,7 +404,8 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
       ] },
     ],
     op: { label: 'Rooms lived in', unit: 'rooms', capacity: 2, satisfies: 'housing', housing: {},
-      crew: [{ kind: 'crew', label: 'House steward', category: 'housing', tags: ['organizing', 'hosting', 'care'], needed: 2, zone: 'kitchen' }] },
+      crew: [{ kind: 'crew', label: 'House steward', category: 'housing', tags: ['organizing', 'hosting', 'care'], needed: 2, zone: 'kitchen' }],
+      upkeep: 60, rent: 110, wear: 0.005, repairCost: 3000, heated: true },
   },
 ];
 

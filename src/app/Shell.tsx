@@ -6,15 +6,19 @@ import type { Action } from '../sim/types.ts';
 import { BluePanel } from './BluePanel.tsx';
 import { Splash, useSplash } from './Splash.tsx';
 import { Orb } from './ui.tsx';
+import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/portland', label: 'Portland' },
   { to: '/places', label: 'Places' },
+  { to: '/economy', label: 'Economy' },
   { to: '/exchange', label: 'Exchange' },
   { to: '/learn', label: 'Learn' },
   { to: '/you', label: 'You' },
 ];
+/** The bottom bar on phones has room for six; "You" moves to the header there. */
+const MOBILE_NAV = NAV.filter((n) => n.to !== '/you');
 
 export function Shell() {
   const { world } = useSim();
@@ -35,7 +39,7 @@ export function Shell() {
       const before = getState().world.week;
       dispatchMany(Array.from({ length: n }, () => ({ type: 'advance-week' }) as Action));
       const w = getState().world;
-      const key = w.log.filter((l) => l.week > before && (l.kind === 'project' || l.kind === 'effect') && /opened|finished|started|proposed|offered|moved into|paused|reached/.test(l.text));
+      const key = w.log.filter((l) => l.week > before && (l.kind === 'project' || l.kind === 'effect') && /opened|finished|started|proposed|offered|moved into|paused|reached|Cooperation Fund|cannot pay/.test(l.text));
       const mine = w.log.filter((l) => l.week > before && l.kind === 'you' && /vouched|proposal|invited|moved/.test(l.text));
       const lines = [...mine, ...key].slice(0, 3).map((l) => l.text);
       toast(n === 1 ? `Week ${w.week + 1}` : `Weeks ${before + 2} to ${w.week + 1}`, {
@@ -64,7 +68,8 @@ export function Shell() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden font-display text-[0.95rem] text-ink-2 sm:inline">Week {world.week + 1}</span>
+            <span className="hidden font-display text-[0.95rem] text-ink-2 sm:inline">Week {world.week + 1} &middot; {weekLabel(world.week)}</span>
+            <NavLink to="/you" className="nav-link md:hidden" aria-label="You">You</NavLink>
             <div className="flex overflow-hidden rounded-full border border-ink/30">
               <button className="px-3.5 py-2 font-display text-[0.92rem] font-semibold hover:bg-paper-2 disabled:opacity-40" onClick={() => advance(1)} disabled={!world.player} title={world.player ? 'Let a week pass' : 'Arrive first'}>
                 Next week
@@ -100,7 +105,7 @@ export function Shell() {
         </div>
       )}
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {NAV.map((n) => (
+        {MOBILE_NAV.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `relative py-3 text-center font-display text-[0.8rem] ${isActive ? 'font-semibold text-ink' : 'text-ink-3'}`}>
             {n.label}
             {n.to === '/' && inbox > 0 && <span className="absolute right-[22%] top-2 h-2 w-2 rounded-full bg-blue" />}

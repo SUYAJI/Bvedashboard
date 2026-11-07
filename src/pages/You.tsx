@@ -10,6 +10,8 @@ import { SCHEDULE_LABEL, CATEGORY_LABEL, STOREHOUSE_ID } from '../sim/world/port
 import { ITEMS, ITEM_KEYS, fmtItem } from '../sim/items.ts';
 import type { Permissions, Visibility, World } from '../sim/types.ts';
 import { Section, Empty, Stat, hoodName, actorName, money, Avatar, TrustBadge, AvatarStack } from '../app/ui.tsx';
+import { Glyph } from '../app/econ-ui.tsx';
+import { bal } from '../sim/accounts.ts';
 
 const FIELDS: Array<{ key: keyof Permissions; label: string; effect: Record<Visibility, string> }> = [
   { key: 'needs', label: 'Your needs', effect: {
@@ -86,9 +88,17 @@ export function YouPage() {
       <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
         <Stat value={`${freeHoursFor(world, me.id)} of ${totalHoursFor(world, me.id)}`} label="hours free this week" hint={totalHoursFor(world, me.id) > me.hoursPerWeek ? 'includes hours freed by the childcare co-op' : undefined} />
         <Stat value={circ.yourHours} label="hours given" />
-        <Stat value={money(circ.yourValue)} label="value you put in motion" hint="model estimate" />
+        <Stat value={money(circ.yourValue)} label="value you put in motion" hint="estimate at shadow prices" />
         <Stat value={<TrustBadge level={t.level} />} label="trust" />
       </div>
+
+      <Section title="Your accounts" lead="Kept separately, never converted into one another. All simulated.">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Link to="/economy/credits" className="obj p-4 hover:border-ink/40"><div className="flex items-center gap-2 font-display text-ink-2"><Glyph cat="credits" /> Community Credits</div><div className="num mt-1 text-[1.5rem] font-semibold">{Math.round(bal(world, 'credits', me.id))}</div><div className="text-[0.86rem] text-ink-3">earned an hour at a time; usable for help and extras</div></Link>
+          <Link to="/economy/fund" className="obj p-4 hover:border-ink/40"><div className="flex items-center gap-2 font-display text-ink-2"><Glyph cat="money" /> Fund dues</div><div className="num mt-1 text-[1.5rem] font-semibold">{money(me.dues)} <span className="text-[0.9rem] font-normal text-ink-3">a week</span></div><div className="text-[0.86rem] text-ink-3">{money(world.journal.filter((e) => e.by === me.id && e.cat === 'money').reduce((s2, e) => s2 + e.amount, 0))} put in over the last 13 weeks, dues, pledges and contributions</div></Link>
+          <div className="obj p-4"><div className="flex items-center gap-2 font-display text-ink-2"><Glyph cat="hours" /> Hours</div><div className="num mt-1 text-[1.5rem] font-semibold">{circ.yourHours}</div><div className="text-[0.86rem] text-ink-3">given at places and to neighbours so far</div></div>
+        </div>
+      </Section>
 
       <Section title="What you listed">
         <div className="flex flex-wrap gap-1.5">{me.skills.map((s) => (<span key={s} className="chip-gold">{s}</span>))}</div>

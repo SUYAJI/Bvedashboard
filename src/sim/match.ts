@@ -72,7 +72,9 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
   const sched = scheduleOverlap(offer.schedule, need.schedule);
   const price = offer.price ?? 0;
   const budget = need.price ?? 0;
-  const budgetScore = price === 0 ? 1 : budget >= price ? 1 : Math.max(0, budget / price);
+  const hourly = need.unit === 'hours' || need.unit === 'hours/week';
+  const byCredits = price > 0 && budget < price && hourly && offer.acceptsCredits === true && w.policy.credits && w.people.some((p) => p.id === need.ownerId) && (w.credits[need.ownerId] ?? 0) - need.quantity >= -10;
+  const budgetScore = price === 0 || byCredits ? 1 : budget >= price ? 1 : Math.max(0, budget / price);
   const available = offer.item ? Math.min(offer.quantity, stockOf(w, offer.ownerId, offer.item)) : offer.quantity;
   const qty = Math.min(1, available / Math.max(1, need.quantity));
 
@@ -80,7 +82,7 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
     { label: 'Fit', weight: MATCH_WEIGHTS.fit, score: Math.max(fit.score, offer.category === need.category ? 0.5 : 0), note: fit.shared.length ? `Shares ${fit.shared.join(', ')}` : 'Same kind of thing, different specifics' },
     { label: 'Nearness', weight: MATCH_WEIGHTS.proximity, score: prox.score, note: prox.hops === 0 ? `Both in ${hoodName(w, need.neighborhoodId)}` : prox.hops === 1 ? `${hoodName(w, offer.neighborhoodId)} is next to ${hoodName(w, need.neighborhoodId)}` : `${hoodName(w, offer.neighborhoodId)} to ${hoodName(w, need.neighborhoodId)}${bonus ? ', rides help' : ''}` },
     { label: 'Schedule', weight: MATCH_WEIGHTS.schedule, score: sched, note: sched === 1 ? 'Free at the same times' : sched === 0.5 ? 'Times not shared' : 'Different times of the week' },
-    { label: 'Budget', weight: MATCH_WEIGHTS.budget, score: budgetScore, note: price === 0 ? 'A gift or swap' : budget >= price ? `Asking $${price}, budget allows $${budget}` : `Asking $${price}, budget is $${budget}` },
+    { label: 'Budget', weight: MATCH_WEIGHTS.budget, score: budgetScore, note: price === 0 ? 'A gift or swap' : byCredits ? `Asking $${price}, or ${need.quantity} credits, which fits` : budget >= price ? `Asking $${price}, budget allows $${budget}` : `Asking $${price}, budget is $${budget}` },
     { label: 'Amount', weight: MATCH_WEIGHTS.quantity, score: qty, note: qty >= 1 ? 'Covers the whole need' : `Covers about ${Math.round(qty * 100)}% of it` },
   ];
   const gate = trustGate(w, offer.ownerId, need.ownerId, need.category) ?? undefined;

@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { usePlayer, useCounterfactual, dispatch } from '../sim/store.ts';
+import { usePlayer, useCounterfactual, dispatch, useSim, dismissNotice } from '../sim/store.ts';
+import { currentRound, fundAvailable, draftTotal } from '../sim/fund.ts';
+import { bal } from '../sim/accounts.ts';
+import { weekLabel } from '../sim/calendar.ts';
+import { Glyph } from '../app/econ-ui.tsx';
 import { matchesFor, freeHoursFor } from '../sim/match.ts';
 import { buildProgress, lastOutput, openPhase } from '../sim/projects.ts';
 import { trustOf } from '../sim/trust.ts';
@@ -11,7 +15,7 @@ import type { LogEntry, World, Project } from '../sim/types.ts';
 import { ProjectMatchCard, PostingCard, ProposalCard, EventRow } from '../app/cards.tsx';
 import { PlacePlan } from '../app/PlacePlan.tsx';
 import { Atlas } from '../app/Atlas.tsx';
-import { Section, Empty, pct, Stat, Orb, StageChip, TrustBadge } from '../app/ui.tsx';
+import { Section, Empty, pct, Stat, Orb, StageChip, TrustBadge, money } from '../app/ui.tsx';
 
 export function HomePage() {
   const { me } = usePlayer();
@@ -27,13 +31,15 @@ function Welcome() {
   return (
     <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] xl:items-start">
       <div className="max-w-[640px]">
+        <MigrationNotice />
         <h1>Say what you have. Say what you need. Blue introduces you.</h1>
         <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">
           A working model of a cooperative community network, set in a fictional Portland. {world.people.length} invented neighbours in twelve pods, {world.projects.length} places they are building or running, and {open.length} open offers and needs between them. When you arrive, what you give and ask for changes what happens next.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link to="/arrive" className="btn-primary">Arrive in Portland</Link>
-          <Link to="/places" className="btn-secondary">Look around first</Link>
+          <Link to="/economy/futures?scenario=winter-round" className="btn-secondary">Try the winter decision</Link>
+          <Link to="/places" className="btn-quiet">Look around first</Link>
         </div>
         <dl className="mt-10 space-y-5">
           <div>
@@ -43,6 +49,10 @@ function Welcome() {
           <div>
             <dt className="font-display text-[1.05rem] font-semibold">Exchange with rules</dt>
             <dd className="mt-0.5 text-ink-2">You decide who sees your skills and needs. Housing and care need trust, earned by working alongside people. Blue only ranks what you are allowed to see, and shows its reasons.</dd>
+          </div>
+          <div>
+            <dt className="font-display text-[1.05rem] font-semibold">An economy you can test</dt>
+            <dd className="mt-0.5 text-ink-2">Places have running costs and seasons. Members pool dues in a Cooperation Fund and decide together each month; hours earn Community Credits. Run alternative futures side by side and see why they differ. All money is simulated.</dd>
           </div>
           <div>
             <dt className="font-display text-[1.05rem] font-semibold">Consequences that spread</dt>
@@ -66,6 +76,36 @@ function placeLine(p: Project): string {
   return out ? `${out.amount} ${p.operation.unit} last week${out.bottleneck ? `, short of ${out.bottleneck.toLowerCase()}` : ''}` : 'Opened, runs from next week';
 }
 
+function FundCallout() {
+  const { world: w, me } = usePlayer();
+  const r = currentRound(w);
+  if (!r || !me) return null;
+  const left = r.decidesWeek - w.week;
+  const f = fundAvailable(w);
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[var(--radius-panel)] border border-moss/30 bg-moss-tint/50 p-4">
+      <Glyph cat="money" size={18} />
+      <div className="min-w-0 flex-1">
+        <div className="font-display font-semibold">Cooperation Fund, round {r.n}: {left <= 1 ? 'decides at the end of this week' : `decides in ${left} weeks`}</div>
+        <div className="text-[0.95rem] text-ink-2">{r.proposals.length} requests, about {money(f.spendable)} to allocate. {r.playerDraft ? `Your draft (${money(draftTotal(r.playerDraft))}) is in.` : 'You can put forward a draft of your own.'}</div>
+      </div>
+      <Link to="/economy/futures" className="btn-moss">Compare futures</Link>
+    </div>
+  );
+}
+
+export function MigrationNotice() {
+  const { notice } = useSim();
+  if (!notice) return null;
+  return (
+    <div className="mb-6 flex flex-wrap items-start gap-3 rounded-[var(--radius-panel)] border border-blue/30 bg-blue-tint/50 p-4" role="status">
+      <Orb size={26} />
+      <p className="min-w-0 flex-1 text-[0.98rem]">{notice}</p>
+      <button className="btn-quiet" onClick={dismissNotice}>Got it</button>
+    </div>
+  );
+}
+
 function Dashboard() {
   const { world, me, player } = usePlayer();
   const m = useMemo(() => matchesFor(world, me!.id), [world, me]);
@@ -80,18 +120,21 @@ function Dashboard() {
 
   return (
     <div>
+      <MigrationNotice />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="font-display text-[0.95rem] text-ink-2">Week {world.week + 1}, {hood.name}</div>
+          <div className="font-display text-[0.95rem] text-ink-2">Week {world.week + 1}, {weekLabel(world.week)}, {hood.name}</div>
           <h1>{firstWeek ? `Welcome, ${me!.name.split(' ')[0]}.` : `Your week, ${me!.name.split(' ')[0]}.`}</h1>
         </div>
-        <div className="grid grid-cols-4 gap-5 sm:gap-8">
+        <div className="grid grid-cols-5 gap-4 sm:gap-7">
           <Stat value={free} label="hours free" />
           <Stat value={myPlaces.length} label={myPlaces.length === 1 ? 'place' : 'places'} />
           <Stat value={inbox.length} label="to answer" />
+          <Link to="/economy/credits" className="min-w-0"><Stat value={<span className="inline-flex items-center gap-1"><Glyph cat="credits" size={14} />{Math.round(bal(world, 'credits', me!.id))}</span>} label="credits" /></Link>
           <div><TrustBadge level={t.level} /><div className="mt-1 font-display text-[0.88rem] text-ink-2">trust</div></div>
         </div>
       </div>
+      <FundCallout />
 
       {firstWeek && (
         <div className="mt-6 flex items-start gap-3 rounded-[var(--radius-panel)] bg-blue-tint/50 p-4">

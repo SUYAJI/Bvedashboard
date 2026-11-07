@@ -12,9 +12,14 @@ import { activeEffects } from './effects.ts';
 import { CATEGORY_LABEL, SCHEDULE_LABEL, STOREHOUSE_ID } from './world/portland.ts';
 import { ITEMS, fmtItem } from './items.ts';
 import { A } from './assumptions.ts';
+import { currentRound, fundAvailable, panelDraft, support, draftTotal } from './fund.ts';
+import { viability, HEALTH_LABEL, creditSummary, creditWeeks } from './econview.ts';
+import { offersAt, redeemBlock, expectedNet, runs } from './economy.ts';
+import { bal } from './accounts.ts';
+import { weekLabel, harvestFactor } from './calendar.ts';
 
 export interface BlueContext {
-  page: 'home' | 'place' | 'exchange' | 'you' | 'portland' | 'learn' | 'other';
+  page: 'home' | 'place' | 'exchange' | 'you' | 'portland' | 'learn' | 'economy' | 'futures' | 'other';
   placeId?: Id;
   hoodId?: Id;
 }
@@ -43,6 +48,13 @@ export function bluePrompts(w: World, ctx: BlueContext): BluePrompt[] {
     const short = p.name.replace(/^.*?: /, '');
     out.push({ id: 'place-needs', label: `What does ${short} need most?` });
     out.push({ id: 'place-if', label: 'What would my help change here?' });
+    out.push({ id: 'place-money', label: 'How does this place pay its way?' });
+  }
+  if (ctx.page === 'economy' || ctx.page === 'futures') {
+    if (currentRound(w)) out.push({ id: 'fund-round', label: 'What is the fund deciding?' });
+    if (ctx.page === 'futures') out.push({ id: 'how-futures', label: 'How do the futures work?' });
+    out.push({ id: 'struggling', label: 'Which places are struggling, and why?' });
+    out.push({ id: 'my-credits', label: 'What are my credits for?' });
   }
   if (ctx.page === 'exchange' || ctx.page === 'you') out.push({ id: 'visibility', label: 'Who can see what I post?' });
   out.push({ id: 'where-help', label: 'Where could I help this week?' });
@@ -52,6 +64,10 @@ export function bluePrompts(w: World, ctx: BlueContext): BluePrompt[] {
   out.push({ id: 'my-week', label: 'What does my week look like?' });
   out.push({ id: 'hood-needs', label: ctx.hoodId && ctx.hoodId !== w.people.find((x) => x.id === w.player!.personId)?.neighborhoodId ? 'What does this neighbourhood need?' : 'What does my neighbourhood need?' });
   out.push({ id: 'my-impact', label: 'What has my participation added up to?' });
+  if (ctx.page !== 'economy' && ctx.page !== 'futures') {
+    if (currentRound(w)) out.push({ id: 'fund-round', label: 'What is the fund deciding?' });
+    out.push({ id: 'my-credits', label: 'What are my credits for?' });
+  }
   out.push({ id: 'how-matching', label: 'How do you decide what to show me?' });
   return out;
 }
@@ -72,6 +88,72 @@ export function blueAnswer(w: World, id: string, ctx: BlueContext = { page: 'oth
   const free = freeHoursFor(w, me.id);
   const p = placeProject(w, ctx);
   switch (id) {
+    case 'place-money': {
+      if (!p) break;
+      const v = viability(w, p);
+      const n = expectedNet(w, p);
+      const offers = offersAt(w, p).filter((o) => !redeemBlock(w, me.id, p, o));
+      return {
+        text: [
+          `${p.name} is ${HEALTH_LABEL[v.health].toLowerCase()}. ${v.causes.join(' ')}`,
+          runs(p) ? `A typical week: $${Math.round(n.income)} from ${p.operation.rent ? 'rent' : p.operation.income ? p.operation.income.label.toLowerCase() : 'its own activity'}, $${Math.round(n.sponsor)} from its host, $${Math.round(n.upkeep)} of running costs. It wears with use and spends spare cash on maintenance; anything beyond eight weeks of costs is partly shared with the fund.` : 'Until it opens, money raised for each stage is held for that stage and spent when the stage is built.',
+          offers.length ? `You could use credits here now: ${offers.map((o) => `${o.label.toLowerCase()} (${o.credits})`).join(', ')}.` : '',
+        ].filter(Boolean).join('\n\n'),
+        links: [{ label: 'Compare every place', to: '/economy/places' }],
+      };
+    }
+    case 'fund-round': {
+      const r = currentRound(w);
+      if (!r) return { text: 'The fund is not deciding anything right now.' };
+      const f = fundAvailable(w);
+      const pd = panelDraft(w, r, f.spendable);
+      const funded = r.proposals.filter((x) => (pd[x.id] ?? 0) > 0);
+      const left = r.proposals.filter((x) => !(pd[x.id] ?? 0) && x.essential);
+      const mine = r.playerDraft;
+      const s = mine ? support(w, r, pd, mine, f.spendable) : null;
+      return {
+        text: [
+          `Round ${r.n} decides at the end of week ${r.decidesWeek} (${weekLabel(r.decidesWeek)}). The fund holds $${f.balance}; after the floor about $${f.spendable} can be spent, against $${r.proposals.reduce((x, y) => x + y.amount, 0)} of requests.`,
+          `If it were decided now, the panel would fund ${funded.map((x) => `${x.purpose} ($${pd[x.id]})`).join('; ') || 'nothing'}.${left.length ? ` Essential requests it would leave out: ${left.map((x) => x.purpose).join('; ')}.` : ''}`,
+          mine ? `Your draft puts $${draftTotal(mine)} in. Right now ${s!.player} members would prefer it and ${s!.panel} the panel’s.` : 'You can put forward your own draft; members compare it with the panel’s using their own priorities.',
+          'There is no right answer in this model: winter food keeps kitchens open now, finishing a stage pays off later, and money kept back covers whatever breaks next.',
+        ].join('\n\n'),
+        links: [{ label: 'Compare futures', to: '/economy/futures' }, { label: 'The requests', to: '/economy/fund' }],
+      };
+    }
+    case 'struggling': {
+      const views = w.projects.map((x) => viability(w, x)).filter((v) => v.health === 'struggling' || v.health === 'stopped');
+      const fine = w.projects.map((x) => viability(w, x)).filter((v) => v.health === 'thriving');
+      return {
+        text: views.length
+          ? [`${views.length} ${views.length === 1 ? 'place is' : 'places are'} struggling or stopped this week. The farm is producing ${pct(harvestFactor(w.week))} of a full harvest.`, ...views.slice(0, 5).map((v) => `${v.p.name}: ${v.causes[0] ?? HEALTH_LABEL[v.health]}`), fine.length ? `Doing well: ${fine.map((v) => v.p.name).join(', ')}.` : ''].filter(Boolean).join('\n\n')
+          : `No place is struggling this week.${fine.length ? ` Doing well: ${fine.map((v) => v.p.name).join(', ')}.` : ''}`,
+        links: [{ label: 'Places and costs', to: '/economy/places' }],
+      };
+    }
+    case 'my-credits': {
+      const b = bal(w, 'credits', me.id);
+      const sum = creditSummary(w);
+      const recent = w.journal.filter((e) => e.cat === 'credits' && e.to === me.id && e.kind === 'earned' && e.week > w.week - 4).reduce((x, e) => x + e.amount, 0);
+      const usable = w.projects.flatMap((x) => offersAt(w, x).filter((o) => !redeemBlock(w, me.id, x, o)).map((o) => `${o.label.toLowerCase()} at ${x.name} (${o.credits})`));
+      void creditWeeks;
+      return {
+        text: [
+          `You hold ${Math.round(b)} credits${recent ? `, ${Math.round(recent)} earned in the last four weeks` : ''}. The network holds ${Math.round(sum.outstanding)} between ${sum.holders} people.`,
+          usable.length ? `You could use them now on: ${usable.slice(0, 4).join('; ')}.` : 'Nothing you can afford is on offer this week. Extras appear at running places with spare capacity.',
+          `They also pay for help from neighbours: post a need for some hours and helpers can be paid an hour for an hour. You may go down to −${A.creditLine} to receive help first. Above ${A.demurrageFloor}, balances fade ${Math.round(A.demurrage * 100)}% a week back to the commons, so they are for using, not saving. They are never money and cannot be turned into it.`,
+        ].join('\n\n'),
+        links: [{ label: 'Community Credits', to: '/economy/credits' }],
+      };
+    }
+    case 'how-futures':
+      return {
+        text: [
+          'Each future starts from the same week of the same world. They share every random draw: the same people turn up, the same needs appear. The only difference is the allocation you chose, and what follows from it.',
+          'Later rounds are decided by each future’s panel, so a choice now changes what the fund can do next month. That is often where the biggest differences come from.',
+          '"Why they differ" is written from the two runs’ own records: the money, each place’s weekly bottleneck, and the rounds that followed.',
+        ].join('\n\n'),
+      };
     case 'place-needs': {
       if (!p) break;
       if (p.stage === 'building') {
