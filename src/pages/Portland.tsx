@@ -198,7 +198,7 @@ function NetworkView({ w }: { w: World }) {
   }, [net, w]);
   const hoverNode = hover ? net.nodes.find((n) => n.id === hover) : null;
   const hoverEdges = hover ? net.edges.filter((e) => e.source === hover || e.target === hover) : [];
-  const colour = { commit: '#4a7a44', exchange: '#c58a1b', vouch: '#1e5bd6', event: '#9aa7a4' } as const;
+  const colour = { commit: '#3d4a46', exchange: '#8a6a3c', vouch: '#1e5bd6', event: '#9aa7a4' } as const;
   return (
     <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)]">
       <div className="panel p-2 sm:p-4">
@@ -209,16 +209,16 @@ function NetworkView({ w }: { w: World }) {
             const b = pos.get(e.target);
             if (!a || !b) return null;
             const lit = hover && (e.source === hover || e.target === hover);
-            return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={lit ? '#1f2b29' : colour[e.kind]} strokeOpacity={hover ? (lit ? 0.9 : 0.08) : 0.3} strokeWidth={Math.min(1, 0.18 + e.weight * 0.1)} />;
+            return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={lit ? '#121416' : colour[e.kind]} strokeOpacity={hover ? (lit ? 0.9 : 0.08) : 0.3} strokeWidth={Math.min(1, 0.18 + e.weight * 0.1)} />;
           })}
           {net.nodes.map((n) => {
             const p = pos.get(n.id)!;
             const r = n.kind === 'project' ? 2.1 : n.kind === 'org' ? 1.6 : n.kind === 'you' ? 1.8 : 0.7 + Math.min(1.3, n.degree * 0.08);
-            const fill = n.kind === 'you' ? '#1e5bd6' : n.kind === 'project' ? '#4a7a44' : n.kind === 'org' ? '#1f2b29' : '#ffffff';
+            const fill = n.kind === 'you' ? '#1e5bd6' : n.kind === 'project' ? '#3d4a46' : n.kind === 'org' ? '#121416' : '#ffffff';
             return (
               <g key={n.id} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n.id)} onBlur={() => setHover(null)} tabIndex={0} aria-label={n.label}>
-                {n.kind === 'project' ? <rect x={p.x - r} y={p.y - r} width={r * 2} height={r * 2} fill={fill} stroke="#fff" strokeWidth="0.4" /> : <circle cx={p.x} cy={p.y} r={r} fill={fill} stroke="#1f2b29" strokeWidth={n.kind === 'you' ? 0 : 0.3} />}
-                {(n.kind === 'project' || n.kind === 'you') && <text x={p.x} y={n.kind === 'you' ? p.y + r + 2.4 : p.y - r - 1} textAnchor="middle" fontSize={n.kind === 'you' ? 2.3 : 1.9} fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill={n.kind === 'you' ? '#1e5bd6' : '#1f2b29'} stroke="#ffffff" strokeWidth="0.8" paintOrder="stroke" strokeLinejoin="round">{n.kind === 'you' ? 'You' : n.label.replace(/^.*?: /, '')}</text>}
+                {n.kind === 'project' ? <rect x={p.x - r} y={p.y - r} width={r * 2} height={r * 2} fill={fill} stroke="#fff" strokeWidth="0.4" /> : <circle cx={p.x} cy={p.y} r={r} fill={fill} stroke="#121416" strokeWidth={n.kind === 'you' ? 0 : 0.3} />}
+                {(n.kind === 'project' || n.kind === 'you') && <text x={p.x} y={n.kind === 'you' ? p.y + r + 2.4 : p.y - r - 1} textAnchor="middle" fontSize={n.kind === 'you' ? 2.3 : 1.9} fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill={n.kind === 'you' ? '#1e5bd6' : '#121416'} stroke="#ffffff" strokeWidth="0.8" paintOrder="stroke" strokeLinejoin="round">{n.kind === 'you' ? 'You' : n.label.replace(/^.*?: /, '')}</text>}
               </g>
             );
           })}

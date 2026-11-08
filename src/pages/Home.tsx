@@ -16,10 +16,16 @@ import { ProjectMatchCard, PostingCard, ProposalCard, EventRow } from '../app/ca
 import { PlacePlan } from '../app/PlacePlan.tsx';
 import { Atlas } from '../app/Atlas.tsx';
 import { Section, Empty, pct, Stat, Orb, StageChip, TrustBadge, money } from '../app/ui.tsx';
+import { ShowcasePage } from './Showcase.tsx';
 
 export function HomePage() {
   const { me } = usePlayer();
-  return me ? <Dashboard /> : <Welcome />;
+  return me ? <Dashboard /> : <ShowcasePage />;
+}
+
+/** The earlier welcome page, kept for the migration notice and for anyone who links to it. */
+export function WelcomePage() {
+  return <Welcome />;
 }
 
 function Welcome() {
@@ -123,7 +129,7 @@ function Dashboard() {
       <MigrationNotice />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="font-display text-[0.95rem] text-ink-2">Week {world.week + 1}, {weekLabel(world.week)}, {hood.name}</div>
+          <div className="font-display text-[0.95rem] text-ink-2">Week {world.week + 1}, {weekLabel(world.week)}, {hood.name} · <Link to="/welcome" className="text-blue underline">the introduction</Link> · <Link to="/inside" className="text-blue underline">inside the model</Link></div>
           <h1>{firstWeek ? `Welcome, ${me!.name.split(' ')[0]}.` : `Your week, ${me!.name.split(' ')[0]}.`}</h1>
         </div>
         <div className="grid grid-cols-5 gap-4 sm:gap-7">

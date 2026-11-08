@@ -26,8 +26,20 @@ that idea a working form. They are not reconstructions of anyone's historical fo
 npm install
 npm run dev        # http://localhost:3000
 npm run build      # production build in dist/
-node scripts/simcheck.ts   # engine sanity check, no browser needed (Node 22+)
+npm run typecheck
+npm run check      # the four model checks, no browser needed (Node 22+):
+                   #   simcheck     engine: determinism, replay, limits, gates
+                   #   econcheck    accounts sum to zero, goods audit, credits, fund, futures
+                   #   explaincheck Blue's claims re-resolve against their worlds
+                   #   insidecheck  the traced week reproduces the engine; source links are current
+npm run sourcemap  # after editing src/sim: refresh the line numbers the Inside page links to
 ```
+
+## Reading the model
+
+`/inside` in the app explains the architecture, the entities, the twenty steps of a week, the rules as
+written in the code, and traces one real week with the formulas recomputed against the engine. The
+model itself is `src/sim`: pure TypeScript, no dependencies, one world object, `applyAction` and `tick`.
 
 ## How it is built
 

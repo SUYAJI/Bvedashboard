@@ -466,7 +466,7 @@ function Economics({ w, p }: { w: World; p: Project }) {
           </div>
           {p.arrears > 0 && <p className="mt-2 text-[0.88rem] text-plum">Owes {money(p.arrears)} in unpaid running costs.</p>}
           {v.fundIn > 0 && <p className="mt-2 text-[0.88rem] text-ink-2">Received {money(v.fundIn)} from the Cooperation Fund so far.</p>}
-          {v.cashSeries.length > 2 && <div className="mt-2"><Spark values={v.cashSeries.map((x) => Math.max(0, x))} max={Math.max(1, ...v.cashSeries)} tone="#4a7a44" w={200} h={26} /></div>}
+          {v.cashSeries.length > 2 && <div className="mt-2"><Spark values={v.cashSeries.map((x) => Math.max(0, x))} max={Math.max(1, ...v.cashSeries)} tone="#3d4a46" w={200} h={26} /></div>}
         </div>
         <div className="obj p-4">
           <div className="flex items-center justify-between font-display text-ink-2"><span><Glyph cat="credits" /> Credits here</span><BasisTag k="measured" /></div>

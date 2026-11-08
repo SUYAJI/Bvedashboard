@@ -8,13 +8,13 @@ import { voronoi, inset, roundedPath, smoothLine } from './geo.ts';
 import { actorName } from './ui.tsx';
 
 export const RAMPS: Record<IndicatorKey, [string, string]> = {
-  coop: ['#e8ede5', '#2f5a2b'],
-  food: ['#f2eadb', '#8a5c0c'],
-  housing: ['#efe7f0', '#5c3166'],
-  repair: ['#f2eadb', '#8a5c0c'],
-  care: ['#efe7f0', '#5c3166'],
-  participation: ['#e8ede5', '#2f5a2b'],
-  trust: ['#e4eaf6', '#173f99'],
+  coop: ['#e9ecef', '#1e5bd6'],
+  food: ['#efe9df', '#6b5230'],
+  housing: ['#e6e8ee', '#3a4262'],
+  repair: ['#efe9df', '#6b5230'],
+  care: ['#e6e8ee', '#3a4262'],
+  participation: ['#e9ecef', '#1e5bd6'],
+  trust: ['#e3ebfb', '#10399a'],
 };
 
 /** The value range each colour ramp spans. Trust and cooperation never reach the extremes, so their ramps are stretched to show the differences that do exist. */
@@ -113,7 +113,7 @@ function placeLabels(w: World, cells: Record<Id, Array<[number, number]>>, space
 
 function Glyph({ kind, x, y, s = 1 }: { kind: Space['kind']; x: number; y: number; s?: number }) {
   const t = `translate(${x} ${y}) scale(${s})`;
-  const st = { fill: 'none', stroke: '#1f2b29', strokeWidth: 0.32, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
+  const st = { fill: 'none', stroke: '#121416', strokeWidth: 0.32, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
   switch (kind) {
     case 'house':
       return <path transform={t} d="M-0.9 0.7 V-0.1 L0 -0.9 L0.9 -0.1 V0.7 Z" {...st} />;
@@ -141,9 +141,9 @@ export type EconLayer = 'hoursGiven' | 'credits' | 'fundIn';
 export type MapLayer = IndicatorKey | EconLayer;
 export const ECON_LAYERS: EconLayer[] = ['hoursGiven', 'credits', 'fundIn'];
 export const ECON_LAYER_INFO: Record<EconLayer, { label: string; unit: string; ramp: [string, string]; help: string }> = {
-  hoursGiven: { label: 'Hours given', unit: 'hours this week', ramp: ['#ebeeed', '#3b4a48'], help: 'Hours that people living here gave at places this week, wherever the place is. Measured.' },
-  credits: { label: 'Credits held', unit: 'credits', ramp: ['#e4eaf6', '#173f99'], help: 'Community Credits held by people living here, net of any credit line used. Measured.' },
-  fundIn: { label: 'Fund money in', unit: 'simulated dollars so far', ramp: ['#f2eadb', '#8a5c0c'], help: 'Cooperation Fund allocations to places located here, all rounds so far. Measured.' },
+  hoursGiven: { label: 'Hours given', unit: 'hours this week', ramp: ['#e9ecef', '#2b3136'], help: 'Hours that people living here gave at places this week, wherever the place is. Measured.' },
+  credits: { label: 'Credits held', unit: 'credits', ramp: ['#e3ebfb', '#10399a'], help: 'Community Credits held by people living here, net of any credit line used. Measured.' },
+  fundIn: { label: 'Fund money in', unit: 'simulated dollars so far', ramp: ['#efe9df', '#6b5230'], help: 'Cooperation Fund allocations to places located here, all rounds so far. Measured.' },
 };
 export const isEcon = (l: MapLayer): l is EconLayer => (ECON_LAYERS as string[]).includes(l);
 export function layerLabel(l: MapLayer) {
@@ -217,7 +217,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
           </pattern>
         </defs>
         <rect width="100" height="100" fill="url(#atlas-dots)" />
-        <path d={roundedPath(CITY_OUTLINE.map(([x, y]) => [x, y]), 3)} fill="#f6f8f7" stroke="#cfd7d5" strokeWidth="0.3" />
+        <path d={roundedPath(CITY_OUTLINE.map(([x, y]) => [x, y]), 3)} fill="#f6f8f7" stroke="#d9dad6" strokeWidth="0.3" />
         {w.neighborhoods.map((n) => {
           const poly = cells[n.id];
           if (!poly?.length) return null;
@@ -239,7 +239,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
                 }
               }}
             >
-              <path d={roundedPath(inset(poly, 0.965), 2.2)} fill={layerColor(w, layer, v, max)} stroke={sel ? '#1f2b29' : '#ffffff'} strokeWidth={sel ? 0.7 : 0.5} />
+              <path d={roundedPath(inset(poly, 0.965), 2.2)} fill={layerColor(w, layer, v, max)} stroke={sel ? '#121416' : '#ffffff'} strokeWidth={sel ? 0.7 : 0.5} />
             </g>
           );
         })}
@@ -263,7 +263,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
           const dy = f.to[1] - f.from[1];
           const len = Math.hypot(dx, dy) || 1;
           const c: [number, number] = [mx - (dy / len) * len * 0.18, my + (dx / len) * len * 0.18];
-          const color = f.kind === 'hours' ? '#4a5957' : f.kind === 'money' ? '#4a7a44' : '#c58a1b';
+          const color = f.kind === 'hours' ? '#4a4f54' : f.kind === 'money' ? '#3d4a46' : '#8a6a3c';
           const width = Math.min(1.1, 0.18 + Math.log10(1 + f.qty) * 0.32);
           return (
             <path key={i} className="atlas-flow" d={`M${f.from[0]} ${f.from[1]} Q${c[0]} ${c[1]} ${f.to[0]} ${f.to[1]}`} fill="none" stroke={color} strokeOpacity={f.kind === 'hours' ? 0.45 : 0.8} strokeWidth={width} strokeLinecap="round" strokeDasharray="1.2 1.1">
@@ -276,7 +276,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
         {w.neighborhoods.map((n) => {
           const [x, y] = labels[n.id];
           return (
-            <text key={n.id} x={x} y={y} textAnchor="middle" fontSize={compact ? 2.3 : 2.5} fontFamily="Bricolage Grotesque, sans-serif" fontWeight="650" fill="#1f2b29" stroke="#f6f8f7" strokeWidth="0.8" paintOrder="stroke" strokeLinejoin="round" pointerEvents="none">
+            <text key={n.id} x={x} y={y} textAnchor="middle" fontSize={compact ? 2.3 : 2.5} fontFamily="Bricolage Grotesque, sans-serif" fontWeight="650" fill="#121416" stroke="#f6f8f7" strokeWidth="0.8" paintOrder="stroke" strokeLinejoin="round" pointerEvents="none">
               {n.name}
               {homeId === n.id ? ' (you)' : ''}
             </text>
@@ -287,7 +287,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
         {spaces.map((s) => {
           const p = projectsAt(w, s.id)[0];
           const stage = p?.stage;
-          const ring = stage === 'operating' ? '#4a7a44' : stage === 'paused' ? '#6f3f7a' : stage === 'building' ? '#c58a1b' : stage === 'complete' ? '#7c8a88' : '#9aa7a4';
+          const ring = stage === 'operating' ? '#3d4a46' : stage === 'paused' ? '#4e5578' : stage === 'building' ? '#8a6a3c' : stage === 'complete' ? '#7b8187' : '#9aa7a4';
           const prog = p && stage === 'building' ? buildProgress(p) : 1;
           const r = 1.9;
           const circ = 2 * Math.PI * (r + 0.55);
@@ -309,7 +309,7 @@ export function Atlas({ w, layer, snap, selectedHood, onHood, onPlace, showFlows
               }}
             >
               {isNew && <circle cx={s.x} cy={s.y} r={r + 2.2} fill="none" stroke="#1e5bd6" strokeWidth="0.3" strokeDasharray="0.6 0.6" />}
-              <circle cx={s.x} cy={s.y} r={r} fill="#ffffff" stroke="#1f2b29" strokeWidth="0.25" />
+              <circle cx={s.x} cy={s.y} r={r} fill="#ffffff" stroke="#121416" strokeWidth="0.25" />
               {p && (
                 <circle cx={s.x} cy={s.y} r={r + 0.55} fill="none" stroke={ring} strokeWidth="0.6" strokeDasharray={stage === 'building' ? `${circ * prog} ${circ}` : undefined} transform={`rotate(-90 ${s.x} ${s.y})`} strokeLinecap="round" />
               )}

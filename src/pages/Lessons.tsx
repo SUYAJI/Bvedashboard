@@ -97,8 +97,8 @@ export function LessonPage() {
 // ---- 1. The scarcest input ---------------------------------------------------------
 
 const INPUTS = [
-  { key: 'cooks', label: 'Cooks', unit: 'hours', need: 12, start: 9, color: '#4a5957' },
-  { key: 'hosts', label: 'Hosts and clean-up', unit: 'hours', need: 8, start: 7, color: '#4a5957' },
+  { key: 'cooks', label: 'Cooks', unit: 'hours', need: 12, start: 9, color: '#4a4f54' },
+  { key: 'hosts', label: 'Hosts and clean-up', unit: 'hours', need: 8, start: 7, color: '#4a4f54' },
   { key: 'produce', label: 'Fresh produce', unit: 'boxes', need: 24, start: 10, color: '#b07a12' },
   { key: 'staples', label: 'Dry staples', unit: 'sacks', need: 3, start: 3, color: '#b07a12' },
 ] as const;
@@ -138,7 +138,7 @@ function Scarcest() {
                   <span className="font-display font-semibold"><Glyph cat={i.unit === 'hours' ? 'hours' : 'goods'} /> {i.label}</span>
                   <span className="num text-ink-2">{have[i.key]} of {i.need} {i.unit}</span>
                 </div>
-                <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-paper-2"><div className="h-full rounded-full transition-all" style={{ width: `${r * 100}%`, background: isMin ? '#6f3f7a' : i.color }} /></div>
+                <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-paper-2"><div className="h-full rounded-full transition-all" style={{ width: `${r * 100}%`, background: isMin ? '#4e5578' : i.color }} /></div>
                 <div className="mt-2 flex items-center justify-between text-[0.86rem] text-ink-3">
                   <span>{isMin ? 'The scarcest input: this sets the meals' : r >= 1 ? 'Covered' : `${Math.round(r * 100)}%`}</span>
                   <button className="btn-secondary min-h-0 px-3 py-1" disabled={tokens <= 0 || r >= 1} onClick={() => add(i.key)}>+ {i.key === 'produce' ? '3' : '1'}</button>
@@ -268,15 +268,15 @@ function Ring6() {
               const sel = from === i;
               return (
                 <g key={n} className="cursor-pointer" onClick={() => click(i)} tabIndex={0} role="button" aria-label={`${n}, balance ${b}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(i); } }}>
-                  <circle cx={x} cy={y} r="30" fill={sel ? '#dbe5fb' : '#fff'} stroke={b < 0 ? '#7c8a88' : '#1e5bd6'} strokeWidth={sel ? 4 : 2.5} strokeDasharray={b < 0 ? '4 3' : undefined} />
-                  <text x={x} y={y - 4} textAnchor="middle" fontSize="12.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill="#1f2b29">{n}</text>
-                  <text x={x} y={y + 13} textAnchor="middle" fontSize="15" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fill={b < 0 ? '#4a5957' : '#1e5bd6'}>{b > 0 ? `+${b}` : b}</text>
+                  <circle cx={x} cy={y} r="30" fill={sel ? '#dbe5fb' : '#fff'} stroke={b < 0 ? '#7b8187' : '#1e5bd6'} strokeWidth={sel ? 4 : 2.5} strokeDasharray={b < 0 ? '4 3' : undefined} />
+                  <text x={x} y={y - 4} textAnchor="middle" fontSize="12.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill="#121416">{n}</text>
+                  <text x={x} y={y + 13} textAnchor="middle" fontSize="15" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fill={b < 0 ? '#4a4f54' : '#1e5bd6'}>{b > 0 ? `+${b}` : b}</text>
                 </g>
               );
             })}
-            <text x="200" y="165" textAnchor="middle" fontSize="12" fontFamily="Bricolage Grotesque, sans-serif" fill="#7c8a88">total across the ring</text>
-            <text x="200" y="186" textAnchor="middle" fontSize="20" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fill="#1f2b29">{Math.round((total - commons) * 10) / 10 === 0 && commons === 0 ? '0' : `${Math.round((total - commons) * 10) / 10}`}</text>
-            {commons !== 0 && <text x="200" y="204" textAnchor="middle" fontSize="11" fontFamily="Bricolage Grotesque, sans-serif" fill="#7c8a88">commons {commons}; everything together: {Math.round(total * 10) / 10}</text>}
+            <text x="200" y="165" textAnchor="middle" fontSize="12" fontFamily="Bricolage Grotesque, sans-serif" fill="#7b8187">total across the ring</text>
+            <text x="200" y="186" textAnchor="middle" fontSize="20" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fill="#121416">{Math.round((total - commons) * 10) / 10 === 0 && commons === 0 ? '0' : `${Math.round((total - commons) * 10) / 10}`}</text>
+            {commons !== 0 && <text x="200" y="204" textAnchor="middle" fontSize="11" fontFamily="Bricolage Grotesque, sans-serif" fill="#7b8187">commons {commons}; everything together: {Math.round(total * 10) / 10}</text>}
           </svg>
           <div className="space-y-2">
             <div className="font-display font-semibold">Other moves</div>
@@ -606,13 +606,13 @@ function FadingCreditsLesson() {
           {sound.toggle}
         </div>
         <svg viewBox="0 0 400 190" className="mt-4 block h-auto w-full max-w-[560px]" role="img" aria-label={`Balances after ${shown} weeks`}>
-          <line x1="20" x2="390" y1={160 - (A.demurrageFloor / max) * 140} y2={160 - (A.demurrageFloor / max) * 140} stroke="#7c8a88" strokeDasharray="4 3" />
-          <text x="392" y={156 - (A.demurrageFloor / max) * 140} fontSize="10" textAnchor="end" fill="#7c8a88">{A.demurrageFloor}</text>
+          <line x1="20" x2="390" y1={160 - (A.demurrageFloor / max) * 140} y2={160 - (A.demurrageFloor / max) * 140} stroke="#7b8187" strokeDasharray="4 3" />
+          <text x="392" y={156 - (A.demurrageFloor / max) * 140} fontSize="10" textAnchor="end" fill="#7b8187">{A.demurrageFloor}</text>
           {(last?.bal ?? FC_PEOPLE.map(() => 0)).map((b, i) => (
             <g key={i}>
-              <rect x={30 + i * 45} y={160 - (b / max) * 140} width="30" height={(b / max) * 140} rx="3" fill={FC_SAVERS.has(i) ? '#6f3f7a' : '#1e5bd6'} opacity={0.85} />
-              <text x={45 + i * 45} y="176" fontSize="10.5" textAnchor="middle" fill="#1f2b29">{FC_PEOPLE[i]}</text>
-              <text x={45 + i * 45} y={154 - (b / max) * 140} fontSize="10" textAnchor="middle" fill="#4a5957">{Math.round(b)}</text>
+              <rect x={30 + i * 45} y={160 - (b / max) * 140} width="30" height={(b / max) * 140} rx="3" fill={FC_SAVERS.has(i) ? '#4e5578' : '#1e5bd6'} opacity={0.85} />
+              <text x={45 + i * 45} y="176" fontSize="10.5" textAnchor="middle" fill="#121416">{FC_PEOPLE[i]}</text>
+              <text x={45 + i * 45} y={154 - (b / max) * 140} fontSize="10" textAnchor="middle" fill="#4a4f54">{Math.round(b)}</text>
             </g>
           ))}
         </svg>

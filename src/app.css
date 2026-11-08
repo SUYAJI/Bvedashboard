@@ -3,24 +3,27 @@
 @import './styles/globals.css';
 
 @theme {
-  --color-paper: #eef1f0;
-  --color-paper-2: #e3e8e6;
+  /* Showcase palette: white, black, grey and one purposeful blue, with a single warm neutral.
+     The old token names (moss, gold, plum) are kept so every component keeps its meaning:
+     moss = hours and people, gold = goods and building, plum = credits and the unknown. */
+  --color-paper: #f7f7f5;
+  --color-paper-2: #ebebe8;
   --color-card: #ffffff;
-  --color-ink: #1f2b29;
-  --color-ink-2: #4a5957;
-  --color-ink-3: #7c8a88;
-  --color-rule: #cfd7d5;
+  --color-ink: #121416;
+  --color-ink-2: #4a4f54;
+  --color-ink-3: #7b8187;
+  --color-rule: #d9dad6;
   --color-blue: #1e5bd6;
-  --color-blue-deep: #0f3a9a;
-  --color-blue-tint: #dbe5fb;
-  --color-moss: #4a7a44;
-  --color-moss-tint: #dfeadb;
-  --color-gold: #c58a1b;
-  --color-gold-tint: #f6e8c9;
-  --color-plum: #6f3f7a;
-  --color-plum-tint: #ead9ee;
-  --color-river: #a9c6d8;
-  --color-river-deep: #7ea7c0;
+  --color-blue-deep: #10399a;
+  --color-blue-tint: #e3ebfb;
+  --color-moss: #3d4a46;
+  --color-moss-tint: #e4e8e6;
+  --color-gold: #8a6a3c;
+  --color-gold-tint: #efe8dc;
+  --color-plum: #4e5578;
+  --color-plum-tint: #e4e6ef;
+  --color-river: #c3d3de;
+  --color-river-deep: #9db6c6;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
@@ -46,7 +49,10 @@
     letter-spacing: -0.01em;
     line-height: 1.08;
   }
-  h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 700; letter-spacing: -0.018em; text-wrap: balance; }
+  h1 { font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.6rem); font-weight: 700; letter-spacing: -0.022em; text-wrap: balance; }
+  .display-xl { font-size: clamp(2.6rem, 1.6rem + 4vw, 5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; }
+  .lede { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.45; color: var(--color-ink-2); text-wrap: pretty; }
+  .eyebrow { font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-3); }
   h2 { font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.7rem); font-weight: 650; text-wrap: balance; }
   h3 { font-size: 1.12rem; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
   button, input, select, textarea { font: inherit; }
@@ -83,7 +89,7 @@
   }
   .chip-blue { background: var(--color-blue-tint); color: var(--color-blue-deep); }
   .chip-moss { background: var(--color-moss-tint); color: var(--color-moss); }
-  .chip-gold { background: var(--color-gold-tint); color: #7a5410; }
+  .chip-gold { background: var(--color-gold-tint); color: #6b5230; }
   .chip-plum { background: var(--color-plum-tint); color: var(--color-plum); }
   .chip-grey { background: var(--color-paper-2); color: var(--color-ink-2); }
 
@@ -164,7 +170,7 @@
 
 /* Atlas and plans */
 .atlas-hood path { transition: fill 400ms ease; }
-.atlas-hood:hover path, .atlas-hood:focus-visible path { stroke: #1f2b29; stroke-width: 0.5; }
+.atlas-hood:hover path, .atlas-hood:focus-visible path { stroke: #121416; stroke-width: 0.5; }
 .atlas-hood:focus-visible, .atlas-place:focus-visible, .plan-zone:focus-visible { outline: none; }
 .atlas-place:hover circle:first-of-type, .atlas-place:focus-visible circle:first-of-type { stroke-width: 0.5; }
 .atlas-flow { animation: flow 2.4s linear infinite; }
