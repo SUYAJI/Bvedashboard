@@ -19,7 +19,8 @@ const NAV = [
   { to: '/you', label: 'You' },
 ];
 /** The bottom bar on phones has room for six; "You" moves to the header there. */
-const MOBILE_NAV = NAV.filter((n) => n.to !== '/you');
+// The bottom bar holds six: Inside is reached from Home, Learn and the header on phones.
+const MOBILE_NAV = NAV.filter((n) => n.to !== '/you' && n.to !== '/inside');
 
 export function Shell() {
   const { world } = useSim();
