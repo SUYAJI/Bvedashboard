@@ -68,13 +68,13 @@ export function TracePanel({ world, initialPlace, compact = false }: { world: Wo
             {t.inputs.map((i) => {
               const scarce = t.scarcest?.key === i.key && i.ratio < 1;
               return (
-                <li key={i.key} className="grid gap-x-4 gap-y-1 py-2.5 sm:grid-cols-[160px_1fr_56px]">
-                  <div className={`font-display text-[0.95rem] ${scarce ? 'font-semibold text-blue' : ''}`}>{i.label}{scarce && <span className="ml-1.5 chip-blue chip">scarcest</span>}</div>
-                  <div className="min-w-0">
-                    <RatioBar value={i.ratio} scarcest={scarce} threshold={t.threshold} />
-                    <div className="mt-1 text-[0.85rem] leading-snug text-ink-2">{i.detail}</div>
+                <li key={i.key} className="py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className={`font-display text-[0.95rem] ${scarce ? 'font-semibold text-blue' : ''}`}>{i.label}{scarce && <span className="ml-1.5 chip-blue chip">scarcest</span>}</div>
+                    <div className="num text-[1.05rem]">{i.ratio.toFixed(2)}</div>
                   </div>
-                  <div className="num text-right text-[1.05rem]">{i.ratio.toFixed(2)}</div>
+                  <div className="mt-1"><RatioBar value={i.ratio} scarcest={scarce} threshold={t.threshold} /></div>
+                  <div className="mt-1 text-[0.85rem] leading-snug text-ink-2">{i.detail}</div>
                 </li>
               );
             })}
