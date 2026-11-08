@@ -8,7 +8,7 @@ const FILL: Record<ZoneView['state'], string> = {
   unbuilt: 'url(#H-unbuilt)',
   building: '#fbf3e1',
   built: '#ffffff',
-  running: '#dfeadb',
+  running: '#e4e8e6',
   short: '#f1e3f3',
   idle: '#ffffff',
 };
@@ -32,7 +32,7 @@ export function PlacePlan({ w, spaceId, compact = false, selected, onSelect }: {
           <line x1="0" y1="0" x2="0" y2="1.6" stroke="#c9d2cf" strokeWidth="0.35" />
         </pattern>
         <pattern id={ids('H-gold')} width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="1.4" height="1.4" fill="#f6e8c9" />
+          <rect width="1.4" height="1.4" fill="#efe8dc" />
           <line x1="0" y1="0" x2="0" y2="1.4" stroke="#d9b062" strokeWidth="0.35" />
         </pattern>
         <pattern id={ids('H-water')} width="3" height="1.2" patternUnits="userSpaceOnUse">
@@ -74,17 +74,17 @@ export function PlacePlan({ w, spaceId, compact = false, selected, onSelect }: {
               width={z.w}
               height={z.h}
               fill="none"
-              stroke={isSel ? '#1e5bd6' : z.kind === 'outdoor' || z.kind === 'water' ? '#9aa7a4' : '#1f2b29'}
+              stroke={isSel ? '#1e5bd6' : z.kind === 'outdoor' || z.kind === 'water' ? '#9aa7a4' : '#121416'}
               strokeWidth={isSel ? 0.9 : z.kind === 'outdoor' || z.kind === 'water' ? 0.35 : 0.6}
               strokeDasharray={z.kind === 'outdoor' ? '1.2 0.8' : z.state === 'idle' ? '0.8 0.8' : undefined}
             />
             {!compact && (
               <>
-                <text x={z.x + 1.6} y={z.y + 4} fontSize="2.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill={z.state === 'unbuilt' ? '#7c8a88' : '#1f2b29'}>
+                <text x={z.x + 1.6} y={z.y + 4} fontSize="2.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill={z.state === 'unbuilt' ? '#7b8187' : '#121416'}>
                   {fit(z.label, z.w - 2.6, 2.5)}
                 </text>
                 {z.note && z.h > 9 && (
-                  <text x={z.x + 1.6} y={z.y + 7} fontSize="2" fontFamily="Source Serif 4, serif" fill="#4a5957">
+                  <text x={z.x + 1.6} y={z.y + 7} fontSize="2" fontFamily="Source Serif 4, serif" fill="#4a4f54">
                     {fit(z.resident ? (z.resident === me ? 'You live here' : actorName(w, z.resident)) : z.note, z.w - 2.6, 2)}
                   </text>
                 )}
@@ -104,7 +104,7 @@ export function PlacePlan({ w, spaceId, compact = false, selected, onSelect }: {
                   );
                 })}
                 {extra > 0 && (
-                  <text x={z.x + z.w - 2.6 - people.length * 3.9} y={z.y + z.h - 2} textAnchor="end" fontSize="1.8" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a5957">
+                  <text x={z.x + z.w - 2.6 - people.length * 3.9} y={z.y + z.h - 2} textAnchor="end" fontSize="1.8" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a4f54">
                     +{extra}
                   </text>
                 )}
@@ -113,7 +113,7 @@ export function PlacePlan({ w, spaceId, compact = false, selected, onSelect }: {
           </g>
         );
       })}
-      <rect x="0" y="0" width="100" height="64" fill="none" stroke="#1f2b29" strokeWidth={compact ? 0.9 : 1.1} />
+      <rect x="0" y="0" width="100" height="64" fill="none" stroke="#121416" strokeWidth={compact ? 0.9 : 1.1} />
     </svg>
   );
 }
@@ -130,11 +130,11 @@ export function PlanLegend() {
       <svg width="16" height="12" aria-hidden>
         <defs>
           <pattern id={`lg-${hatch}`} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="3" height="3" fill={hatch === 'gold' ? '#f6e8c9' : '#f4f6f5'} />
+            <rect width="3" height="3" fill={hatch === 'gold' ? '#efe8dc' : '#f4f6f5'} />
             <line x1="0" y1="0" x2="0" y2="3" stroke={hatch === 'gold' ? '#d9b062' : '#c9d2cf'} strokeWidth="1" />
           </pattern>
         </defs>
-        <rect x="0.5" y="0.5" width="15" height="11" fill={hatch ? `url(#lg-${hatch})` : fill} stroke="#1f2b29" strokeWidth="1" />
+        <rect x="0.5" y="0.5" width="15" height="11" fill={hatch ? `url(#lg-${hatch})` : fill} stroke="#121416" strokeWidth="1" />
       </svg>
       {label}
     </span>
@@ -144,7 +144,7 @@ export function PlanLegend() {
       {item('', 'Not built yet', 'grey')}
       {item('', 'Being built', 'gold')}
       {item('#ffffff', 'Ready')}
-      {item('#dfeadb', 'Running')}
+      {item('#e4e8e6', 'Running')}
       {item('#f1e3f3', 'Short of something')}
     </div>
   );

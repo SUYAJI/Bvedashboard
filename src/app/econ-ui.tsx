@@ -125,19 +125,19 @@ export function LineChart({ series, xs, height = 220, format = (v: number) => St
         }}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#e3e8e6" />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#7c8a88" fontFamily="Bricolage Grotesque, sans-serif">{format(t)}</text>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#ebebe8" />
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#7b8187" fontFamily="Bricolage Grotesque, sans-serif">{format(t)}</text>
           </g>
         ))}
         {xs.map((xv, i) => (i % Math.max(1, Math.ceil(nx / 8)) === 0 || i === nx - 1) && (
-          <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#7c8a88" fontFamily="Bricolage Grotesque, sans-serif">{xLabel(xv)}</text>
+          <text key={i} x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#7b8187" fontFamily="Bricolage Grotesque, sans-serif">{xLabel(xv)}</text>
         ))}
         {series.map((s) => (
           <polyline key={s.id} points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke={s.color} strokeWidth={2.2} strokeDasharray={s.dashed ? '5 4' : undefined} strokeLinejoin="round" strokeLinecap="round" />
         ))}
         {hover !== null && (
           <g>
-            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="#1f2b29" strokeOpacity="0.25" />
+            <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="#121416" strokeOpacity="0.25" />
             {series.map((s) => <circle key={s.id} cx={x(hover)} cy={y(s.values[hover] ?? 0)} r="3.5" fill="#fff" stroke={s.color} strokeWidth="2" />)}
           </g>
         )}
@@ -161,7 +161,7 @@ export function Ring({ value, max, size = 64, color = '#1e5bd6', label }: { valu
   const f = Math.max(0, Math.min(1, max ? value / max : 0));
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e3e8e6" strokeWidth="6" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ebebe8" strokeWidth="6" />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="6" strokeDasharray={`${c * f} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
     </svg>
   );

@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { Shell } from './Shell.tsx';
-import { HomePage } from '../pages/Home.tsx';
+import { HomePage, WelcomePage } from '../pages/Home.tsx';
+import { ShowcasePage } from '../pages/Showcase.tsx';
 import { ArrivePage } from '../pages/Arrive.tsx';
 import { PlacesPage } from '../pages/Places.tsx';
 import { PlacePage, ProjectRedirect } from '../pages/Place.tsx';
@@ -20,6 +21,7 @@ const FuturesPage = lazy(() => import('../pages/Futures.tsx').then((m) => ({ def
 const LessonPage = lazy(() => import('../pages/Lessons.tsx').then((m) => ({ default: m.LessonPage })));
 const ListenIndex = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenIndex })));
 const ListenPage = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenPage })));
+const InsidePage = lazy(() => import('../pages/Inside.tsx').then((m) => ({ default: m.InsidePage })));
 const JourneyPage = lazy(() => import('../pages/Journey.tsx').then((m) => ({ default: m.JourneyPage })));
 const Loading = () => <div className="py-10 text-ink-3">Loading&hellip;</div>;
 
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'welcome', element: <ShowcasePage /> },
+      { path: 'welcome/old', element: <WelcomePage /> },
       { path: 'arrive', element: <ArrivePage /> },
       { path: 'portland', element: <Suspense fallback={<Loading />}><PortlandPage /></Suspense> },
       { path: 'places', element: <PlacesPage /> },
@@ -52,6 +56,7 @@ export const router = createBrowserRouter([
       { path: 'learn/model', element: <ModelPage /> },
       { path: 'learn/:id', element: <Suspense fallback={<Loading />}><LessonPage /></Suspense> },
       { path: 'you', element: <YouPage /> },
+      { path: 'inside', element: <Suspense fallback={<Loading />}><InsidePage /></Suspense> },
       { path: 'listen', element: <Suspense fallback={<Loading />}><ListenIndex /></Suspense> },
       { path: 'listen/:id', element: <Suspense fallback={<Loading />}><ListenPage /></Suspense> },
       { path: 'journey', element: <Navigate to="/journey/winter-round" replace /> },

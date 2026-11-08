@@ -61,7 +61,7 @@ export function actorLink(w: World, id: Id): string | null {
   return null;
 }
 
-const AV_TONES = ['#dfeadb', '#f6e8c9', '#ead9ee', '#dbe5fb', '#e3e8e6', '#e8e0d4'];
+const AV_TONES = ['#e4e8e6', '#efe8dc', '#e4e6ef', '#dbe5fb', '#ebebe8', '#e8e0d4'];
 const AV_INK = ['#355b31', '#7a5410', '#5a3363', '#173f94', '#3c4a48', '#5c4a33'];
 function hash(s: string) {
   let h = 0;
@@ -164,7 +164,7 @@ export function Stat({ value, label, hint }: { value: ReactNode; label: string; 
 }
 
 /** A small line chart for indicator history. */
-export function Spark({ values, w = 120, h = 28, tone = '#4a7a44', max = 1 }: { values: number[]; w?: number; h?: number; tone?: string; max?: number }) {
+export function Spark({ values, w = 120, h = 28, tone = '#3d4a46', max = 1 }: { values: number[]; w?: number; h?: number; tone?: string; max?: number }) {
   if (values.length < 2) return <svg width={w} height={h} aria-hidden />;
   const step = w / (values.length - 1);
   const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (Math.min(max, v) / max) * (h - 4)).toFixed(1)}`).join(' ');

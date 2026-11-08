@@ -170,7 +170,7 @@ export function ViabilityRow({ v, w, detailed = false }: { v: Viability; w: Worl
         </div>
       )}
       {detailed && v.cashSeries.length > 1 && (
-        <div className="mt-3 flex items-center gap-3 text-[0.84rem] text-ink-3"><span>Cash, last {v.cashSeries.length} weeks</span><Spark values={v.cashSeries.map((x) => Math.max(0, x))} max={Math.max(1, ...v.cashSeries)} tone="#4a7a44" w={140} h={24} /></div>
+        <div className="mt-3 flex items-center gap-3 text-[0.84rem] text-ink-3"><span>Cash, last {v.cashSeries.length} weeks</span><Spark values={v.cashSeries.map((x) => Math.max(0, x))} max={Math.max(1, ...v.cashSeries)} tone="#3d4a46" w={140} h={24} /></div>
       )}
     </article>
   );
@@ -260,16 +260,16 @@ export function Vessel({ balance, floor, pool = 0, spend = 0, max }: { balance: 
         <clipPath id="vessel-clip"><path d={`M20,10 L20,${H - 18} Q20,${H - 4} 34,${H - 4} L116,${H - 4} Q130,${H - 4} 130,${H - 18} L130,10 Z`} /></clipPath>
       </defs>
       <g clipPath="url(#vessel-clip)">
-        <rect x="0" y={level} width={W} height={H} fill="#dfeadb" />
-        {spend > 0 && <rect x="0" y={level} width={W} height={Math.max(0, after - level)} fill="#4a7a44" opacity="0.25" />}
-        <rect x="0" y={after} width={W} height={H} fill="#4a7a44" opacity="0.55" />
+        <rect x="0" y={level} width={W} height={H} fill="#e4e8e6" />
+        {spend > 0 && <rect x="0" y={level} width={W} height={Math.max(0, after - level)} fill="#3d4a46" opacity="0.25" />}
+        <rect x="0" y={after} width={W} height={H} fill="#3d4a46" opacity="0.55" />
       </g>
-      <path d={`M20,10 L20,${H - 18} Q20,${H - 4} 34,${H - 4} L116,${H - 4} Q130,${H - 4} 130,${H - 18} L130,10`} fill="none" stroke="#1f2b29" strokeWidth="2" />
-      <line x1="16" x2="134" y1={y(floor)} y2={y(floor)} stroke="#1f2b29" strokeDasharray="4 3" />
-      <text x="136" y={y(floor) + 4} fontSize="10" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a5957">floor</text>
-      <text x="75" y={Math.min(H - 10, level + 18)} textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="Bricolage Grotesque, sans-serif" fill="#1f2b29">{money(balance)}</text>
-      {spend > 0 && <text x="75" y={Math.min(H - 10, level + 34)} textAnchor="middle" fontSize="10.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#1f2b29">{money(spend)} in this draft</text>}
-      {pool > 0 && <text x="75" y={H + 14} textAnchor="middle" fontSize="10.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a5957">{money(pool)} set aside to match pledges</text>}
+      <path d={`M20,10 L20,${H - 18} Q20,${H - 4} 34,${H - 4} L116,${H - 4} Q130,${H - 4} 130,${H - 18} L130,10`} fill="none" stroke="#121416" strokeWidth="2" />
+      <line x1="16" x2="134" y1={y(floor)} y2={y(floor)} stroke="#121416" strokeDasharray="4 3" />
+      <text x="136" y={y(floor) + 4} fontSize="10" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a4f54">floor</text>
+      <text x="75" y={Math.min(H - 10, level + 18)} textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="Bricolage Grotesque, sans-serif" fill="#121416">{money(balance)}</text>
+      {spend > 0 && <text x="75" y={Math.min(H - 10, level + 34)} textAnchor="middle" fontSize="10.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#121416">{money(spend)} in this draft</text>}
+      {pool > 0 && <text x="75" y={H + 14} textAnchor="middle" fontSize="10.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#4a4f54">{money(pool)} set aside to match pledges</text>}
     </svg>
   );
 }
@@ -319,7 +319,7 @@ export function FundPage() {
               </ul>
             </div>
           </div>
-          {balanceSeries.length > 2 && <div className="mt-4"><LineChart xs={w.history.slice(-24).map((h) => h.week)} series={[{ id: 'fund', label: 'Fund balance', color: '#4a7a44', values: balanceSeries }]} height={150} format={(v) => `$${Math.round(v)}`} /></div>}
+          {balanceSeries.length > 2 && <div className="mt-4"><LineChart xs={w.history.slice(-24).map((h) => h.week)} series={[{ id: 'fund', label: 'Fund balance', color: '#3d4a46', values: balanceSeries }]} height={150} format={(v) => `$${Math.round(v)}`} /></div>}
         </div>
       </div>
 
@@ -486,11 +486,11 @@ export function CreditsPage() {
           <LineChart xs={weeks.map((x) => x.week)} series={[
             { id: 'issued', label: 'Issued', color: '#1e5bd6', values: weeks.map((x) => x.issued) },
             { id: 'recycled', label: 'Recycled by places', color: '#6f9be8', values: weeks.map((x) => x.recycled) },
-            { id: 'used', label: 'Used (extras, swaps, gifts)', color: '#4a7a44', values: weeks.map((x) => x.redeemed + x.swaps + x.gifts) },
-            { id: 'faded', label: 'Faded back', color: '#7c8a88', values: weeks.map((x) => x.faded), dashed: true },
+            { id: 'used', label: 'Used (extras, swaps, gifts)', color: '#3d4a46', values: weeks.map((x) => x.redeemed + x.swaps + x.gifts) },
+            { id: 'faded', label: 'Faded back', color: '#7b8187', values: weeks.map((x) => x.faded), dashed: true },
           ]} height={200} />
           <div className="mt-2 flex flex-wrap gap-4 text-[0.85rem] text-ink-2">
-            {[['#1e5bd6', 'Issued'], ['#6f9be8', 'Recycled by places'], ['#4a7a44', 'Used'], ['#7c8a88', 'Faded back']].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><i className="inline-block h-[3px] w-4 rounded" style={{ background: c }} /> {l}</span>)}
+            {[['#1e5bd6', 'Issued'], ['#6f9be8', 'Recycled by places'], ['#3d4a46', 'Used'], ['#7b8187', 'Faded back']].map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><i className="inline-block h-[3px] w-4 rounded" style={{ background: c }} /> {l}</span>)}
           </div>
         </div>
       </Section>
@@ -593,7 +593,7 @@ export function PlacesEconomyPage() {
       <p className="max-w-[68ch] text-ink-2">Each place runs at the level of its scarcest input: people who turn up, supplies, its physical condition and whether its bills are paid. Running costs come out every week; income, host contributions and fund allocations come in. This month the farm and gardens are producing {Math.round(hf * 100)}% of a full-season harvest.</p>
       <Section title="Spare capacity and shortfalls" lead="How much of its capacity each running place used last week. The rest is spare: room to grow, or credit extras it can offer.">
         <div className="panel grid gap-2 p-4 sm:grid-cols-2">
-          {running.map((v) => <Bar key={v.p.id} value={v.utilisation} max={maxCap} color={v.utilisation >= 0.9 ? '#4a7a44' : v.utilisation >= 0.5 ? '#c58a1b' : '#6f3f7a'} label={v.p.name} right={`${Math.round(v.utilisation * 100)}%${v.p.output.at(-1)?.bottleneck ? `, short of ${v.p.output.at(-1)!.bottleneck!.toLowerCase()}` : ''}`} />)}
+          {running.map((v) => <Bar key={v.p.id} value={v.utilisation} max={maxCap} color={v.utilisation >= 0.9 ? '#3d4a46' : v.utilisation >= 0.5 ? '#8a6a3c' : '#4e5578'} label={v.p.name} right={`${Math.round(v.utilisation * 100)}%${v.p.output.at(-1)?.bottleneck ? `, short of ${v.p.output.at(-1)!.bottleneck!.toLowerCase()}` : ''}`} />)}
         </div>
       </Section>
       <Section title="Every place">
@@ -603,7 +603,7 @@ export function PlacesEconomyPage() {
       </Section>
       <Section title="Who covers whom" lead="Total fund allocations and matched pledges each place has received since the start.">
         <div className="panel grid gap-2 p-4 sm:grid-cols-2">
-          {views.filter((v) => v.fundIn > 0).sort((a, b) => b.fundIn - a.fundIn).map((v) => <Bar key={v.p.id} value={v.fundIn} max={Math.max(...views.map((x) => x.fundIn))} color="#4a7a44" label={v.p.name} right={money(v.fundIn)} />)}
+          {views.filter((v) => v.fundIn > 0).sort((a, b) => b.fundIn - a.fundIn).map((v) => <Bar key={v.p.id} value={v.fundIn} max={Math.max(...views.map((x) => x.fundIn))} color="#3d4a46" label={v.p.name} right={money(v.fundIn)} />)}
           {!views.some((v) => v.fundIn > 0) && <p className="text-ink-3">No allocations yet.</p>}
         </div>
       </Section>

@@ -17,7 +17,7 @@ import { Section, Empty, money, Orb } from '../app/ui.tsx';
 import { Vessel } from './Economy.tsx';
 import { preset, cleanLines, PRESETS, type Lines } from '../sim/drafts.ts';
 
-const COLORS = ['#1f2b29', '#1e5bd6', '#c58a1b', '#6f3f7a', '#4a7a44'];
+const COLORS = ['#121416', '#1e5bd6', '#8a6a3c', '#4e5578', '#3d4a46'];
 const KIND_LABEL: Record<string, string> = { build: 'Finish a stage', materials: 'Buy materials', operate: 'Running costs', repair: 'Repairs', 'winter-food': 'Winter food', match: 'Pledge matching' };
 
 
@@ -185,7 +185,7 @@ function Decision({ base, own, scenario }: { base: World; own: boolean; scenario
                       <div className="text-[0.8rem] text-ink-3">panel: {money(panel[p.id] ?? 0)}</div>
                     </div>
                   </div>
-                  <input type="range" min={0} max={p.amount} step={10} value={v} onChange={(e) => setLine(p.id, Number(e.target.value))} className="mt-2 w-full accent-[#4a7a44]" aria-label={`Allocation to ${p.purpose}`} />
+                  <input type="range" min={0} max={p.amount} step={10} value={v} onChange={(e) => setLine(p.id, Number(e.target.value))} className="mt-2 w-full accent-[#3d4a46]" aria-label={`Allocation to ${p.purpose}`} />
                 </li>
               );
             })}
@@ -351,16 +351,16 @@ function Results({ base, res, metric, setMetric, cmp, setCmp, own, onSubmit }: {
 
 function cellColor(cell?: { stage: string; fraction: number }) {
   if (!cell) return '#f4f6f5';
-  if (cell.stage === 'building') return '#f6e8c9';
+  if (cell.stage === 'building') return '#efe8dc';
   if (cell.stage === 'complete') return '#c9d2cf';
   if (cell.stage === 'paused' || cell.fraction === 0) return '#b98cc2';
-  if (cell.fraction >= 0.9) return '#4a7a44';
+  if (cell.fraction >= 0.9) return '#3d4a46';
   if (cell.fraction >= 0.5) return '#9cba95';
   return '#d9b062';
 }
 
 function TrackLegend() {
-  const items: Array<[string, string]> = [['#f6e8c9', 'Being built'], ['#4a7a44', 'Running fully'], ['#9cba95', 'Running, short of something'], ['#d9b062', 'Barely running'], ['#b98cc2', 'Stopped'], ['#c9d2cf', 'Finished its goal'], ['#f4f6f5', 'Does not exist yet']];
+  const items: Array<[string, string]> = [['#efe8dc', 'Being built'], ['#3d4a46', 'Running fully'], ['#9cba95', 'Running, short of something'], ['#d9b062', 'Barely running'], ['#b98cc2', 'Stopped'], ['#c9d2cf', 'Finished its goal'], ['#f4f6f5', 'Does not exist yet']];
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.82rem] text-ink-2">
       {items.map(([c, l]) => <span key={l} className="inline-flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded-[3px] border border-rule" style={{ background: c }} /> {l}</span>)}

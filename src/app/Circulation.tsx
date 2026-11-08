@@ -107,7 +107,7 @@ export function Circulation({ w, cat, weeks, byHood = false, endWeek }: { w: Wor
       <div className="relative overflow-x-auto">
         <svg viewBox={`0 0 ${layout.W} ${layout.H}`} className="block h-auto w-full min-w-[640px]" role="img" aria-label={`Circulation of ${info.label.toLowerCase()} over ${weeks} ${weeks === 1 ? 'week' : 'weeks'}`}>
           {COLS.map((c, i) => (
-            <text key={c} x={layout.xs[i] + layout.nodeW / 2} y={14} textAnchor="middle" fontSize="11.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill="#7c8a88" letterSpacing="0.04em">{c.toUpperCase()}</text>
+            <text key={c} x={layout.xs[i] + layout.nodeW / 2} y={14} textAnchor="middle" fontSize="11.5" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="600" fill="#7b8187" letterSpacing="0.04em">{c.toUpperCase()}</text>
           ))}
           {layout.bands.map(({ l, d, t, back }, i) => {
             const on = related(l);
@@ -130,12 +130,12 @@ export function Circulation({ w, cat, weeks, byHood = false, endWeek }: { w: Wor
                 onMouseEnter={() => setFocus(n.id)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(n.id)} onBlur={() => setFocus(null)}
                 onClick={() => href && navigate(href)} tabIndex={0} role={href ? 'link' : undefined} aria-label={`${label}: ${fmt(n.value)}`}
                 onKeyDown={(e) => { if (e.key === 'Enter' && href) navigate(href); }}>
-                <rect x={layout.xs[n.col]} y={n.y} width={layout.nodeW} height={n.h} rx={2} fill={n.id.startsWith('end:spoiled') ? '#9b5b4a' : n.id.startsWith('end:outside') ? '#7c8a88' : '#1f2b29'} />
-                <text x={tx} y={n.y + n.h / 2 + (n.h >= 22 ? -1 : 4)} textAnchor={left ? 'end' : 'start'} fontSize="12.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#1f2b29" stroke="#fff" strokeWidth="3" paintOrder="stroke" strokeLinejoin="round">
+                <rect x={layout.xs[n.col]} y={n.y} width={layout.nodeW} height={n.h} rx={2} fill={n.id.startsWith('end:spoiled') ? '#9b5b4a' : n.id.startsWith('end:outside') ? '#7b8187' : '#121416'} />
+                <text x={tx} y={n.y + n.h / 2 + (n.h >= 22 ? -1 : 4)} textAnchor={left ? 'end' : 'start'} fontSize="12.5" fontFamily="Bricolage Grotesque, sans-serif" fill="#121416" stroke="#fff" strokeWidth="3" paintOrder="stroke" strokeLinejoin="round">
                   {label.length > 26 ? label.slice(0, 25).trimEnd() + '…' : label}
                   {n.h >= 22
-                    ? <tspan x={tx} dy="13" fill="#7c8a88" fontSize="11">{fmt(n.value)}</tspan>
-                    : <tspan fill="#7c8a88" fontSize="11"> {fmt(n.value)}</tspan>}
+                    ? <tspan x={tx} dy="13" fill="#7b8187" fontSize="11">{fmt(n.value)}</tspan>
+                    : <tspan fill="#7b8187" fontSize="11"> {fmt(n.value)}</tspan>}
                 </text>
               </g>
             );

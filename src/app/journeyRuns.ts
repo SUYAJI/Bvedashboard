@@ -18,7 +18,7 @@ export function compareForChapter(world: World, presetId: string, label: string,
   const panel = r ? panelDraft(world, r, f.spendable) : {};
   const members = r ? membersDraft(world, r, f.spendable) : panel;
   const draft = r ? preset(presetId, r.proposals, f.spendable, panel, members) : {};
-  const a = runFuture(world, { id: 'panel', label: 'The panel’s draft', kind: 'panel', color: '#1f2b29' }, weeks);
+  const a = runFuture(world, { id: 'panel', label: 'The panel’s draft', kind: 'panel', color: '#121416' }, weeks);
   const b = runFuture(world, { id: 'yours', label: `Your choice (${label.toLowerCase()})`, kind: 'draft', draft, color: '#1e5bd6' }, weeks);
   const out = { a, b, explanation: explainFutureComparison(world, b, a) };
   cache.set(key, out);

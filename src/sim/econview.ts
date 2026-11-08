@@ -11,10 +11,10 @@ import { ITEMS } from './items.ts';
 export type FlowCat = 'hours' | 'goods' | 'money' | 'credits';
 
 export const CAT_INFO: Record<FlowCat, { label: string; unit: string; color: string; tint: string; glyph: 'dash' | 'square' | 'disc' | 'ring'; what: string }> = {
-  hours: { label: 'Hours', unit: 'hours', color: '#4a5957', tint: '#e3e8e6', glyph: 'dash', what: 'Time people give to places and to each other. Counted, never priced.' },
-  goods: { label: 'Goods', unit: 'items', color: '#b07a12', tint: '#f6e8c9', glyph: 'square', what: 'Produce, tools, materials and furniture. Counted as items; each kind has its own unit.' },
-  money: { label: 'Simulated dollars', unit: 'sim $', color: '#4a7a44', tint: '#dfeadb', glyph: 'disc', what: 'Invented money: dues, pledges, fees, rent and running costs. No real money exists anywhere in this simulation.' },
-  credits: { label: 'Community Credits', unit: 'credits', color: '#1e5bd6', tint: '#dbe5fb', glyph: 'ring', what: 'A record of hours contributed, an hour for an hour, that can be used for help from neighbours and extras at places. Not money, not redeemable.' },
+  hours: { label: 'Hours', unit: 'hours', color: '#121416', tint: '#ebebe8', glyph: 'dash', what: 'Time people give to places and to each other. Counted, never priced.' },
+  goods: { label: 'Goods', unit: 'items', color: '#8a6a3c', tint: '#efe8dc', glyph: 'square', what: 'Produce, tools, materials and furniture. Counted as items; each kind has its own unit.' },
+  money: { label: 'Simulated dollars', unit: 'sim $', color: '#3d4a46', tint: '#e4e8e6', glyph: 'disc', what: 'Invented money: dues, pledges, fees, rent and running costs. No real money exists anywhere in this simulation.' },
+  credits: { label: 'Community Credits', unit: 'credits', color: '#1e5bd6', tint: '#e3ebfb', glyph: 'ring', what: 'A record of hours contributed, an hour for an hour, that can be used for help from neighbours and extras at places. Not money, not redeemable.' },
 };
 
 export type Basis = 'measured' | 'assumed' | 'estimated' | 'indicator';

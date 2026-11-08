@@ -15,6 +15,7 @@ const NAV = [
   { to: '/economy', label: 'Economy' },
   { to: '/exchange', label: 'Exchange' },
   { to: '/learn', label: 'Learn' },
+  { to: '/inside', label: 'Inside' },
   { to: '/you', label: 'You' },
 ];
 /** The bottom bar on phones has room for six; "You" moves to the header there. */
@@ -112,7 +113,7 @@ export function Shell() {
           </NavLink>
         ))}
       </nav>
-      <Toaster position="top-center" toastOptions={{ className: 'font-body', style: { background: '#fff', color: '#1f2b29', border: '1px solid #cfd7d5' } }} />
+      <Toaster position="top-center" toastOptions={{ className: 'font-body', style: { background: '#fff', color: '#121416', border: '1px solid #d9dad6' } }} />
     </div>
   );
 }
