@@ -6,6 +6,7 @@ import type { Action } from '../sim/types.ts';
 import { BluePanel } from './BluePanel.tsx';
 import { Splash, useSplash } from './Splash.tsx';
 import { Orb } from './ui.tsx';
+import { BlueOrb } from '../stage/BlueOrb.tsx';
 import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
@@ -29,6 +30,9 @@ export function Shell() {
   const location = useLocation();
   const navigate = useNavigate();
   const me = world.player?.personId;
+  // Stage pages run the night model edge to edge; reading pages keep the paper.
+  const stage = location.pathname === '/' && !world.player;
+  const bleed = stage;
   const inbox = me ? world.proposals.filter((p) => p.toId === me && p.status === 'pending').length : 0;
 
   useEffect(() => {
@@ -53,12 +57,12 @@ export function Shell() {
   );
 
   return (
-    <div className="min-h-dvh">
+    <div className={`min-h-dvh ${stage ? 'shell-night' : ''}`}>
       {show && <Splash onDone={dismiss} />}
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper/92 backdrop-blur">
+      <header className={`sticky top-0 z-40 border-b backdrop-blur ${stage ? 'border-white/10 bg-[#0b0e14]/80' : 'border-rule bg-paper/92'}`}>
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2 md:px-6">
           <NavLink to="/" className="flex items-center gap-2 font-display text-[1.12rem] font-bold tracking-tight">
-            <Orb size={22} live={false} />
+            {stage ? <BlueOrb size={22} /> : <Orb size={22} live={false} />}
             Blue Voice
           </NavLink>
           <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 md:flex">
@@ -70,9 +74,17 @@ export function Shell() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden font-display text-[0.95rem] text-ink-2 sm:inline">Week {world.week + 1} &middot; {weekLabel(world.week)}</span>
+            {world.player && <span className="hidden font-display text-[0.95rem] text-ink-2 sm:inline">Week {world.week + 1} &middot; {weekLabel(world.week)}</span>}
             <NavLink to="/you" className="nav-link md:hidden" aria-label="You">You</NavLink>
-            <div className="flex overflow-hidden rounded-full border border-ink/30">
+            {stage && (
+              <>
+                <button className="stage-blue-btn flex" onClick={() => setBlueOpen(true)} aria-haspopup="dialog">
+                  <BlueOrb size={22} /> Ask Blue
+                </button>
+                <NavLink to="/arrive" className="stage-arrive hidden sm:inline-flex">Arrive in Portland</NavLink>
+              </>
+            )}
+            <div className={`flex overflow-hidden rounded-full border border-ink/30 ${world.player ? '' : 'hidden'}`}>
               <button className="px-3.5 py-2 font-display text-[0.92rem] font-semibold hover:bg-paper-2 disabled:opacity-40" onClick={() => advance(1)} disabled={!world.player} title={world.player ? 'Let a week pass' : 'Arrive first'}>
                 Next week
               </button>
@@ -84,23 +96,31 @@ export function Shell() {
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-4 py-6 md:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-9">
-        <div className="hidden lg:block">
-          <div className="sticky top-[76px] max-h-[calc(100dvh-96px)] overflow-y-auto pb-6 pr-1">
-            <BluePanel />
-          </div>
-        </div>
-        <main id="main-content" className="min-w-0 pb-28 lg:pb-12">
+      {bleed ? (
+        <main id="main-content" className="min-w-0 pb-24 md:pb-0">
           <Outlet />
         </main>
-      </div>
+      ) : (
+        <div className={`mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-4 py-6 md:px-6 lg:py-9 ${stage ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}>
+          {!stage && (
+            <div className="hidden lg:block">
+              <div className="sticky top-[76px] max-h-[calc(100dvh-96px)] overflow-y-auto pb-6 pr-1">
+                <BluePanel />
+              </div>
+            </div>
+          )}
+          <main id="main-content" className="min-w-0 pb-28 lg:pb-12">
+            <Outlet />
+          </main>
+        </div>
+      )}
 
-      <button className="fixed bottom-[70px] right-4 z-40 flex items-center gap-2 rounded-full bg-card py-1.5 pl-1.5 pr-3.5 font-display text-[0.95rem] font-semibold shadow-lg ring-1 ring-rule lg:hidden" onClick={() => setBlueOpen(true)} aria-haspopup="dialog">
+      <button className={`fixed bottom-[70px] right-4 z-40 items-center gap-2 rounded-full bg-card py-1.5 pl-1.5 pr-3.5 font-display text-[0.95rem] font-semibold shadow-lg ring-1 ring-rule lg:hidden ${stage ? 'hidden' : 'flex'}`} onClick={() => setBlueOpen(true)} aria-haspopup="dialog">
         <Orb size={28} /> Ask Blue
       </button>
       {blueOpen && (
-        <div role="dialog" aria-modal="true" aria-label="Blue" className="fixed inset-0 z-50 flex items-end bg-ink/30 lg:hidden" onClick={() => setBlueOpen(false)}>
-          <div className="max-h-[85dvh] w-full overflow-y-auto rounded-t-[20px] bg-paper p-5 pb-8" onClick={(e) => e.stopPropagation()}>
+        <div role="dialog" aria-modal="true" aria-label="Blue" className={`fixed inset-0 z-50 flex items-end bg-ink/40 lg:items-stretch lg:justify-end ${stage ? '' : 'lg:hidden'}`} onClick={() => setBlueOpen(false)}>
+          <div className="blue-sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-[20px] bg-paper p-5 pb-8 lg:max-h-none lg:w-[380px] lg:rounded-none lg:pt-6" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex justify-end"><button className="btn-quiet" onClick={() => setBlueOpen(false)}>Close</button></div>
             <BluePanel onNavigate={() => setBlueOpen(false)} />
           </div>

@@ -1,7 +1,7 @@
 // Neighbourhood regions: Voronoi cells of the neighbourhood centres, clipped to the
 // (convex) city outline. Computed once by half-plane clipping.
 
-type Pt = [number, number];
+export type Pt = [number, number];
 
 function clip(poly: Pt[], a: number, b: number, c: number): Pt[] {
   // Keep points with a*x + b*y <= c.

@@ -4,7 +4,7 @@ import { useWorld } from '../sim/store.ts';
 import { bluePrompts, blueAnswer, blueGreeting, blueExplain, type BlueReply, type BlueContext } from '../sim/blue.ts';
 import type { Explanation } from '../sim/explain.ts';
 import { ExplanationView } from './Explain.tsx';
-import { Orb } from './ui.tsx';
+import { BlueOrb } from '../stage/BlueOrb.tsx';
 
 export function useBlueContext(): BlueContext {
   const loc = useLocation();
@@ -56,7 +56,7 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside aria-label="Blue, your guide" className="flex flex-col">
       <div className="flex items-center gap-3">
-        <Orb size={40} thinking={thinking} />
+        <BlueOrb size={44} speaking={thinking} />
         <div>
           <div className="font-display text-[1.05rem] font-semibold leading-tight">Blue</div>
           <div className="text-[0.84rem] leading-snug text-ink-3">Explains from the simulation&rsquo;s own records</div>
