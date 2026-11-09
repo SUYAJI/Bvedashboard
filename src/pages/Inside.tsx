@@ -139,6 +139,7 @@ export function InsidePage() {
             ))}
           </div>
           <span className="text-[0.9rem] text-ink-2">{level === 'plain' ? 'Technical details stay folded. Open any of them individually.' : 'All technical blocks are open, with source links.'}</span>
+          <Link to="/inside/demo" className="btn-secondary">The winter round, step by step</Link>
         </div>
       </header>
 

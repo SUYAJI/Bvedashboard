@@ -63,6 +63,6 @@
             "build": "vite build",
             "typecheck": "tsc -p .",
             "sourcemap": "node --no-warnings scripts/sourcemap.ts",
-            "check": "node --no-warnings scripts/simcheck.ts && node --no-warnings scripts/econcheck.ts && node --no-warnings scripts/explaincheck.ts && node --no-warnings scripts/insidecheck.ts"
+            "check": "node --no-warnings scripts/simcheck.ts && node --no-warnings scripts/econcheck.ts && node --no-warnings scripts/explaincheck.ts && node --no-warnings scripts/insidecheck.ts && node --no-warnings scripts/stagecheck.ts"
       }
 }

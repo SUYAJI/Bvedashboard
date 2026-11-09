@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { usePlayer } from '../sim/store.ts';
+import { usePlayer, useSim } from '../sim/store.ts';
+import { replayFrames } from '../stage/frames.ts';
+import { WorldStage } from '../stage/WorldStage.tsx';
 import { network, circulation } from '../sim/metrics.ts';
 import { INDICATOR_KEYS, INDICATOR_LABEL, INDICATOR_HELP, cityIndicator, type IndicatorKey } from '../sim/indicators.ts';
 import { activeEffects } from '../sim/effects.ts';
@@ -30,6 +32,11 @@ export function PortlandPage() {
   const set = (k: string, v: string | null) => setParams((p) => { if (v === null) p.delete(k); else p.set(k, v); return p; }, { replace: true });
   const [flows, setFlows] = useState(true);
   const effects = activeEffects(world);
+  const { seed, actions, version } = useSim();
+  // Every week of this visitor's own history, replayed from the saved actions.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const frames = useMemo(() => replayFrames(seed, actions), [seed, version]);
+  const stageLayer: IndicatorKey = isEcon(layer) ? 'coop' : layer;
 
   return (
     <div>
@@ -59,19 +66,37 @@ export function PortlandPage() {
                 <button key={k} role="radio" aria-checked={layer === k} className="pick" aria-pressed={layer === k} onClick={() => set('layer', k)}>{ECON_LAYER_INFO[k].label}</button>
               ))}
             </div>
-            <div className="panel overflow-hidden p-2 sm:p-3">
-              <Atlas w={world} layer={layer} snap={snap} selectedHood={selected} onHood={(id) => set('hood', id)} onPlace={(id) => navigate(`/places/${id}`)} showFlows={flows && viewWeek === world.week} homeId={me?.neighborhoodId} />
-            </div>
-            <div className="mt-3 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="flex flex-1 items-center gap-3 text-[0.92rem]">
-                  <span className="font-display font-medium whitespace-nowrap">Week {viewWeek + 1}</span>
-                  <input type="range" min={0} max={world.week} value={viewWeek} onChange={(e) => set('week', Number(e.target.value) === world.week ? null : e.target.value)} className="w-full accent-blue" aria-label="Replay the map week by week" disabled={world.week === 0} />
-                </label>
-                {viewWeek !== world.week ? <button className="btn-quiet" onClick={() => set('week', null)}>Back to now</button> : (
-                  <label className="flex items-center gap-2 text-[0.9rem] text-ink-2"><input type="checkbox" checked={flows} onChange={(e) => setFlows(e.target.checked)} className="accent-blue" /> This week&rsquo;s flows</label>
-                )}
+            {isEcon(layer) ? (
+              <div className="panel overflow-hidden p-2 sm:p-3">
+                <Atlas w={world} layer={layer} snap={snap} selectedHood={selected} onHood={(id) => set('hood', id)} onPlace={(id) => navigate(`/places/${id}`)} showFlows={flows && viewWeek === world.week} homeId={me?.neighborhoodId} />
               </div>
+            ) : (
+              <WorldStage
+                className="stage-inset"
+                key={`${seed}:${frames.worlds.length}`}
+                frames={frames}
+                startIndex={frames.worlds.length - 1}
+                layer={stageLayer}
+                weekSeconds={3.5}
+                height="clamp(360px, 60vh, 720px)"
+                playerId={me?.id}
+                onWeek={(i) => set('week', i === frames.worlds.length - 1 ? null : String(frames.worlds[i].week))}
+                onSelect={(sel) => { if (sel?.type === 'hood') set('hood', sel.id); }}
+                idleCaption={frames.worlds.length > 1 ? 'Your first week. Press play to watch everything that has happened since.' : 'Week 1. Let a week pass from the header, then come back and play it.'}
+              />
+            )}
+            <div className="mt-3 flex flex-col gap-3">
+              {isEcon(layer) && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="flex flex-1 items-center gap-3 text-[0.92rem]">
+                    <span className="font-display font-medium whitespace-nowrap">Week {viewWeek + 1}</span>
+                    <input type="range" min={0} max={world.week} value={viewWeek} onChange={(e) => set('week', Number(e.target.value) === world.week ? null : e.target.value)} className="w-full accent-blue" aria-label="Replay the map week by week" disabled={world.week === 0} />
+                  </label>
+                  {viewWeek !== world.week ? <button className="btn-quiet" onClick={() => set('week', null)}>Back to now</button> : (
+                    <label className="flex items-center gap-2 text-[0.9rem] text-ink-2"><input type="checkbox" checked={flows} onChange={(e) => setFlows(e.target.checked)} className="accent-blue" /> This week&rsquo;s flows</label>
+                  )}
+                </div>
+              )}
               <AtlasLegend layer={layer} w={world} />
               <p className="text-[0.86rem] text-ink-3">{isEcon(layer) ? <>{ECON_LAYER_INFO[layer].label}: {ECON_LAYER_INFO[layer].help} <Link to="/economy" className="underline">How the economy works</Link></> : <>{INDICATOR_LABEL[layer]}: {INDICATOR_HELP[layer]} City average {pct(cityIndicator(snap, layer))}</>}{viewWeek !== world.week ? ` In week ${viewWeek + 1}. Place markers always show now.` : isEcon(layer) ? '' : '.'}</p>
             </div>

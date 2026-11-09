@@ -93,7 +93,8 @@ function measure(w: World, base: World): WeekMetrics {
 }
 
 /** Run one future. Clones the world once and advances it in place. */
-export function runFuture(base: World, spec: FutureSpec, weeks: number): FutureResult {
+/** onWeek, when given, receives the world after each week (read-only; clone it if you keep it). */
+export function runFuture(base: World, spec: FutureSpec, weeks: number, onWeek?: (w: World) => void): FutureResult {
   const w: World = structuredClone(base);
   if (spec.policy) w.policy = { ...w.policy, ...spec.policy };
   const round = currentRound(w);
@@ -110,6 +111,7 @@ export function runFuture(base: World, spec: FutureSpec, weeks: number): FutureR
   const decidedBefore = new Set(w.fund.rounds.filter((r) => r.status === 'decided').map((r) => r.n));
   for (let i = 0; i < weeks; i++) {
     advanceInPlace(w);
+    onWeek?.(w);
     series.push(measure(w, base));
     for (const p of w.projects) {
       let t = tracks.get(p.id);
