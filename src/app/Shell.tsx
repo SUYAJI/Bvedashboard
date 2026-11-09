@@ -61,7 +61,7 @@ export function Shell() {
       {show && <Splash onDone={dismiss} />}
       <header className={`sticky top-0 z-40 border-b backdrop-blur ${stage ? 'border-white/10 bg-[#0b0e14]/80' : 'border-rule bg-paper/92'}`}>
         <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2 md:px-6">
-          <NavLink to="/" className="flex items-center gap-2 font-display text-[1.12rem] font-bold tracking-tight">
+          <NavLink to="/" className="flex items-center gap-2 whitespace-nowrap font-display text-[1.12rem] font-bold tracking-tight">
             {stage ? <BlueOrb size={22} /> : <Orb size={22} live={false} />}
             Blue Voice
           </NavLink>
@@ -78,10 +78,10 @@ export function Shell() {
             <NavLink to="/you" className="nav-link md:hidden" aria-label="You">You</NavLink>
             {stage && (
               <>
-                <button className="stage-blue-btn flex" onClick={() => setBlueOpen(true)} aria-haspopup="dialog">
-                  <BlueOrb size={22} /> Ask Blue
+                <button className="stage-blue-btn flex whitespace-nowrap" onClick={() => setBlueOpen(true)} aria-haspopup="dialog" aria-label="Ask Blue">
+                  <BlueOrb size={22} /> <span className="hidden sm:max-md:inline lg:inline">Ask Blue</span>
                 </button>
-                <NavLink to="/arrive" className="stage-arrive hidden sm:inline-flex">Arrive in Portland</NavLink>
+                <NavLink to="/arrive" className="stage-arrive hidden whitespace-nowrap lg:inline-flex">Arrive in Portland</NavLink>
               </>
             )}
             <div className={`flex overflow-hidden rounded-full border border-ink/30 ${world.player ? '' : 'hidden'}`}>

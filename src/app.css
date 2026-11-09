@@ -239,7 +239,7 @@
 .stage-ind .num { text-align: right; }
 .stage-ind small.up { color: #9fe0b5; } .stage-ind small.down { color: #ffb4a0; }
 @media (max-width: 640px) { .stage-inspect { left: 10px; right: 10px; width: auto; bottom: 54px; } .stage-caption-text { font-size: 0.9rem; } .stage-stamp { left: 12px; top: 10px; } }
-.stage-title { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at center, rgba(11,14,20,0.55), rgba(11,14,20,0.2) 60%, rgba(11,14,20,0)); pointer-events: none; }
+.stage-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at center, rgba(11,14,20,0.55), rgba(11,14,20,0.2) 60%, rgba(11,14,20,0)); pointer-events: none; }
 .stage-title > * { pointer-events: auto; }
 .stage-title h1 { color: #fff; font-size: clamp(2.4rem, 1.4rem + 4.5vw, 5.2rem); line-height: 0.98; letter-spacing: -0.03em; max-width: 14ch; margin: 10px auto 0; text-shadow: 0 2px 24px rgba(0,0,0,0.6); }
 .stage-title h1 span { color: #ffd79a; }
@@ -427,3 +427,4 @@
 .why-note { margin-bottom: 12px; font-size: 0.95rem; color: #f1c6a0; line-height: 1.45; }
 .stage-arrive { align-items: center; border-radius: 999px; padding: 7px 14px; font-family: var(--font-display); font-weight: 600; font-size: 0.92rem; color: #0b0e14 !important; background: #fff; text-decoration: none; }
 .stage-arrive:hover { background: #e8ebf1; }
+@media (min-width: 768px) and (max-width: 1023px) { .shell-night .nav-link { padding-inline: 0.5rem; font-size: 0.9rem; } .shell-night nav[aria-label="Main"].ml-4 { margin-left: 0.5rem; } }
