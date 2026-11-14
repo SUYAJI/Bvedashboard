@@ -20,9 +20,9 @@ import { WorldStage, type Selection } from './WorldStage.tsx';
 import { BlueOrb } from './BlueOrb.tsx';
 import { cue } from './audio.ts';
 import { NIGHT } from './palette.ts';
+import { CHIP, total, linesKey, sameLines, dealStep, linesForRun, runLabel } from './hand.ts';
 
 const HORIZON = 12;
-const CHIP = 10;
 const money = (x: number) => `$${Math.round(x).toLocaleString()}`;
 const HANDS = PRESETS.map((p) => (p.id === 'panel' ? { ...p, label: 'Like the panel', what: 'What seven members drawn by lot would pick with today’s requests: most value to them per dollar. The real panel decides at the end of week 13, with the state of that week.' } : p));
 /** The comparison every run is played against: the panel's own decision in the simulated week 13. */
@@ -36,9 +36,7 @@ const BREAKERS: Array<{ id: Inst; label: string; what: string }> = [
 ];
 
 interface Key { lines: Lines; reserve: number; inst: Record<Inst, boolean> }
-const keyOf = (k: Key) => `${Object.entries(k.lines).filter(([, v]) => v > 0).sort().map(([a, b]) => `${a}:${b}`).join(',')}|${k.reserve}|${k.inst.storehouse ? 1 : 0}${k.inst.fund ? 1 : 0}${k.inst.credits ? 1 : 0}`;
-const total = (l: Lines) => Object.values(l).reduce((a, b) => a + b, 0);
-const sameLines = (a: Lines, b: Lines) => keyOf({ lines: a, reserve: 0, inst: { storehouse: true, fund: true, credits: true } }) === keyOf({ lines: b, reserve: 0, inst: { storehouse: true, fund: true, credits: true } });
+const keyOf = (k: Key) => `${linesKey(k.lines)}|${k.reserve}|${k.inst.storehouse ? 1 : 0}${k.inst.fund ? 1 : 0}${k.inst.credits ? 1 : 0}`;
 
 function specFor(k: Key, label: string, panelLike: boolean): FutureSpec {
   const policy: Partial<Policy> = { reserveFloor: k.reserve, storehouse: k.inst.storehouse, fund: k.inst.fund, credits: k.inst.credits };
@@ -192,20 +190,11 @@ export function Round({ id = 'round' }: { id?: string }) {
     if (reduceMotion) { setLines(target); dealTarget.current = null; return; }
     // move chips a few at a time so the table visibly re-deals
     dealTimer.current = window.setInterval(() => {
-      const l = stateRef.current.lines;
-      let moved = false;
-      const next = { ...l };
-      // first take back what's over, then pour what's missing
-      for (const p of props) {
-        const have = next[p.id] ?? 0, want = target[p.id] ?? 0;
-        if (have > want) { next[p.id] = have - CHIP * Math.min(3, (have - want) / CHIP); fly(p.id, true); moved = true; }
-      }
-      if (!moved) for (const p of props) {
-        const have = next[p.id] ?? 0, want = target[p.id] ?? 0;
-        if (have < want) { next[p.id] = have + CHIP * Math.min(3, (want - have) / CHIP); fly(p.id, false); moved = true; }
-      }
-      if (!moved) { clearInterval(dealTimer.current); dealTarget.current = null; return; }
-      setLines(next);
+      const step = dealStep(stateRef.current.lines, target, props.map((p) => p.id));
+      if (!step) { clearInterval(dealTimer.current); dealTarget.current = null; return; }
+      for (const pid of step.back) fly(pid, true);
+      for (const pid of step.poured) fly(pid, false);
+      setLines(step.next);
       cue('pour');
     }, 70);
   };
@@ -236,16 +225,14 @@ export function Round({ id = 'round' }: { id?: string }) {
   // flight completed first. A run carries a hand's name only when its lines are
   // exactly that hand's lines; anything else is "Your draft".
   const settledLines = (): Lines => {
-    const t = dealTarget.current;
-    if (!t) return stateRef.current.lines;
-    clearInterval(dealTimer.current);
-    dealTarget.current = null;
-    setLines(t);
-    return t;
+    const dealing = dealTarget.current;
+    const l = linesForRun(stateRef.current.lines, dealing);
+    if (dealing) { clearInterval(dealTimer.current); dealTarget.current = null; setLines(l); }
+    return l;
   };
   const labelFor = (l: Lines) => {
-    if (hand !== 'yours' && sameLines(l, handLines(hand))) return HANDS.find((h) => h.id === hand)?.label ?? 'Your draft';
-    return total(l) === 0 ? 'Nothing allotted' : 'Your draft';
+    const h = hand !== 'yours' ? HANDS.find((x) => x.id === hand) : undefined;
+    return runLabel(l, h ? { lines: handLines(h.id), label: h.label } : null);
   };
   const run = async () => {
     const runLines = settledLines();
