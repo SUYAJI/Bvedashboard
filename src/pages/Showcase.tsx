@@ -42,6 +42,11 @@ export function ShowcasePage() {
   const lastWorld = frames.worlds[last];
   const running = lastWorld.projects.filter((p) => p.stage === 'operating').length;
   const people = lastWorld.people.length;
+  // Straight into the week-9 round: the starting conditions, then the choice.
+  const tryDecision = () => {
+    document.getElementById('round')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector<HTMLButtonElement>('#round-choose .hand')?.focus({ preventScroll: true });
+  };
 
   return (
     <div className="night">
@@ -66,8 +71,10 @@ export function ShowcasePage() {
                 <div className="eyebrow-night">Blue Voice · a simulated cooperative network</div>
                 <h1>Portland, at night, <span>running.</span></h1>
                 <p>{people} invented neighbours, {lastWorld.projects.length} shared places, three institutions, one small program that moves them week by week. Watch it, change it, take it apart.</p>
-                <button className="btn-light" onClick={() => { setStarted(true); document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click(); }}>Watch twenty-four weeks</button>
-                <a className="stage-skip" href="#round">or skip to the decision</a>
+                <div className="stage-ctas">
+                  <button className="btn-light" onClick={() => { setStarted(true); document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click(); }}>Watch twenty-four weeks</button>
+                  <a className="btn-light btn-outline" href="#round" onClick={(e) => { e.preventDefault(); tryDecision(); }}>Try one winter decision</a>
+                </div>
               </div>
             ) : ended ? (
               <div className="stage-title stage-end">
