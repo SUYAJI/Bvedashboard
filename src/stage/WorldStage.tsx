@@ -53,6 +53,8 @@ export interface WorldStageProps {
   onHover?: (sel: Selection) => void;
   /** Caption to show when there is nothing to say yet (first frame). */
   idleCaption?: string;
+  /** Visible context for the week stamp when a page has its own timeline. */
+  timelineLabel?: string;
 }
 
 const PACES = [0.5, 1, 2, 4];
@@ -110,11 +112,14 @@ export function WorldStage(props: WorldStageProps) {
 
   const play = useCallback((on: boolean) => {
     const c = clock.current;
+    if (on && frames.worlds.length < 2) return;
+    const previousIndex = c.index;
     if (on && c.index >= frames.worlds.length - 1 && c.phase >= 1) { c.index = 0; c.phase = 0; setIndex(0); }
     if (on && c.phase >= 1) { c.index = Math.min(frames.worlds.length - 1, c.index + 1); c.phase = 0; setIndex(c.index); spoken.current.clear(); }
     c.playing = on;
     c.last = 0;
     setPlaying(on);
+    if (c.index !== previousIndex) propsRef.current.onWeek?.(c.index, frames.worlds[c.index]);
   }, [frames]);
 
   // Draw only while on screen: two stages on one page should not both burn frames.
@@ -239,6 +244,7 @@ export function WorldStage(props: WorldStageProps) {
         {hover?.type === 'place' && (() => { const pos = geometry.placePos[hover.id]; if (!pos) return null; const [x, y] = toPx(v, pos); const p = cur.projects.find((q) => q.id === hover.id); return <span className="stage-tip" style={{ left: x, top: y - 3.2 * v.scale }}>{p?.name}</span>; })()}
         {/* week stamp */}
         <div className="stage-stamp">
+          {props.timelineLabel && <div className="eyebrow-night mb-1">{props.timelineLabel}</div>}
           <div className="stage-stamp-week">Week {cur.week + 1}</div>
           <div className="stage-stamp-date">{weekLabel(cur.week)} · {seasonName(cur.week)}</div>
         </div>
@@ -258,7 +264,7 @@ export function WorldStage(props: WorldStageProps) {
 
       {controls && (
         <div className="stage-transport">
-          <button className="stage-play" onClick={() => play(!playing)} aria-label={playing ? 'Pause' : 'Play'}>
+          <button className="stage-play" onClick={() => play(!playing)} disabled={total === 0} aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4.5" height="14" rx="1" fill="currentColor" /><rect x="10.5" y="2" width="4.5" height="14" rx="1" fill="currentColor" /></svg> : <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.5z" fill="currentColor" /></svg>}
           </button>
           <button className="stage-step" onClick={() => goTo(index - 1)} aria-label="Previous week" disabled={index <= 0}>‹</button>
