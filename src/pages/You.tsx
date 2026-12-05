@@ -186,7 +186,7 @@ export function YouPage() {
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
                     <Link to={`/places/${pj.spaceId}`} className="font-display font-semibold underline-offset-4 hover:underline">{pj.name}</Link>
-                    <div className="text-[0.92rem] text-ink-2">{c.unit === 'hours/week' ? `${c.amount} hours a week` : c.item ? fmtItem(c.item, c.amount) : `${c.amount} ${c.unit}`}, since week {c.week + 1}.</div>
+                    <div className="text-[0.92rem] text-ink-2">{c.unit === 'hours/week' ? `${c.amount} ${c.amount === 1 ? 'hour' : 'hours'} a week` : c.item ? fmtItem(c.item, c.amount) : `${c.amount} ${c.unit}`}, since week {c.week + 1}.</div>
                   </div>
                   {c.status === 'active' ? <button className="btn-quiet" onClick={() => dispatch({ type: 'withdraw', commitmentId: c.id }) && toast(`Stepped back from ${pj.name}`)}>Step back</button> : <span className="chip-grey">{c.unit === 'items' ? 'Given' : 'Done'}</span>}
                 </li>

@@ -26,8 +26,8 @@ export function PortlandPage() {
   const layerParam = params.get('layer') as MapLayer | null;
   const layer: MapLayer = layerParam && (isEcon(layerParam) || (INDICATOR_KEYS as readonly string[]).includes(layerParam)) ? layerParam : 'coop';
   const selected = params.get('hood') || me?.neighborhoodId || 'montavilla';
-  const weekParam = params.get('week');
-  const viewWeek = weekParam !== null ? Math.max(0, Math.min(world.week, Number(weekParam))) : world.week;
+  const requestedWeek = Number(params.get('week') ?? world.week);
+  const viewWeek = Number.isInteger(requestedWeek) ? Math.max(0, Math.min(world.week, requestedWeek)) : world.week;
   const snap = world.history.find((h) => h.week === viewWeek) ?? world.history[world.history.length - 1];
   const set = (k: string, v: string | null) => setParams((p) => { if (v === null) p.delete(k); else p.set(k, v); return p; }, { replace: true });
   const [flows, setFlows] = useState(true);
@@ -43,7 +43,8 @@ export function PortlandPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1>Portland</h1>
-          <p className="mt-1 max-w-[62ch] text-ink-2">Twelve neighbourhoods on approximate geography, {world.people.length} invented neighbours, {world.projects.length} places in the network.</p>
+          <p className="mt-1 max-w-[62ch] text-ink-2">Your timeline is separate from the prerecorded scenario on Home. At Week {world.week + 1}, there are {world.people.length} invented neighbours and {world.projects.length} places across twelve neighbourhoods.</p>
+          {!me && <p className="mt-1 text-ink-2"><Link to="/arrive" className="underline underline-offset-4">Arrive in Portland</Link> to start advancing your timeline.</p>}
         </div>
         <div className="flex gap-1" role="tablist" aria-label="View">
           {(['map', 'network'] as Tab[]).map((t) => (
@@ -75,14 +76,15 @@ export function PortlandPage() {
                 className="stage-inset"
                 key={`${seed}:${frames.worlds.length}`}
                 frames={frames}
-                startIndex={frames.worlds.length - 1}
+                startIndex={viewWeek}
                 layer={stageLayer}
+                timelineLabel="Your timeline"
                 weekSeconds={3.5}
                 height="clamp(360px, 60vh, 720px)"
                 playerId={me?.id}
                 onWeek={(i) => set('week', i === frames.worlds.length - 1 ? null : String(frames.worlds[i].week))}
                 onSelect={(sel) => { if (sel?.type === 'hood') set('hood', sel.id); }}
-                idleCaption={frames.worlds.length > 1 ? 'Your first week. Press play to watch everything that has happened since.' : 'Week 1. Let a week pass from the header, then come back and play it.'}
+                idleCaption={frames.worlds.length > 1 ? 'Your first week. Press play to replay what happened since.' : me ? 'Use Next week in the header to advance your city.' : 'Arrive in Portland to advance your city.'}
               />
             )}
             <div className="mt-3 flex flex-col gap-3">
@@ -98,7 +100,11 @@ export function PortlandPage() {
                 </div>
               )}
               <AtlasLegend layer={layer} w={world} />
-              <p className="text-[0.86rem] text-ink-3">{isEcon(layer) ? <>{ECON_LAYER_INFO[layer].label}: {ECON_LAYER_INFO[layer].help} <Link to="/economy" className="underline">How the economy works</Link></> : <>{INDICATOR_LABEL[layer]}: {INDICATOR_HELP[layer]} City average {pct(cityIndicator(snap, layer))}</>}{viewWeek !== world.week ? ` In week ${viewWeek + 1}. Place markers always show now.` : isEcon(layer) ? '' : '.'}</p>
+              <p className="text-[0.86rem] text-ink-3">{isEcon(layer) ? (
+                <>{ECON_LAYER_INFO[layer].label}: {ECON_LAYER_INFO[layer].help} <Link to="/economy" className="underline">How the economy works</Link>{viewWeek !== world.week && ` · Week ${viewWeek + 1}. Place markers show the current week.`}</>
+              ) : (
+                <>{INDICATOR_LABEL[layer]}: {INDICATOR_HELP[layer]} City average {pct(cityIndicator(snap, layer))} in Week {viewWeek + 1}.</>
+              )}</p>
             </div>
             {effects.length > 0 && (
               <div className="mt-6">

@@ -30,7 +30,7 @@ const DOORS = [
   { to: '/economy/futures', t: 'The futures lab', p: 'Build any allocation, run up to five futures 8 to 24 weeks ahead, and put a draft to the members of a real round.' },
   { to: '/listen/winter-round', t: 'The listening session', p: 'A cook, a steward and a builder argue the winter round. Every figure they say is read from the scenario.' },
   { to: '/learn', t: 'Six playable lessons', p: 'The scarcest input, hours that come back, pooling, a fund round, why credits fade, three kinds of short.' },
-  { to: '/portland', t: 'Portland, week by week', p: 'The neighbourhoods as areas, flows between them, and a history slider for every indicator.' },
+  { to: '/portland', t: 'Portland, week by week', p: 'Open your own timeline to explore the neighbourhoods, flows and indicators. It starts at Week 1 when you first visit.' },
 ];
 
 export function ShowcasePage() {
@@ -53,13 +53,14 @@ export function ShowcasePage() {
       <MigrationNotice />
 
       {/* Act I: the city */}
-      <section className="relative" aria-label="The simulated city">
+      <section className="relative" aria-label="Prerecorded scenario">
         <WorldStage
           frames={frames}
           autoplay={false}
           weekSeconds={WEEK_SECONDS}
           height="var(--hero-h)"
           className="stage-hero"
+          timelineLabel="Scenario playback"
           onWeek={(i) => {
             clearTimeout(endTimer.current);
             if (i >= last) endTimer.current = window.setTimeout(() => setEnded(true), WEEK_SECONDS * 1000 + 300);
@@ -68,17 +69,17 @@ export function ShowcasePage() {
           overlay={
             !started ? (
               <div className="stage-title">
-                <div className="eyebrow-night">Blue Voice · a simulated cooperative network</div>
+                <div className="eyebrow-night">Blue Voice · a prerecorded scenario</div>
                 <h1>Portland, at night, <span>running.</span></h1>
-                <p>{people} invented neighbours, {lastWorld.projects.length} shared places, three institutions, one small program that moves them week by week. Watch it, change it, take it apart.</p>
+                <p>Over {WEEKS} weeks, a fictional Portland grows to {people} neighbours and {lastWorld.projects.length} shared places. Watch how it unfolds or try your own funding decision.</p>
                 <div className="stage-ctas">
-                  <button className="btn-light" onClick={() => { setStarted(true); document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click(); }}>Watch twenty-four weeks</button>
+                  <button className="btn-light" onClick={() => { setStarted(true); document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click(); }}>Watch the scenario</button>
                   <a className="btn-light btn-outline" href="#round" onClick={(e) => { e.preventDefault(); tryDecision(); }}>Try one winter decision</a>
                 </div>
               </div>
             ) : ended ? (
               <div className="stage-title stage-end">
-                <div className="eyebrow-night">Week {lastWorld.week + 1}</div>
+                <div className="eyebrow-night">Week {lastWorld.week + 1} · after {WEEKS} weeks</div>
                 <h1>{running} of {lastWorld.projects.length} places running.</h1>
                 <p>That was the network left to itself, with the fund's panel deciding each round. Week 9 is where it could have gone differently.</p>
                 <a className="btn-light" href="#round">Take the winter round</a>

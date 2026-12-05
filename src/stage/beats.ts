@@ -152,7 +152,7 @@ export function weekBeats(prev: World | undefined, cur: World): Beat[] {
   joins.forEach((c, i) => {
     const [t0, t1] = spread(PHASES.people, i, joins.length, 0.5);
     const isItem = c.unit !== 'hours/week';
-    add({ kind: isItem ? 'gift' : 'join', cat: isItem ? 'goods' : 'people', t0, t1, from: c.personId, to: c.projectId, qty: c.amount, item: c.item, importance: 1, refType: 'project', refId: c.projectId, text: isItem ? `${name(cur, c.personId)} gave ${c.amount} ${c.item ? ITEMS[c.item].unit : ''} of ${c.item ? ITEMS[c.item].label.toLowerCase() : 'things'} to ${name(cur, c.projectId)}` : `${name(cur, c.personId)} joined ${name(cur, c.projectId)}, ${c.amount} hours a week` });
+    add({ kind: isItem ? 'gift' : 'join', cat: isItem ? 'goods' : 'people', t0, t1, from: c.personId, to: c.projectId, qty: c.amount, item: c.item, importance: 1, refType: 'project', refId: c.projectId, text: isItem ? `${name(cur, c.personId)} gave ${c.amount} ${c.item ? ITEMS[c.item].unit : ''} of ${c.item ? ITEMS[c.item].label.toLowerCase() : 'things'} to ${name(cur, c.projectId)}` : `${name(cur, c.personId)} joined ${name(cur, c.projectId)}, ${c.amount} ${c.amount === 1 ? 'hour' : 'hours'} a week` });
   });
   if (prev) {
     const left = cur.commitments.filter((c) => c.status === 'done' && prev.commitments.some((x) => x.id === c.id && x.status === 'active') && c.unit === 'hours/week');

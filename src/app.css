@@ -201,8 +201,9 @@
 /* transport */
 .stage-transport { display: flex; align-items: center; gap: 10px; padding: 12px 6px 4px; flex-wrap: wrap; }
 .stage-play { width: 46px; height: 46px; border-radius: 50%; background: #e8ebf1; color: #0b0e14; display: grid; place-items: center; border: 0; cursor: pointer; transition: transform 120ms, background 160ms; flex: none; }
-.stage-play:hover { background: #fff; transform: scale(1.04); }
-.stage-play:active { transform: scale(0.96); }
+.stage-play:not(:disabled):hover { background: #fff; transform: scale(1.04); }
+.stage-play:not(:disabled):active { transform: scale(0.96); }
+.stage-play:disabled { opacity: 0.3; cursor: default; }
 .stage-step { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(232,235,241,0.22); background: transparent; color: #e8ebf1; font-size: 1.2rem; line-height: 1; cursor: pointer; flex: none; }
 .stage-step:disabled { opacity: 0.3; cursor: default; }
 .stage-step:not(:disabled):hover { border-color: rgba(232,235,241,0.6); }
