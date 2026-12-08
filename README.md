@@ -15,8 +15,8 @@ client deliverable.
 ## Where this comes from
 
 The nine portals of the 2018 CACOON brief by Michkael Baker (Blue Voice Enterprises) are the skeleton:
-a private blueprint, learning, connections, community programs, what you have and want, your resources,
-projects, a showcase, and analytics of your choices. Blue's four jobs are from the same brief: schedule,
+learning, connecting, community programs, enhancing life experiences, managing resources, creating
+projects, showcasing projects, analytics, and personal data privacy. Blue's four jobs are from the same brief: schedule,
 budget, mentor, and match.
 
 The Portland setting, its invented population, the scoring weights, the readiness rule, the shadow

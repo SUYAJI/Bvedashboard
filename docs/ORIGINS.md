@@ -23,8 +23,10 @@ The ideas this simulation takes from it:
 - **The Storehouse Foundation**, a shared source of basic needs.
 - **Local pods**, small groups of neighbors within the wider network.
 - **Analytics of individual choices**, so people can see what their decisions add up to.
-- **Nine portals** that organize the experience: a private blueprint, learning, connections,
-  community programs, what you have and want, your resources, projects, a showcase, and analytics.
+- **User-controlled data visibility.** Each person decides what others can see about them.
+- **Nine portals** that organize the experience: learning, connecting, community programs,
+  enhancing life experiences, managing resources, creating projects, showcasing projects,
+  analytics, and personal data privacy.
 
 ## The 2026 simulation
 
@@ -55,8 +57,11 @@ that make them run are new.
 
 **Design proposals**
 
-- **Visibility rules** that decide who can see a person's needs, skills, location, and budget: only
-  me, my pod, or the whole network. Matching obeys them, not just the interface.
+- **Visibility rules**, the 2026 implementation of the framework's user-controlled visibility. Each
+  person sets who can see their needs, skills, location, and budget: only me, my pod, or the whole
+  network. Matching, proposals, and every list obey these settings, so a hidden need cannot be
+  answered and hidden skills cannot be invited. The three levels and their effects on matching are
+  2026 design decisions.
 - **Trust levels** earned by vouching and kept promises, which gate housing, care work, and larger
   pledges.
 - **Community Credits**, a time-bank record of contribution with a starting line of credit and a
@@ -81,6 +86,7 @@ application. They are exploratory values for a demonstration, not validated econ
 | Community projects | Stages, crews, readiness, production, condition, and running costs |
 | Storehouse Foundation | The Storehouse as a pooled stock and bulk buyer |
 | Local pods | Pods as a visibility and trust boundary |
+| User-controlled data visibility | Three visibility levels per field, enforced in matching and proposals |
 | Analytics of individual choices | Personal contribution totals and the counterfactual comparison |
 
 ## Earlier history
