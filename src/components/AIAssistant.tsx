@@ -131,13 +131,17 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
 
           {/* Modal */}
           <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="blue-assistant-title"
             initial={{ y: '100%', opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0 }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-5xl"
           >
-            <div className="bg-black/95 border-t border-white/10 rounded-t-3xl overflow-hidden shadow-2xl backdrop-blur-xl">
+            <div className="blue-assistant-panel bg-black/95 border-t border-white/10 rounded-t-3xl shadow-2xl backdrop-blur-xl">
               {/* Header with Large Orb */}
               <div className="relative p-8 border-b border-white/5 bg-gradient-to-b from-cyan-500/5 to-transparent">
                 {/* Animated background glow */}
@@ -171,7 +175,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
                     transition={{ delay: 0.3 }}
                     className="text-center"
                   >
-                    <h2 className="text-3xl mb-2 flex items-center justify-center gap-3 tracking-tight">
+                    <h2 id="blue-assistant-title" className="text-3xl mb-2 flex items-center justify-center gap-3 tracking-tight">
                       <Sparkles size={28} className="text-cyan-400" />
                       Sovereign AI Assistant
                     </h2>
@@ -182,6 +186,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
                     whileHover={{ scale: 1.1, rotate: 90 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={onClose}
+                    aria-label="Close assistant"
                     className="absolute top-0 right-0 w-12 h-12 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors border border-white/10"
                   >
                     <X size={20} />
@@ -190,7 +195,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
               </div>
 
               {/* Messages - Chat Interface */}
-              <div className="h-[450px] overflow-y-auto p-8 space-y-6 bg-gradient-to-b from-transparent to-black/20">
+              <div className="blue-assistant-messages p-8 space-y-6 bg-gradient-to-b from-transparent to-black/20">
                 {messages.map((msg, index) => (
                   <motion.div
                     key={index}
@@ -294,12 +299,13 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Ask me anything about your ecosystem..."
-                    className="flex-1 px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:outline-none focus:border-cyan-500/50 transition-colors text-base placeholder:text-gray-600"
+                    className="flex-1 min-w-0 px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:outline-none focus:border-cyan-500/50 transition-colors text-base placeholder:text-gray-600"
                   />
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handleSend}
+                    aria-label="Send message"
                     className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-2xl flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/20"
                   >
                     <Send size={20} />

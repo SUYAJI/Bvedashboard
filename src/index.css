@@ -6583,3 +6583,31 @@ html {
     transform: rotate(360deg);
   }
 }
+
+.blue-assistant-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 12px);
+  overflow: auto;
+}
+
+.blue-assistant-messages {
+  flex: 0 1 450px;
+  min-height: min(120px, 20dvh);
+  overflow-y: auto;
+}
+
+.simulation-stage-heading {
+  gap: 0.5rem;
+  padding-right: 3.5rem;
+}
+
+@media (max-width: 767px) {
+  .page-guide-trigger {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .blue-assistant-panel > div {
+    padding: 1rem;
+  }
+}

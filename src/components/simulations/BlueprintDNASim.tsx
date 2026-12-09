@@ -246,6 +246,7 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
           whileHover={{ scale: 1.1, rotate: 90 }}
           whileTap={{ scale: 0.9 }}
           onClick={onComplete}
+          aria-label="Exit simulation"
           className="absolute top-3 right-3 md:top-6 md:right-6 z-50 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors"
         >
           <X size={20} className="text-gray-400 md:hidden" />
@@ -254,9 +255,9 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
 
         {/* Header */}
         <div className="p-4 md:p-8 border-b border-white/10">
-          <div className="flex items-center justify-between mb-3">
+          <div className="simulation-stage-heading flex items-center justify-between mb-3">
             <h2 className="text-xl md:text-3xl">{stage.title}</h2>
-            <div className="text-xs md:text-sm text-gray-500">Stage {currentStage + 1} / {stages.length}</div>
+            <div className="text-xs md:text-sm text-gray-500 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
           </div>
           <div className="h-1.5 md:h-2 bg-white/5 rounded-full overflow-hidden">
             <motion.div
