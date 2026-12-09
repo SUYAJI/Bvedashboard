@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, forwardRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Gamepad2, Play, Lock, Check, Trophy, Target, Network, Users, TrendingUp, DollarSign, Vote, Sparkles, ArrowRight, X } from 'lucide-react';
 import { LocalEconomySim } from '../simulations/LocalEconomySim';
 import { ValueDistributionSim } from '../simulations/ValueDistributionSim';
@@ -236,14 +237,17 @@ export function SimulatorPage() {
       </motion.div>
 
       {/* Modal for Selected Simulation */}
-      <AnimatePresence>
-        {selectedSimulation && (
-          <SimulationModal
-            simulation={simulations.find(s => s.id === selectedSimulation)!}
-            onClose={() => setSelectedSimulation(null)}
-          />
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {selectedSimulation && (
+            <SimulationModal
+              simulation={simulations.find(s => s.id === selectedSimulation)!}
+              onClose={() => setSelectedSimulation(null)}
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </motion.div>
   );
 }

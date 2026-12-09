@@ -10,51 +10,50 @@ interface BackgroundMusicPlayerProps {
 export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundMusicPlayerProps) {
   const [volume, setVolume] = useState(0.15); // Start at 15% volume (quiet)
   const [isMuted, setIsMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // Create audio element
-    const audio = new Audio(musicUrl);
-    audio.loop = true;
-    audio.volume = volume;
-    audioRef.current = audio;
-
-    if (autoPlay) {
-      // Try to play, handle autoplay restrictions
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(error => {
-          console.log("Autoplay prevented, user needs to interact first:", error);
-        });
-      }
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
     }
-
-    return () => {
-      audio.pause();
-      audio.src = '';
-    };
-  }, [musicUrl, autoPlay]);
+  }, [volume, musicUrl]);
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = isMuted ? 0 : volume;
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (autoPlay) {
+      void audio.play().catch(() => {});
     }
-  }, [volume, isMuted]);
+    return () => audio.pause();
+  }, [musicUrl, autoPlay]);
+
+  const enableMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = false;
+    setIsMuted(false);
+    // Call play from the gesture so browsers can allow it after blocking autoplay.
+    if (audio.paused) void audio.play().catch(() => {});
+  };
 
   const handleVolumeChange = (newVolume: number) => {
     setVolume(newVolume);
-    if (newVolume > 0) {
-      setIsMuted(false);
-    }
+    if (newVolume > 0) enableMusic();
   };
 
   const toggleMute = () => {
-    setIsMuted(!isMuted);
+    if (isPlaying && !isMuted && volume > 0) {
+      setIsMuted(true);
+      return;
+    }
+    if (volume === 0) setVolume(0.15);
+    enableMusic();
   };
 
   const getVolumeIcon = () => {
-    if (isMuted || volume === 0) return VolumeX;
+    if (!isPlaying || isMuted || volume === 0) return VolumeX;
     if (volume < 0.5) return Volume1;
     return Volume2;
   };
@@ -68,6 +67,17 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
       transition={{ delay: 0.5 }}
       className="fixed bottom-28 right-6 z-40"
     >
+      <audio
+        ref={audioRef}
+        src={musicUrl}
+        loop
+        muted={isMuted}
+        preload={autoPlay ? 'auto' : 'none'}
+        onPlaying={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
+        onError={() => setIsPlaying(false)}
+        onEmptied={() => setIsPlaying(false)}
+      />
       <AnimatePresence>
         {isExpanded && (
           <motion.div
@@ -82,6 +92,7 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleMute}
+                aria-label={isPlaying && !isMuted && volume > 0 ? 'Mute music' : 'Enable music'}
                 className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center transition-colors"
               >
                 <VolumeIcon size={16} className={isMuted ? "text-gray-500" : "text-emerald-400"} />
@@ -90,6 +101,7 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
               <div className="flex-1">
                 <input
                   type="range"
+                  aria-label="Music volume"
                   min="0"
                   max="1"
                   step="0.01"
@@ -138,6 +150,8 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-label="Background music controls"
+        aria-expanded={isExpanded}
         className="w-12 h-12 rounded-full bg-[#0a0a0a] border border-white/10 backdrop-blur-xl flex items-center justify-center transition-all hover:border-emerald-400/50 group relative"
       >
         <VolumeIcon 
@@ -159,7 +173,7 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
         </motion.div>
 
         {/* Playing indicator */}
-        {!isMuted && (
+        {isPlaying && !isMuted && volume > 0 && (
           <div className="absolute -top-1 -left-1">
             <motion.div
               animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}

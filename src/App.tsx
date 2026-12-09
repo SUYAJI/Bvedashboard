@@ -59,6 +59,7 @@ export default function App() {
   }, []);
 
   const handleOpenAI = useCallback(() => {
+    setIsMobileSidebarOpen(false);
     setIsAIOpen(true);
   }, []);
 
@@ -188,14 +189,14 @@ export default function App() {
             </main>
           </div>
 
-          <AIAssistant isOpen={isAIOpen} onClose={handleCloseAI} />
-          <PageGuide isOpen={isPageGuideOpen} onClose={handleClosePageGuide} currentPage={activeView} />
-          <PageGuideButton onClick={handleOpenPageGuide} />
-          
           {/* Mobile Bottom Navigation */}
           {isMobile && (
             <MobileBottomNav activeView={activeView} onNavigate={handleSetActiveView} />
           )}
+
+          <AIAssistant isOpen={isAIOpen} onClose={handleCloseAI} />
+          <PageGuide isOpen={isPageGuideOpen} onClose={handleClosePageGuide} currentPage={activeView} />
+          <PageGuideButton onClick={handleOpenPageGuide} />
         </div>
       )}
     </ErrorBoundary>

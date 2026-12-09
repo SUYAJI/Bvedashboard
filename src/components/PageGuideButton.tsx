@@ -14,7 +14,7 @@ export function PageGuideButton({ onClick }: PageGuideButtonProps) {
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.9 }}
       onClick={onClick}
-      className="fixed bottom-6 right-6 z-30 group"
+      className="page-guide-trigger fixed bottom-6 right-6 z-30 group"
     >
       {/* Pulsing background glow */}
       <motion.div

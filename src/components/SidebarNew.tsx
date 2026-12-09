@@ -124,7 +124,7 @@ export const SidebarNew = memo(function SidebarNew({ activeView, setActiveView, 
           <motion.button
             whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
             transition={shouldReduceMotion ? {} : { duration: 0.3 }}
-            onClick={() => setActiveView('overview')}
+            onClick={() => handleNavClick('overview')}
             className="cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-black rounded-lg p-2 -ml-2"
             aria-label="Go to overview"
           >
