@@ -156,7 +156,7 @@ export function SimulatorPage() {
       >
         <div className="flex items-center gap-2 mb-4">
           <Gamepad2 className="text-cyan-400" size={24} />
-          <span className="text-xs uppercase tracking-wider text-gray-500">Interactive Learning</span>
+          <span className="text-xs uppercase tracking-wider text-gray-400">Interactive Learning</span>
         </div>
         <h1 className="text-5xl md:text-6xl mb-4 tracking-tight">Ecosystem Simulator</h1>
         <p className="text-gray-400 text-xl leading-relaxed max-w-3xl">
@@ -176,7 +176,7 @@ export function SimulatorPage() {
             </div>
             <div>
               <div className="text-2xl">{completedCount}/{totalCount}</div>
-              <div className="text-xs text-gray-500">Completed</div>
+              <div className="text-xs text-gray-400">Completed</div>
             </div>
           </div>
 
@@ -336,10 +336,10 @@ const SimulationCard = forwardRef<HTMLDivElement, SimulationCardProps>(
 
         {/* Title & Description */}
         <h3 className="text-xl mb-2">{simulation.title}</h3>
-        <p className="text-gray-500 text-sm mb-4 line-clamp-2">{simulation.description}</p>
+        <p className="text-gray-400 text-sm mb-4 line-clamp-2">{simulation.description}</p>
 
         {/* Meta Info */}
-        <div className="flex items-center gap-4 text-xs text-gray-500">
+        <div className="flex items-center gap-4 text-xs text-gray-400">
           <span className="px-2 py-1 bg-white/5 rounded-full">{simulation.difficulty}</span>
           <span>{simulation.duration}</span>
           <span className="px-2 py-1 bg-white/5 rounded-full">{simulation.category}</span>
@@ -483,7 +483,7 @@ function SimulationModal({ simulation, onClose }: SimulationModalProps) {
 
           {/* Learning Objectives */}
           <div className="mb-8">
-            <h3 className="text-sm uppercase tracking-wider text-gray-500 mb-3">What you'll learn</h3>
+            <h3 className="text-sm uppercase tracking-wider text-gray-400 mb-3">What you'll learn</h3>
             <div className="space-y-2">
               {getObjectives(simulation.id).map((objective, index) => (
                 <motion.div

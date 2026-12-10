@@ -5972,6 +5972,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(.145 0 0);
   --foreground: oklch(.985 0 0);
   --card: oklch(.145 0 0);
@@ -6597,9 +6598,32 @@ html {
   overflow-y: auto;
 }
 
+.assistant-input::placeholder {
+  color: var(--color-gray-400);
+  opacity: 1;
+}
+
 .simulation-stage-heading {
   gap: 0.5rem;
   padding-right: 3.5rem;
+}
+
+.economy-board {
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  --economy-card-size: min(160px, 27cqh, 28cqw);
+}
+
+.economy-business {
+  position: absolute;
+  width: var(--economy-card-size);
+  translate: -50% calc(var(--economy-card-size) / -2);
+}
+
+.economy-business-icon {
+  width: 100%;
+  aspect-ratio: 1;
 }
 
 @media (max-width: 767px) {
@@ -6609,5 +6633,14 @@ html {
 
   .blue-assistant-panel > div {
     padding: 1rem;
+  }
+
+  .economy-board {
+    --economy-card-size: clamp(52px, 19cqh, 96px);
+  }
+
+  .economy-business-icon svg {
+    width: 55%;
+    height: 55%;
   }
 }

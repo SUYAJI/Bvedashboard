@@ -94,7 +94,7 @@ export function BlueprintPage() {
         <p className="text-gray-400 text-xl leading-relaxed mb-2">
           Discover who you are in the new economy.
         </p>
-        <p className="text-gray-500 text-base">
+        <p className="text-gray-400 text-base">
           A 12-Week Guided Journey Into Your New Economy Identity.
         </p>
       </motion.div>
@@ -181,7 +181,7 @@ export function BlueprintPage() {
 
             {/* Content */}
             <h3 className="text-xl mb-2 tracking-tight pr-16">{module.title}</h3>
-            <p className="text-sm text-gray-500 mb-4 leading-relaxed">{module.description}</p>
+            <p className="text-sm text-gray-400 mb-4 leading-relaxed">{module.description}</p>
 
             {/* Status */}
             <div className="space-y-2">
@@ -215,10 +215,10 @@ export function BlueprintPage() {
             </div>
             <div>
               <h3 className="text-xl tracking-tight mb-1">AI Guidance Panel</h3>
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-400">
                 Your Sovereign AI interprets your answers, detects patterns, and generates DDATs from your data.
               </p>
-              <p className="text-xs text-gray-600 italic mt-1">This panel evolves as you do.</p>
+              <p className="text-xs text-gray-400 italic mt-1">This panel evolves as you do.</p>
             </div>
           </div>
           <motion.div

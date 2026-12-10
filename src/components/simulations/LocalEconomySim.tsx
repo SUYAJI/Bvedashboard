@@ -1,15 +1,14 @@
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CSSOrb } from '../CSSOrb';
-import { Store, Home, Sprout, Wallet, ArrowRight, Check, Sparkles, X } from 'lucide-react';
+import { Store, Home, Sprout, Wallet, ArrowRight, Check, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { TypewriterText } from './TypewriterText';
 import { BackgroundMusicPlayer } from './BackgroundMusicPlayer';
 
 interface Business {
   id: string;
   name: string;
-  type: 'store' | 'housing' | 'farm';
-  icon: any;
+  icon: LucideIcon;
   x: number;
   y: number;
   money: number;
@@ -42,7 +41,7 @@ const stages = [
     id: 4,
     title: "Build Local Connections",
     aiMessage: "Now let's try something different! Connect businesses together so money circulates locally. Each connection means they buy from each other.",
-    instruction: "Drag from one business to another to create connections",
+    instruction: "Drag one business onto another to create a connection",
     interactive: true,
     targetConnections: 3
   },
@@ -56,7 +55,7 @@ const stages = [
   {
     id: 6,
     title: "The Power of Local",
-    aiMessage: "Amazing! You've seen how local spending creates 3-4x more economic value. This is how regenerative economies thrive!",
+    aiMessage: "Amazing! You've seen how local spending can support several exchanges as the same money circulates through the community.",
     instruction: "Your local economy is now generating sustainable prosperity",
     showCompletion: true
   }
@@ -64,64 +63,99 @@ const stages = [
 
 export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
   const [currentStage, setCurrentStage] = useState(0);
-  const [businesses, setBusinesses] = useState<Business[]>([
-    { id: 'market', name: "Maya's Market", type: 'store', icon: Store, x: 150, y: 250, money: 1000, connections: [] },
-    { id: 'farm', name: "Jordan's Farm", type: 'farm', icon: Sprout, x: 550, y: 120, money: 1000, connections: [] },
-    { id: 'housing', name: 'Housing Co-op', type: 'housing', icon: Home, x: 550, y: 380, money: 1000, connections: [] }
-  ]);
+  const [{ businesses, totalCirculated }, setEconomy] = useState<{ businesses: Business[]; totalCirculated: number }>({
+    businesses: [
+      { id: 'market', name: "Maya's Market", icon: Store, x: 28, y: 52, money: 1000, connections: [] },
+      { id: 'farm', name: "Jordan's Farm", icon: Sprout, x: 72, y: 28, money: 1000, connections: [] },
+      { id: 'housing', name: 'Housing Co-op', icon: Home, x: 72, y: 69, money: 1000, connections: [] }
+    ],
+    totalCirculated: 0
+  });
   const [dragging, setDragging] = useState<string | null>(null);
   const [flowAnimating, setFlowAnimating] = useState(false);
-  const [totalCirculated, setTotalCirculated] = useState(0);
   const [traditionalShown, setTraditionalShown] = useState(false);
   const [localFlowShown, setLocalFlowShown] = useState(false);
   const [showCompletion, setShowCompletion] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const flowTimer = useRef<number>();
+  const localFlowInterval = useRef<number>();
 
   const stage = stages[currentStage];
 
-  const createConnection = (fromId: string, toId: string) => {
-    setBusinesses(prev => prev.map(b => 
-      b.id === fromId && !b.connections.includes(toId) 
-        ? { ...b, connections: [...b.connections, toId] } 
-        : b
-    ));
+  useEffect(() => () => {
+    window.clearTimeout(flowTimer.current);
+    window.clearInterval(localFlowInterval.current);
+  }, []);
+
+  const finishDrag = (fromId: string, event: MouseEvent | TouchEvent | PointerEvent) => {
+    setDragging(null);
+    if (event.type === 'pointercancel' || event.type === 'touchcancel') return;
+    const point = 'clientX' in event ? event : event.changedTouches[0];
+    if (!point || !boardRef.current) return;
+
+    const dropMargin = 12;
+    const target = Array.from(boardRef.current.querySelectorAll<HTMLElement>('[data-business-target]')).find(card => {
+      if (card.dataset.businessTarget === fromId) return false;
+      const { left, right, top, bottom } = card.getBoundingClientRect();
+      return point.clientX >= left - dropMargin && point.clientX <= right + dropMargin &&
+        point.clientY >= top - dropMargin && point.clientY <= bottom + dropMargin;
+    });
+    const toId = target?.dataset.businessTarget;
+    if (!toId) return;
+
+    setEconomy(previous => {
+      const alreadyConnected = previous.businesses.some(business =>
+        (business.id === fromId && business.connections.includes(toId)) ||
+        (business.id === toId && business.connections.includes(fromId))
+      );
+      if (alreadyConnected) return previous;
+      return {
+        ...previous,
+        businesses: previous.businesses.map(business => business.id === fromId
+          ? { ...business, connections: [...business.connections, toId] }
+          : business)
+      };
+    });
   };
 
   const animateTraditionalFlow = () => {
     setFlowAnimating(true);
     setTraditionalShown(true);
-    setTimeout(() => {
-      setBusinesses(prev => prev.map(b => ({ ...b, money: b.money * 0.3 })));
-      setTimeout(() => setFlowAnimating(false), 1000);
+    flowTimer.current = window.setTimeout(() => {
+      setEconomy(previous => ({
+        ...previous,
+        businesses: previous.businesses.map(business => ({ ...business, money: business.money * 0.3 }))
+      }));
+      flowTimer.current = window.setTimeout(() => setFlowAnimating(false), 1000);
     }, 2000);
   };
 
   const animateLocalFlow = () => {
     setFlowAnimating(true);
     setLocalFlowShown(true);
-    let circulated = 0;
-    const interval = setInterval(() => {
-      setBusinesses(prev => {
-        const updated = [...prev];
-        prev.forEach(b => {
-          b.connections.forEach(connId => {
-            const target = updated.find(ub => ub.id === connId);
-            if (target) {
-              const transfer = b.money * 0.2;
-              b.money -= transfer;
-              target.money += transfer;
-              circulated += transfer;
-            }
-          });
-        });
-        return updated;
+    let remainingTicks = 5;
+    localFlowInterval.current = window.setInterval(() => {
+      setEconomy(previous => {
+        const updated = previous.businesses.map(business => ({ ...business }));
+        let circulated = previous.totalCirculated;
+        for (const business of updated) {
+          for (const targetId of business.connections) {
+            const target = updated.find(candidate => candidate.id === targetId);
+            if (!target) continue;
+            const transfer = business.money * 0.2;
+            business.money -= transfer;
+            target.money += transfer;
+            circulated += transfer;
+          }
+        }
+        return { businesses: updated, totalCirculated: circulated };
       });
-      setTotalCirculated(circulated);
+      remainingTicks -= 1;
+      if (remainingTicks === 0) {
+        window.clearInterval(localFlowInterval.current);
+        setFlowAnimating(false);
+      }
     }, 800);
-
-    setTimeout(() => {
-      clearInterval(interval);
-      setFlowAnimating(false);
-    }, 4000);
   };
 
   const totalConnections = businesses.reduce((sum, b) => sum + b.connections.length, 0);
@@ -170,7 +204,7 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
             transition={{ delay: 0.4 }}
             className="text-gray-400 text-base md:text-lg mb-8"
           >
-            You've mastered the local economy multiplier effect! You learned how keeping money local creates 3-4x more economic value for the community.
+            You've explored the local economy multiplier effect and seen how your connections kept money circulating through the community.
           </motion.p>
 
           <motion.div
@@ -237,7 +271,7 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
         <div className="p-4 md:p-8 border-b border-white/10">
           <div className="simulation-stage-heading flex items-center justify-between mb-3">
             <h2 className="text-xl md:text-3xl">{stage.title}</h2>
-            <div className="text-xs md:text-sm text-gray-500 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
+            <div className="text-xs md:text-sm text-gray-400 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
           </div>
           <div className="h-1.5 md:h-2 bg-white/5 rounded-full overflow-hidden">
             <motion.div
@@ -277,7 +311,7 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
               {stage.interactive && (
                 <div className="space-y-3 md:space-y-4">
                   <div className="bg-white/5 rounded-xl p-4 md:p-5 border border-white/10">
-                    <div className="text-xs md:text-sm text-gray-500 mb-2">Connections Made</div>
+                    <div className="text-xs md:text-sm text-gray-400 mb-2">Connections Made</div>
                     <div className="text-3xl md:text-4xl">{totalConnections} / {stage.targetConnections}</div>
                   </div>
                 </div>
@@ -289,7 +323,7 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
                   <div className="text-4xl md:text-5xl text-emerald-400 mb-2 md:mb-3">
                     ${totalCirculated.toFixed(0)}
                   </div>
-                  <div className="text-xs md:text-sm text-gray-500">
+                  <div className="text-xs md:text-sm text-gray-400">
                     {(totalCirculated / 1000).toFixed(1)}x multiplier effect
                   </div>
                 </div>
@@ -398,9 +432,9 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
           </div>
 
           {/* Canvas Area */}
-          <div className="flex-1 relative bg-gradient-to-br from-[#0a0a0a] to-[#0f0f0f] p-4 md:p-12 overflow-hidden">
-            <svg className="absolute inset-0 w-full h-full pointer-events-none">
-              {businesses.map(business => 
+          <div ref={boardRef} className="economy-board flex-1 relative bg-gradient-to-br from-[#0a0a0a] to-[#0f0f0f] overflow-hidden">
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              {businesses.map(business =>
                 business.connections.map(targetId => {
                   const target = businesses.find(b => b.id === targetId);
                   if (!target) return null;
@@ -409,35 +443,13 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
                       key={`${business.id}-${targetId}`}
                       initial={{ pathLength: 0, opacity: 0 }}
                       animate={{ pathLength: 1, opacity: 0.4 }}
-                      x1={business.x + 60}
-                      y1={business.y + 60}
-                      x2={target.x + 60}
-                      y2={target.y + 60}
+                      x1={`${business.x}%`}
+                      y1={`${business.y}%`}
+                      x2={`${target.x}%`}
+                      y2={`${target.y}%`}
                       stroke="rgba(52, 211, 153, 0.6)"
                       strokeWidth="3"
-                      strokeDasharray="8,8"
-                      className="md:hidden"
-                    />
-                  );
-                })
-              )}
-              {businesses.map(business => 
-                business.connections.map(targetId => {
-                  const target = businesses.find(b => b.id === targetId);
-                  if (!target) return null;
-                  return (
-                    <motion.line
-                      key={`${business.id}-${targetId}-lg`}
-                      initial={{ pathLength: 0, opacity: 0 }}
-                      animate={{ pathLength: 1, opacity: 0.4 }}
-                      x1={business.x + 80}
-                      y1={business.y + 80}
-                      x2={target.x + 80}
-                      y2={target.y + 80}
-                      stroke="rgba(52, 211, 153, 0.6)"
-                      strokeWidth="3"
-                      strokeDasharray="8,8"
-                      className="hidden md:block"
+                      strokeDasharray="8 8"
                     />
                   );
                 })
@@ -445,45 +457,33 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
             </svg>
 
             {businesses.map(business => (
-              <motion.div
+              <div
                 key={business.id}
-                style={{ x: business.x, y: business.y }}
-                className="absolute cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                drag={stage.interactive}
-                dragMomentum={false}
-                onDragStart={() => setDragging(business.id)}
-                onDrag={(e, info) => {
-                  if (stage.interactive) {
-                    setBusinesses(prev => prev.map(b => 
-                      b.id === business.id 
-                        ? { ...b, x: Math.max(0, b.x + info.delta.x), y: Math.max(0, b.y + info.delta.y) }
-                        : b
-                    ));
-                  }
-                }}
-                onDragEnd={() => {
-                  if (dragging && stage.interactive) {
-                    businesses.forEach(target => {
-                      if (target.id !== business.id) {
-                        const dx = (business.x + 70) - (target.x + 70);
-                        const dy = (business.y + 70) - (target.y + 70);
-                        const distance = Math.sqrt(dx * dx + dy * dy);
-                        if (distance < 180) {
-                          createConnection(business.id, target.id);
-                        }
-                      }
-                    });
-                  }
-                  setDragging(null);
-                }}
+                style={{ left: `${business.x}%`, top: `${business.y}%`, zIndex: dragging === business.id ? 2 : 1 }}
+                className="economy-business"
               >
-                <div className="relative">
-                  <div className={`w-28 h-28 md:w-40 md:h-40 rounded-2xl md:rounded-3xl bg-white/10 border-2 transition-all overflow-hidden ${
+                <motion.div
+                  className="relative"
+                  whileHover={{ scale: 1.05 }}
+                  drag={stage.interactive}
+                  dragMomentum={false}
+                  dragSnapToOrigin
+                  style={stage.interactive ? { touchAction: 'none', cursor: 'grab' } : undefined}
+                  onDragStart={() => setDragging(business.id)}
+                  onDragEnd={event => finishDrag(business.id, event)}
+                >
+                  <div data-business-target={business.id} className={`economy-business-icon relative rounded-2xl md:rounded-3xl bg-white/10 border-2 transition-all overflow-hidden ${
                     stage.interactive ? 'border-emerald-400/50 hover:border-emerald-400' : 'border-white/20'
                   } flex items-center justify-center backdrop-blur-xl`}>
                     <business.icon size={40} className="text-emerald-400 md:hidden" />
                     <business.icon size={56} className="text-emerald-400 hidden md:block" />
+                    {flowAnimating && (
+                      <motion.div
+                        className="absolute inset-0 rounded-2xl md:rounded-3xl bg-emerald-400/20 border-2 border-emerald-400"
+                        animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
+                        transition={{ duration: 0.8, repeat: Infinity }}
+                      />
+                    )}
                   </div>
                   
                   {stage.interactive && !dragging && (
@@ -494,29 +494,21 @@ export function LocalEconomySim({ onComplete }: { onComplete: () => void }) {
                     />
                   )}
 
-                  {flowAnimating && (
-                    <motion.div
-                      className="absolute inset-0 rounded-2xl md:rounded-3xl bg-emerald-400/20 border-2 border-emerald-400"
-                      animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 0.8, repeat: Infinity }}
-                    />
-                  )}
-
                   <div className="mt-2 md:mt-4 text-center">
                     <div className="text-xs md:text-base font-semibold mb-1 md:mb-2">{business.name}</div>
-                    <div className="text-xs md:text-sm text-gray-400 flex items-center justify-center gap-1 md:gap-2 bg-black/30 rounded-lg px-2 md:px-3 py-1 md:py-2 border border-white/10">
+                    <div className="text-xs md:text-sm text-gray-400 flex items-center justify-center gap-1 md:gap-2 bg-black/30 rounded-lg px-1 md:px-3 py-1 md:py-2 border border-white/10">
                       <Wallet size={12} className="md:hidden" />
                       <Wallet size={14} className="hidden md:block" />
                       ${business.money.toFixed(0)}
                     </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
             ))}
 
             {stage.interactive && (
-              <div className="absolute top-3 left-3 md:top-6 md:left-6 bg-white/5 border border-white/10 rounded-xl p-3 md:p-4 text-xs md:text-sm text-gray-400">
-                💡 Drag businesses near each other to connect them
+              <div className="absolute top-3 left-3 md:top-6 md:left-6 bg-white/5 border border-white/10 rounded-xl p-3 md:p-4 text-xs md:text-sm text-gray-400 pointer-events-none">
+                💡 Drag one business onto another to connect them
               </div>
             )}
           </div>

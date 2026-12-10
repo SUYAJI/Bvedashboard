@@ -276,7 +276,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.5 }}
-            className="flex flex-wrap justify-center gap-2 sm:gap-4 text-xs text-gray-500 font-mono mt-6 md:mt-8 px-4"
+            className="flex flex-wrap justify-center gap-2 sm:gap-4 text-xs text-gray-400 font-mono mt-6 md:mt-8 px-4"
           >
             <motion.div 
               className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 backdrop-blur-sm border border-white/10"

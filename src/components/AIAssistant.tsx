@@ -230,7 +230,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
                         ) : (
                           <p className="text-base leading-relaxed whitespace-pre-line">{msg.content}</p>
                         )}
-                        <div className="mt-2 text-xs text-gray-600">
+                        <div className="mt-2 text-xs text-gray-400">
                           {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
@@ -299,7 +299,7 @@ export function AIAssistant({ isOpen, onClose }: AIAssistantProps) {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Ask me anything about your ecosystem..."
-                    className="flex-1 min-w-0 px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:outline-none focus:border-cyan-500/50 transition-colors text-base placeholder:text-gray-600"
+                    className="flex-1 min-w-0 px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:outline-none focus:border-cyan-500/50 transition-colors text-base assistant-input"
                   />
                   <motion.button
                     whileHover={{ scale: 1.05 }}
