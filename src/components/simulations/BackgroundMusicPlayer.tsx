@@ -112,7 +112,7 @@ export function BackgroundMusicPlayer({ musicUrl, autoPlay = true }: BackgroundM
                     background: `linear-gradient(to right, rgb(52, 211, 153) 0%, rgb(52, 211, 153) ${volume * 100}%, rgba(255,255,255,0.1) ${volume * 100}%, rgba(255,255,255,0.1) 100%)`
                   }}
                 />
-                <div className="flex justify-between text-[10px] text-gray-600 mt-1">
+                <div className="flex justify-between text-[10px] text-gray-400 mt-1">
                   <span>0%</span>
                   <span className="text-gray-400">{Math.round(volume * 100)}%</span>
                   <span>100%</span>

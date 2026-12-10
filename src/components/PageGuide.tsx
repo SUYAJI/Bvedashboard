@@ -387,7 +387,7 @@ export function PageGuide({ isOpen, onClose, currentPage }: PageGuideProps) {
                   </div>
                   <div>
                     <h2 className="text-2xl md:text-3xl">{content.title}</h2>
-                    <p className="text-sm text-gray-500 uppercase tracking-wider">Page Guide</p>
+                    <p className="text-sm text-gray-400 uppercase tracking-wider">Page Guide</p>
                   </div>
                 </div>
                 
@@ -408,7 +408,7 @@ export function PageGuide({ isOpen, onClose, currentPage }: PageGuideProps) {
 
               {/* Features */}
               <div className="mb-8">
-                <h3 className="text-sm uppercase tracking-wider text-gray-500 mb-4 flex items-center gap-2">
+                <h3 className="text-sm uppercase tracking-wider text-gray-400 mb-4 flex items-center gap-2">
                   <div className={`w-1 h-4 rounded-full bg-gradient-to-b ${colorClasses[content.color]}`} />
                   Key Features
                 </h3>
@@ -430,7 +430,7 @@ export function PageGuide({ isOpen, onClose, currentPage }: PageGuideProps) {
 
               {/* Quick Actions */}
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-gray-500 mb-4 flex items-center gap-2">
+                <h3 className="text-sm uppercase tracking-wider text-gray-400 mb-4 flex items-center gap-2">
                   <div className={`w-1 h-4 rounded-full bg-gradient-to-b ${colorClasses[content.color]}`} />
                   Quick Actions
                 </h3>
@@ -461,7 +461,7 @@ export function PageGuide({ isOpen, onClose, currentPage }: PageGuideProps) {
                 transition={{ delay: 0.4 }}
                 className="mt-8 pt-6 border-t border-white/10 text-center"
               >
-                <p className="text-gray-500 text-sm">
+                <p className="text-gray-400 text-sm">
                   Need more help? Open the <span className="text-cyan-400">AI Assistant</span> for personalized guidance
                 </p>
               </motion.div>

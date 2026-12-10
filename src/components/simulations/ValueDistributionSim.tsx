@@ -283,7 +283,7 @@ export function ValueDistributionSim({ onComplete }: { onComplete: () => void })
         <div className="p-4 md:p-8 border-b border-white/10">
           <div className="simulation-stage-heading flex items-center justify-between mb-2 md:mb-3">
             <h2 className="text-xl md:text-3xl">{stage.title}</h2>
-            <div className="text-xs md:text-sm text-gray-500 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
+            <div className="text-xs md:text-sm text-gray-400 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
           </div>
           <div className="h-1.5 md:h-2 bg-white/5 rounded-full overflow-hidden">
             <motion.div
@@ -355,7 +355,7 @@ export function ValueDistributionSim({ onComplete }: { onComplete: () => void })
 
               {/* Total Value */}
               <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                <div className="text-xs text-gray-500 mb-1">Total Value</div>
+                <div className="text-xs text-gray-400 mb-1">Total Value</div>
                 <div className="text-3xl font-semibold mb-2">
                   ${totalValue.toLocaleString()}
                 </div>
@@ -514,7 +514,7 @@ export function ValueDistributionSim({ onComplete }: { onComplete: () => void })
                           </div>
                         </div>
                         <p className="text-xs md:text-sm text-gray-400 mb-2">{stakeholder.description}</p>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-400">
                           ${((totalValue * stakeholder.allocation) / 100).toLocaleString()} 
                           {stakeholder.allocation < stakeholder.minRequired && (
                             <span className="text-red-400 ml-2">

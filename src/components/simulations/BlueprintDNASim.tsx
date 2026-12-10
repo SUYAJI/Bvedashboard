@@ -257,7 +257,7 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
         <div className="p-4 md:p-8 border-b border-white/10">
           <div className="simulation-stage-heading flex items-center justify-between mb-3">
             <h2 className="text-xl md:text-3xl">{stage.title}</h2>
-            <div className="text-xs md:text-sm text-gray-500 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
+            <div className="text-xs md:text-sm text-gray-400 whitespace-nowrap">Stage {currentStage + 1} / {stages.length}</div>
           </div>
           <div className="h-1.5 md:h-2 bg-white/5 rounded-full overflow-hidden">
             <motion.div
@@ -296,7 +296,7 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
               {/* Gift Count */}
               {stage.interactive && (
                 <div className="bg-white/5 rounded-xl p-4 md:p-5 border border-white/10">
-                  <div className="text-xs md:text-sm text-gray-500 mb-2">Gifts Selected</div>
+                  <div className="text-xs md:text-sm text-gray-400 mb-2">Gifts Selected</div>
                   <div className="text-3xl md:text-4xl mb-2">
                     {selectedGifts.length} / {stage.maxGifts}
                   </div>
@@ -816,17 +816,17 @@ export function BlueprintDNASim({ onComplete }: { onComplete: () => void }) {
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-pink-400 text-2xl mb-2">∞</div>
                         <div className="font-semibold mb-1">Interconnected</div>
-                        <div className="text-gray-500 text-xs">Every gift strengthens the whole</div>
+                        <div className="text-gray-400 text-xs">Every gift strengthens the whole</div>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-emerald-400 text-2xl mb-2">🌱</div>
                         <div className="font-semibold mb-1">Regenerative</div>
-                        <div className="text-gray-500 text-xs">Giving energizes the giver</div>
+                        <div className="text-gray-400 text-xs">Giving energizes the giver</div>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-purple-400 text-2xl mb-2">✨</div>
                         <div className="font-semibold mb-1">Authentic</div>
-                        <div className="text-gray-500 text-xs">You contribute as yourself</div>
+                        <div className="text-gray-400 text-xs">You contribute as yourself</div>
                       </div>
                     </div>
                   </motion.div>
