@@ -5,7 +5,13 @@ import type { FundProposal, Id } from './types.ts';
 
 export type Lines = Record<Id, number>;
 
-export function preset(kind: string, props: FundProposal[], spendable: number, panel: Lines, members: Lines = panel): Lines {
+export function preset(
+  kind: string,
+  props: FundProposal[],
+  spendable: number,
+  panel: Lines,
+  members: Lines = panel,
+): Lines {
   if (kind === 'panel') return { ...panel };
   if (kind === 'members') return { ...members };
   if (kind === 'keep') return {};
@@ -36,8 +42,10 @@ export function preset(kind: string, props: FundProposal[], spendable: number, p
     return out;
   }
   const rank = (p: FundProposal) => {
-    if (kind === 'build') return p.kind === 'build' || p.kind === 'materials' ? 0 : p.kind === 'match' ? 5 : 10;
-    if (kind === 'running') return p.kind === 'operate' || p.kind === 'repair' || p.kind === 'winter-food' ? 0 : 10;
+    if (kind === 'build')
+      return p.kind === 'build' || p.kind === 'materials' ? 0 : p.kind === 'match' ? 5 : 10;
+    if (kind === 'running')
+      return p.kind === 'operate' || p.kind === 'repair' || p.kind === 'winter-food' ? 0 : 10;
     return 0;
   };
   const out: Lines = {};
@@ -54,14 +62,34 @@ export function preset(kind: string, props: FundProposal[], spendable: number, p
 }
 
 export function cleanLines(l: Lines): Lines {
-  return Object.fromEntries(Object.entries(l).filter(([, v]) => v > 0).sort(([a], [b]) => a.localeCompare(b)));
+  return Object.fromEntries(
+    Object.entries(l)
+      .filter(([, v]) => v > 0)
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
 }
 
 export const PRESETS: Array<{ id: string; label: string; what: string }> = [
-  { id: 'panel', label: 'The panel’s draft', what: 'What seven members drawn by lot would do: most value to them per dollar.' },
-  { id: 'essentials', label: 'Essentials first', what: 'Food, housing and care requests share the money evenly before anything else gets any.' },
-  { id: 'running', label: 'Keep places running', what: 'Running costs, repairs and winter food. Nothing new is built.' },
-  { id: 'build', label: 'Build for later', what: 'Finish stages and buy materials. Long-term over immediate.' },
+  {
+    id: 'panel',
+    label: 'The panel’s draft',
+    what: 'What seven members drawn by lot would do: most value to them per dollar.',
+  },
+  {
+    id: 'essentials',
+    label: 'Essentials first',
+    what: 'Food, housing and care requests share the money evenly before anything else gets any.',
+  },
+  {
+    id: 'running',
+    label: 'Keep places running',
+    what: 'Running costs, repairs and winter food. Nothing new is built.',
+  },
+  {
+    id: 'build',
+    label: 'Build for later',
+    what: 'Finish stages and buy materials. Long-term over immediate.',
+  },
   { id: 'even', label: 'A bit for everyone', what: 'Every request funded at the same share.' },
   { id: 'keep', label: 'Keep it all', what: 'Spend nothing this round. Everything carries to the next.' },
 ];

@@ -14,61 +14,106 @@ interface Gift {
 }
 
 const gifts: Gift[] = [
-  { id: 'visionary', name: 'Visionary', icon: Target, description: 'See possibilities and future potential', color: 'purple', selected: false },
-  { id: 'connector', name: 'Connector', icon: Users, description: 'Build bridges between people and ideas', color: 'blue', selected: false },
-  { id: 'healer', name: 'Healer', icon: Heart, description: 'Nurture wellbeing and emotional safety', color: 'pink', selected: false },
-  { id: 'catalyst', name: 'Catalyst', icon: Zap, description: 'Spark change and ignite action', color: 'orange', selected: false },
-  { id: 'sage', name: 'Sage', icon: Brain, description: 'Share wisdom and deep understanding', color: 'teal', selected: false },
-  { id: 'creator', name: 'Creator', icon: Sparkles, description: 'Bring new ideas and beauty into being', color: 'emerald', selected: false }
+  {
+    id: 'visionary',
+    name: 'Visionary',
+    icon: Target,
+    description: 'See possibilities and future potential',
+    color: 'purple',
+    selected: false,
+  },
+  {
+    id: 'connector',
+    name: 'Connector',
+    icon: Users,
+    description: 'Build bridges between people and ideas',
+    color: 'blue',
+    selected: false,
+  },
+  {
+    id: 'healer',
+    name: 'Healer',
+    icon: Heart,
+    description: 'Nurture wellbeing and emotional safety',
+    color: 'pink',
+    selected: false,
+  },
+  {
+    id: 'catalyst',
+    name: 'Catalyst',
+    icon: Zap,
+    description: 'Spark change and ignite action',
+    color: 'orange',
+    selected: false,
+  },
+  {
+    id: 'sage',
+    name: 'Sage',
+    icon: Brain,
+    description: 'Share wisdom and deep understanding',
+    color: 'teal',
+    selected: false,
+  },
+  {
+    id: 'creator',
+    name: 'Creator',
+    icon: Sparkles,
+    description: 'Bring new ideas and beauty into being',
+    color: 'emerald',
+    selected: false,
+  },
 ];
 
 const stages = [
   {
     id: 1,
-    title: "Welcome to Blueprint DNA",
-    aiMessage: "Hi! I'm your AI guide. Your Blueprint DNA is your unique pattern of gifts that you bring to the community. Let's discover yours together!",
+    title: 'Welcome to Blueprint DNA',
+    aiMessage:
+      "Hi, I'm Blue. Your Blueprint DNA is the set of gifts you bring to the community. Let's find yours.",
     instruction: "Click 'Next' when you're ready to begin your journey",
-    showNext: true
+    showNext: true,
   },
   {
     id: 2,
-    title: "What Are Your Gifts?",
-    aiMessage: "Every person has natural gifts—ways you contribute that feel effortless and energizing. Think about what lights you up when helping others.",
-    instruction: "Reflect on what comes naturally to you",
-    showNext: true
+    title: 'What Are Your Gifts?',
+    aiMessage:
+      'Everyone has natural gifts, ways of contributing that feel easy and energizing. Think about what you enjoy most when you help other people.',
+    instruction: 'Reflect on what comes naturally to you',
+    showNext: true,
   },
   {
     id: 3,
-    title: "Choose Your Primary Gifts",
-    aiMessage: "Select 2-3 gifts that resonate most deeply with you. There are no wrong answers—trust your intuition!",
-    instruction: "Click on the gifts that feel authentic to you",
+    title: 'Choose Your Primary Gifts',
+    aiMessage: 'Pick the two or three gifts that feel most like you. Go with your gut.',
+    instruction: 'Click on the gifts that feel authentic to you',
     interactive: true,
     minGifts: 2,
-    maxGifts: 3
+    maxGifts: 3,
   },
   {
     id: 4,
-    title: "Your Unique Contribution",
-    aiMessage: "Beautiful! These gifts are your Blueprint DNA. When you share them, you create value for the whole community ecosystem.",
-    instruction: "See how your gifts complement others",
+    title: 'Your Unique Contribution',
+    aiMessage: 'These gifts are your Blueprint DNA. When you share them, the whole community benefits.',
+    instruction: 'See how your gifts complement others',
     showGiftMapping: true,
-    showNext: true
+    showNext: true,
   },
   {
     id: 5,
-    title: "Your Community Role",
-    aiMessage: "Based on your gifts, here's how you naturally contribute to regenerative communities. Your role emerges from who you already are!",
-    instruction: "Discover your natural community role",
+    title: 'Your Community Role',
+    aiMessage:
+      "Based on your gifts, here's how you'd naturally contribute. Your role comes from who you already are.",
+    instruction: 'Discover your natural community role',
     showRole: true,
-    showNext: true
+    showNext: true,
   },
   {
     id: 6,
-    title: "Blueprint DNA Complete",
-    aiMessage: "You've discovered your unique Blueprint DNA! Remember: the ecosystem thrives when everyone contributes their authentic gifts.",
+    title: 'Blueprint DNA Complete',
+    aiMessage: "That's your Blueprint DNA. A community works best when everyone brings what they're good at.",
     instruction: "You're ready to co-create regenerative prosperity",
-    showCompletion: true
-  }
+    showCompletion: true,
+  },
 ];
 
 const giftColorMap: Record<string, string> = {
@@ -77,7 +122,7 @@ const giftColorMap: Record<string, string> = {
   pink: 'from-pink-500/20 to-pink-600/20 border-pink-500/50',
   orange: 'from-orange-500/20 to-orange-600/20 border-orange-500/50',
   teal: 'from-teal-500/20 to-teal-600/20 border-teal-500/50',
-  emerald: 'from-emerald-500/20 to-emerald-600/20 border-emerald-500/50'
+  emerald: 'from-emerald-500/20 to-emerald-600/20 border-emerald-500/50',
 };
 
 const textColorMap: Record<string, string> = {
@@ -86,10 +131,16 @@ const textColorMap: Record<string, string> = {
   pink: 'text-pink-400',
   orange: 'text-orange-400',
   teal: 'text-teal-400',
-  emerald: 'text-emerald-400'
+  emerald: 'text-emerald-400',
 };
 
-export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () => void; onArchetype?: (title: string) => void }) {
+export function BlueprintDNASim({
+  onComplete,
+  onArchetype,
+}: {
+  onComplete: () => void;
+  onArchetype?: (title: string) => void;
+}) {
   const [currentStage, setCurrentStage] = useState(0);
   const [selectedGifts, setSelectedGifts] = useState<Gift[]>([]);
   const [showCompletion, setShowCompletion] = useState(false);
@@ -97,8 +148,8 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
   const stage = stages[currentStage];
 
   const toggleGift = (gift: Gift) => {
-    if (selectedGifts.find(g => g.id === gift.id)) {
-      setSelectedGifts(selectedGifts.filter(g => g.id !== gift.id));
+    if (selectedGifts.find((g) => g.id === gift.id)) {
+      setSelectedGifts(selectedGifts.filter((g) => g.id !== gift.id));
     } else if (selectedGifts.length < (stage.maxGifts || 3)) {
       setSelectedGifts([...selectedGifts, gift]);
     }
@@ -107,21 +158,49 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
   const canContinue = selectedGifts.length >= (stage.minGifts || 0);
 
   const getRoleDescription = () => {
-    const giftIds = selectedGifts.map(g => g.id).sort().join('-');
-    
+    const giftIds = selectedGifts
+      .map((g) => g.id)
+      .sort()
+      .join('-');
+
     const roles: Record<string, { title: string; description: string }> = {
-      'connector-healer': { title: 'Community Weaver', description: 'You naturally build supportive relationships and create spaces where people feel safe to connect and grow together.' },
-      'visionary-catalyst': { title: 'Change Pioneer', description: 'You see future possibilities and have the energy to inspire others to take bold action toward transformation.' },
-      'creator-sage': { title: 'Knowledge Alchemist', description: 'You blend deep understanding with creative expression to make wisdom accessible and beautiful.' },
-      'connector-visionary': { title: 'Network Builder', description: 'You see the big picture and connect the right people to bring visions into reality.' },
-      'healer-sage': { title: 'Wisdom Keeper', description: 'You hold space for healing while sharing insights that help others find their own path forward.' },
-      'catalyst-creator': { title: 'Innovation Spark', description: 'You ignite new possibilities through creative action and bold experimentation.' }
+      'connector-healer': {
+        title: 'Community Weaver',
+        description:
+          'You naturally build supportive relationships and create spaces where people feel safe to connect and grow together.',
+      },
+      'visionary-catalyst': {
+        title: 'Change Pioneer',
+        description:
+          'You see future possibilities and have the energy to inspire others to take bold action toward transformation.',
+      },
+      'creator-sage': {
+        title: 'Knowledge Alchemist',
+        description:
+          'You blend deep understanding with creative expression to make wisdom accessible and beautiful.',
+      },
+      'connector-visionary': {
+        title: 'Network Builder',
+        description: 'You see the big picture and connect the right people to bring visions into reality.',
+      },
+      'healer-sage': {
+        title: 'Wisdom Keeper',
+        description:
+          'You hold space for healing while sharing insights that help others find their own path forward.',
+      },
+      'catalyst-creator': {
+        title: 'Innovation Spark',
+        description: 'You ignite new possibilities through creative action and bold experimentation.',
+      },
     };
 
-    return roles[giftIds] || { 
-      title: 'Unique Contributor', 
-      description: 'Your specific combination of gifts creates a unique role in the ecosystem. You bring perspectives and contributions that no one else can.' 
-    };
+    return (
+      roles[giftIds] || {
+        title: 'Unique Contributor',
+        description:
+          'Your specific combination of gifts creates a unique role in the ecosystem. You bring perspectives and contributions that no one else can.',
+      }
+    );
   };
 
   useEffect(() => {
@@ -152,7 +231,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
             className="w-24 h-24 md:w-32 md:h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-pink-400/20 to-purple-400/20 border border-pink-400/30 flex items-center justify-center"
           >
             <Sparkles size={48} className="text-pink-400 md:hidden" />
@@ -167,14 +246,15 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
           >
             Blueprint DNA Complete! ✨
           </motion.h2>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="text-gray-400 text-base md:text-lg mb-8"
           >
-            You've discovered your unique Blueprint DNA! You are a <span className="text-pink-400 font-semibold">{role.title}</span> in the Blue Voice ecosystem.
+            You've discovered your unique Blueprint DNA! You are a{' '}
+            <span className="text-pink-400 font-semibold">{role.title}</span> in the Blue Voice ecosystem.
           </motion.p>
 
           <motion.div
@@ -194,7 +274,9 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                     transition={{ delay: 0.6 + index * 0.1 }}
                     className="flex items-center gap-3"
                   >
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${giftColorMap[gift.color]} flex items-center justify-center`}>
+                    <div
+                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${giftColorMap[gift.color]} flex items-center justify-center`}
+                    >
                       <gift.icon className={textColorMap[gift.color]} size={20} />
                     </div>
                     <div>
@@ -211,9 +293,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                 <Target className="text-pink-400" size={20} />
                 Your Role: {role.title}
               </h3>
-              <p className="text-gray-300 text-sm leading-relaxed">
-                {role.description}
-              </p>
+              <p className="text-gray-300 text-sm leading-relaxed">{role.description}</p>
             </div>
           </motion.div>
 
@@ -255,7 +335,9 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
         <div className="p-4 md:p-8 border-b border-white/10">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-xl md:text-3xl">{stage.title}</h2>
-            <div className="text-xs md:text-sm text-gray-500">Stage {currentStage + 1} / {stages.length}</div>
+            <div className="text-xs md:text-sm text-gray-500">
+              Stage {currentStage + 1} / {stages.length}
+            </div>
           </div>
           <div className="h-1.5 md:h-2 bg-white/5 rounded-full overflow-hidden">
             <motion.div
@@ -268,7 +350,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
 
         {/* Main Area */}
         <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-          {/* AI Guide Sidebar */}
+          {/* Blue's sidebar */}
           <div className="md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-white/10 p-4 md:p-8 flex flex-col max-h-[40%] md:max-h-full overflow-y-auto">
             <div className="mb-4 md:mb-8 flex justify-center">
               <CSSOrb size={80} />
@@ -299,7 +381,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                     {selectedGifts.length} / {stage.maxGifts}
                   </div>
                   <div className="text-xs text-gray-400">
-                    {selectedGifts.length < (stage.minGifts || 0) 
+                    {selectedGifts.length < (stage.minGifts || 0)
                       ? `Select at least ${stage.minGifts} gifts`
                       : 'Perfect! You can continue'}
                   </div>
@@ -332,7 +414,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => setCurrentStage(prev => Math.min(prev + 1, stages.length - 1))}
+                  onClick={() => setCurrentStage((prev) => Math.min(prev + 1, stages.length - 1))}
                   className="w-full py-3 md:py-4 text-sm md:text-base bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
                 >
                   Next
@@ -347,7 +429,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                   animate={{ opacity: 1, scale: 1 }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  onClick={() => setCurrentStage(prev => prev + 1)}
+                  onClick={() => setCurrentStage((prev) => prev + 1)}
                   className="w-full py-3 md:py-4 text-sm md:text-base bg-pink-500/20 hover:bg-pink-500/30 border border-pink-500/30 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
                 >
                   <Check size={18} className="md:hidden" />
@@ -386,13 +468,13 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 150 }}
+                    transition={{ delay: 0.2, type: 'spring', stiffness: 150 }}
                     className="w-32 h-32 md:w-40 md:h-40 mb-8 rounded-full bg-gradient-to-br from-pink-400/20 to-purple-400/20 border-2 border-pink-400/30 flex items-center justify-center relative"
                   >
                     <Sparkles size={64} className="text-pink-400" />
                     <motion.div
                       animate={{ rotate: 360 }}
-                      transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                      transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
                       className="absolute inset-0 rounded-full border-2 border-dashed border-purple-400/30"
                     />
                   </motion.div>
@@ -441,9 +523,9 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                 >
                   <div className="text-center mb-8">
                     <motion.div
-                      animate={{ 
+                      animate={{
                         scale: [1, 1.1, 1],
-                        rotate: [0, 5, -5, 0]
+                        rotate: [0, 5, -5, 0],
                       }}
                       transition={{ duration: 4, repeat: Infinity }}
                       className="inline-block mb-4"
@@ -474,12 +556,17 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                             <p className="text-sm text-gray-300 mb-3">{gift.description}</p>
                             <div className="text-xs text-gray-400 bg-black/20 rounded-lg p-3">
                               <strong className="text-white">Example:</strong>{' '}
-                              {gift.id === 'visionary' ? 'You naturally imagine better futures and help others see possibilities' :
-                               gift.id === 'connector' ? 'You love introducing people and building relationships across differences' :
-                               gift.id === 'healer' ? 'You create emotional safety and help others feel seen and valued' :
-                               gift.id === 'catalyst' ? 'You turn ideas into action and motivate others to take the first step' :
-                               gift.id === 'sage' ? 'You synthesize complex information and offer wise perspective' :
-                               'You bring fresh ideas to life through art, design, or innovation'}
+                              {gift.id === 'visionary'
+                                ? 'You naturally imagine better futures and help others see possibilities'
+                                : gift.id === 'connector'
+                                  ? 'You love introducing people and building relationships across differences'
+                                  : gift.id === 'healer'
+                                    ? 'You create emotional safety and help others feel seen and valued'
+                                    : gift.id === 'catalyst'
+                                      ? 'You turn ideas into action and motivate others to take the first step'
+                                      : gift.id === 'sage'
+                                        ? 'You synthesize complex information and offer wise perspective'
+                                        : 'You bring fresh ideas to life through art, design, or innovation'}
                             </div>
                           </div>
                         </div>
@@ -493,9 +580,9 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
               {stage.interactive && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   {gifts.map((gift, index) => {
-                    const isSelected = !!selectedGifts.find(g => g.id === gift.id);
+                    const isSelected = !!selectedGifts.find((g) => g.id === gift.id);
                     const isDisabled = !isSelected && selectedGifts.length >= (stage.maxGifts || 3);
-                    
+
                     return (
                       <motion.div
                         key={gift.id}
@@ -522,11 +609,18 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                           </motion.div>
                         )}
 
-                        <div className={`w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 md:mb-6 rounded-2xl ${isSelected ? 'bg-white/20' : 'bg-white/10'} border border-white/20 flex items-center justify-center`}>
-                          <gift.icon size={32} className={isSelected ? textColorMap[gift.color] : 'text-gray-400'} />
+                        <div
+                          className={`w-16 h-16 md:w-20 md:h-20 mx-auto mb-4 md:mb-6 rounded-2xl ${isSelected ? 'bg-white/20' : 'bg-white/10'} border border-white/20 flex items-center justify-center`}
+                        >
+                          <gift.icon
+                            size={32}
+                            className={isSelected ? textColorMap[gift.color] : 'text-gray-400'}
+                          />
                         </div>
 
-                        <h3 className={`text-lg md:text-xl text-center mb-2 md:mb-3 ${isSelected ? 'font-semibold' : ''}`}>
+                        <h3
+                          className={`text-lg md:text-xl text-center mb-2 md:mb-3 ${isSelected ? 'font-semibold' : ''}`}
+                        >
                           {gift.name}
                         </h3>
                         <p className="text-xs md:text-sm text-gray-400 text-center leading-relaxed">
@@ -546,7 +640,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                   className="bg-gradient-to-br from-white/5 to-white/10 rounded-2xl md:rounded-3xl p-6 md:p-8 border border-white/10"
                 >
                   <h3 className="text-xl md:text-2xl mb-6 md:mb-8 text-center">How Your Gifts Connect</h3>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {selectedGifts.map((gift, index) => (
                       <motion.div
@@ -566,14 +660,18 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                           </div>
                         </div>
                         <div className="text-xs text-gray-400 bg-black/20 rounded-lg p-3">
-                          💫 This gift helps the community {
-                            gift.id === 'visionary' ? 'see future possibilities and set direction' :
-                            gift.id === 'connector' ? 'build relationships and strengthen networks' :
-                            gift.id === 'healer' ? 'create safety and nurture wellbeing' :
-                            gift.id === 'catalyst' ? 'take action and create momentum' :
-                            gift.id === 'sage' ? 'access wisdom and make informed decisions' :
-                            'innovate and bring new solutions into being'
-                          }
+                          💫 This gift helps the community{' '}
+                          {gift.id === 'visionary'
+                            ? 'see future possibilities and set direction'
+                            : gift.id === 'connector'
+                              ? 'build relationships and strengthen networks'
+                              : gift.id === 'healer'
+                                ? 'create safety and nurture wellbeing'
+                                : gift.id === 'catalyst'
+                                  ? 'take action and create momentum'
+                                  : gift.id === 'sage'
+                                    ? 'access wisdom and make informed decisions'
+                                    : 'innovate and bring new solutions into being'}
                         </div>
                       </motion.div>
                     ))}
@@ -587,7 +685,8 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                   >
                     <Sparkles className="mx-auto mb-3 text-pink-400" size={32} />
                     <p className="text-gray-300 text-sm md:text-base leading-relaxed">
-                      Your unique combination of gifts creates a powerful contribution pattern. When combined with others' gifts, we create a complete, thriving ecosystem.
+                      Your unique combination of gifts creates a powerful contribution pattern. When combined
+                      with others' gifts, we create a complete, thriving ecosystem.
                     </p>
                   </motion.div>
                 </motion.div>
@@ -619,7 +718,10 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                           {selectedGifts.map((gift) => (
-                            <div key={gift.id} className={`bg-gradient-to-br ${giftColorMap[gift.color]} rounded-xl p-4 border-2`}>
+                            <div
+                              key={gift.id}
+                              className={`bg-gradient-to-br ${giftColorMap[gift.color]} rounded-xl p-4 border-2`}
+                            >
                               <gift.icon className={`${textColorMap[gift.color]} mb-2`} size={24} />
                               <div className="text-sm font-semibold">{gift.name}</div>
                             </div>
@@ -637,19 +739,29 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-emerald-400 mb-2">🌱 To the Ecosystem</div>
-                        <p className="text-gray-400">Your gifts help create the conditions for collective flourishing and sustainable prosperity.</p>
+                        <p className="text-gray-400">
+                          Your gifts help create the conditions for collective flourishing and sustainable
+                          prosperity.
+                        </p>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-blue-400 mb-2">🤝 To Community</div>
-                        <p className="text-gray-400">You strengthen the social fabric and help others discover their own unique contributions.</p>
+                        <p className="text-gray-400">
+                          You strengthen the social fabric and help others discover their own unique
+                          contributions.
+                        </p>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-purple-400 mb-2">✨ To Innovation</div>
-                        <p className="text-gray-400">Your perspective brings fresh approaches to challenges and opens new possibilities.</p>
+                        <p className="text-gray-400">
+                          Your perspective brings fresh approaches to challenges and opens new possibilities.
+                        </p>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-pink-400 mb-2">💫 To Yourself</div>
-                        <p className="text-gray-400">Living your gifts brings fulfillment and aligns your work with your authentic self.</p>
+                        <p className="text-gray-400">
+                          Living your gifts brings fulfillment and aligns your work with your authentic self.
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -669,19 +781,19 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
-                      transition={{ delay: 0.2, type: "spring", stiffness: 150 }}
+                      transition={{ delay: 0.2, type: 'spring', stiffness: 150 }}
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
                     >
                       <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-pink-400/30 to-purple-400/30 border-2 border-pink-400/50 flex items-center justify-center relative">
                         <Sparkles size={48} className="text-pink-400" />
                         <motion.div
                           animate={{ rotate: 360 }}
-                          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+                          transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
                           className="absolute inset-0 rounded-full border-2 border-dashed border-purple-400/40"
                         />
                         <motion.div
                           animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
                           className="absolute inset-0 rounded-full bg-pink-400/10 blur-xl"
                         />
                       </div>
@@ -689,7 +801,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
 
                     {/* Orbiting Gifts */}
                     {selectedGifts.map((gift, index) => {
-                      const angle = (index * 360 / selectedGifts.length) * (Math.PI / 180);
+                      const angle = ((index * 360) / selectedGifts.length) * (Math.PI / 180);
                       const radius = 140; // Distance from center
                       const x = Math.cos(angle) * radius;
                       const y = Math.sin(angle) * radius;
@@ -698,32 +810,34 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                         <motion.div
                           key={gift.id}
                           initial={{ scale: 0, opacity: 0 }}
-                          animate={{ 
-                            scale: 1, 
+                          animate={{
+                            scale: 1,
                             opacity: 1,
                             x: [x * 0.8, x * 1.1, x * 0.9, x],
-                            y: [y * 0.8, y * 1.1, y * 0.9, y]
+                            y: [y * 0.8, y * 1.1, y * 0.9, y],
                           }}
-                          transition={{ 
-                            scale: { delay: 0.4 + index * 0.15, type: "spring" },
+                          transition={{
+                            scale: { delay: 0.4 + index * 0.15, type: 'spring' },
                             opacity: { delay: 0.4 + index * 0.15 },
-                            x: { delay: 1, duration: 4 + index, repeat: Infinity, ease: "easeInOut" },
-                            y: { delay: 1, duration: 4 + index, repeat: Infinity, ease: "easeInOut" }
+                            x: { delay: 1, duration: 4 + index, repeat: Infinity, ease: 'easeInOut' },
+                            y: { delay: 1, duration: 4 + index, repeat: Infinity, ease: 'easeInOut' },
                           }}
                           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
                           style={{
                             x: x,
-                            y: y
+                            y: y,
                           }}
                         >
-                          <div className={`w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br ${giftColorMap[gift.color]} border-2 flex flex-col items-center justify-center relative group`}>
+                          <div
+                            className={`w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br ${giftColorMap[gift.color]} border-2 flex flex-col items-center justify-center relative group`}
+                          >
                             <gift.icon className={textColorMap[gift.color]} size={28} />
                             <div className="text-xs mt-1 font-semibold">{gift.name}</div>
-                            
+
                             {/* Pulsing glow effect */}
                             <motion.div
                               animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0, 0.3] }}
-                              transition={{ duration: 3 + index * 0.5, repeat: Infinity, ease: "easeInOut" }}
+                              transition={{ duration: 3 + index * 0.5, repeat: Infinity, ease: 'easeInOut' }}
                               className={`absolute inset-0 rounded-2xl ${giftColorMap[gift.color]} blur-lg`}
                             />
 
@@ -736,17 +850,17 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                                 left: x > 0 ? '-50%' : 'auto',
                                 right: x < 0 ? '-50%' : 'auto',
                                 top: y > 0 ? '-50%' : 'auto',
-                                bottom: y < 0 ? '-50%' : 'auto'
+                                bottom: y < 0 ? '-50%' : 'auto',
                               }}
                             >
                               <motion.line
                                 initial={{ pathLength: 0, opacity: 0 }}
                                 animate={{ pathLength: 1, opacity: 0.3 }}
                                 transition={{ delay: 0.6 + index * 0.15, duration: 0.8 }}
-                                x1={x > 0 ? "0%" : "100%"}
-                                y1={y > 0 ? "0%" : "100%"}
-                                x2={x > 0 ? "100%" : "0%"}
-                                y2={y > 0 ? "100%" : "0%"}
+                                x1={x > 0 ? '0%' : '100%'}
+                                y1={y > 0 ? '0%' : '100%'}
+                                x2={x > 0 ? '100%' : '0%'}
+                                y2={y > 0 ? '100%' : '0%'}
                                 stroke="url(#gradient)"
                                 strokeWidth="2"
                                 strokeDasharray="4 4"
@@ -765,7 +879,7 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
 
                     {/* Other community members (示意) */}
                     {[...Array(6)].map((_, index) => {
-                      const angle = ((index * 60) + 30) * (Math.PI / 180);
+                      const angle = (index * 60 + 30) * (Math.PI / 180);
                       const radius = 220;
                       const x = Math.cos(angle) * radius;
                       const y = Math.sin(angle) * radius;
@@ -774,20 +888,20 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                         <motion.div
                           key={`community-${index}`}
                           initial={{ scale: 0, opacity: 0 }}
-                          animate={{ 
-                            scale: [0.8, 1, 0.8], 
-                            opacity: [0.3, 0.5, 0.3]
+                          animate={{
+                            scale: [0.8, 1, 0.8],
+                            opacity: [0.3, 0.5, 0.3],
                           }}
-                          transition={{ 
+                          transition={{
                             delay: 1 + index * 0.1,
                             duration: 3 + index * 0.3,
                             repeat: Infinity,
-                            ease: "easeInOut"
+                            ease: 'easeInOut',
                           }}
                           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
                           style={{
                             x: x,
-                            y: y
+                            y: y,
                           }}
                         >
                           <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-blue-400/20 to-emerald-400/20 border border-blue-400/30 flex items-center justify-center">
@@ -807,9 +921,10 @@ export function BlueprintDNASim({ onComplete, onArchetype }: { onComplete: () =>
                   >
                     <h3 className="text-2xl md:text-3xl mb-4">The Ecosystem Thrives Together</h3>
                     <p className="text-gray-400 text-base md:text-lg leading-relaxed mb-6">
-                      Your gifts (in color) connect with others in the community (in blue). When everyone contributes their authentic gifts, we create a thriving regenerative ecosystem.
+                      Your gifts (in color) connect with others in the community (in blue). When everyone
+                      contributes their authentic gifts, we create a thriving regenerative ecosystem.
                     </p>
-                    
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                       <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="text-pink-400 text-2xl mb-2">∞</div>

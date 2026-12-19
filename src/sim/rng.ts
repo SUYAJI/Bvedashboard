@@ -29,7 +29,8 @@ export function makeRng(seed: number): Rng {
     return out;
   };
   const chance = (p: number) => next() < p;
-  const sample = <T>(arr: readonly T[], n: number): T[] => shuffle(arr).slice(0, Math.max(0, Math.min(n, arr.length)));
+  const sample = <T>(arr: readonly T[], n: number): T[] =>
+    shuffle(arr).slice(0, Math.max(0, Math.min(n, arr.length)));
   return { next, int, pick, shuffle, chance, sample };
 }
 

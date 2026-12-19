@@ -1,11 +1,16 @@
 // Trust: earned by being vouched for and by keeping your word.
-// A demonstration mechanism: every rule is listed on the model page.
+// Every rule is listed on the model page.
 
 import type { World, Id, Category } from './types.ts';
 
 export type TrustLevel = 'new' | 'known' | 'trusted' | 'steward';
 
-export const TRUST_LABEL: Record<TrustLevel, string> = { new: 'New', known: 'Known', trusted: 'Trusted', steward: 'Steward' };
+export const TRUST_LABEL: Record<TrustLevel, string> = {
+  new: 'New',
+  known: 'Known',
+  trusted: 'Trusted',
+  steward: 'Steward',
+};
 export const TRUST_SCORE: Record<TrustLevel, number> = { new: 0, known: 0.34, trusted: 0.67, steward: 1 };
 
 export interface TrustInfo {
@@ -22,12 +27,14 @@ export function vouchersOf(w: World, id: Id): Id[] {
 }
 
 export function completedExchanges(w: World, id: Id): number {
-  return w.agreements.filter((a) => a.status === 'completed' && (a.providerId === id || a.receiverId === id)).length;
+  return w.agreements.filter((a) => a.status === 'completed' && (a.providerId === id || a.receiverId === id))
+    .length;
 }
 
 export function weeksOnProjects(w: World, id: Id): number {
   let best = 0;
-  for (const c of w.commitments) if (c.personId === id && c.unit === 'hours/week') best = Math.max(best, w.week - c.week);
+  for (const c of w.commitments)
+    if (c.personId === id && c.unit === 'hours/week') best = Math.max(best, w.week - c.week);
   return best;
 }
 
@@ -40,9 +47,19 @@ export function trustOf(w: World, id: Id): TrustInfo {
   else if (vouchers.length >= 2 && (completed >= 1 || weeks >= 2)) level = 'trusted';
   else if (vouchers.length >= 1 || completed >= 1) level = 'known';
   let next: string | null = null;
-  if (level === 'new') next = 'Complete one exchange, or work alongside neighbours on a project for two weeks until someone vouches for you.';
-  else if (level === 'known') next = vouchers.length < 2 ? `One more vouch from someone else (you have ${vouchers.length}).` : 'Complete one exchange, or stay on a project for two weeks.';
-  else if (level === 'trusted') next = vouchers.length < 6 ? `${6 - vouchers.length} more ${6 - vouchers.length === 1 ? 'vouch' : 'vouches'} and two completed exchanges to become a steward.` : `${Math.max(0, 2 - completed)} more completed ${2 - completed === 1 ? 'exchange' : 'exchanges'} to become a steward.`;
+  if (level === 'new')
+    next =
+      'Complete one exchange, or work alongside neighbors on a project for two weeks until someone vouches for you.';
+  else if (level === 'known')
+    next =
+      vouchers.length < 2
+        ? `One more vouch from someone else (you have ${vouchers.length}).`
+        : 'Complete one exchange, or stay on a project for two weeks.';
+  else if (level === 'trusted')
+    next =
+      vouchers.length < 6
+        ? `${6 - vouchers.length} more ${6 - vouchers.length === 1 ? 'vouch' : 'vouches'} and two completed exchanges to become a steward.`
+        : `${Math.max(0, 2 - completed)} more completed ${2 - completed === 1 ? 'exchange' : 'exchanges'} to become a steward.`;
   return { level, vouchers, completed, weeksOnProjects: weeks, next };
 }
 
@@ -68,7 +85,9 @@ export function trustGate(w: World, a: Id, b: Id, category: Category): string | 
   if (rank(la) >= 2 && rank(lb) >= 2) return null;
   const samePod = podOf(w, a) && podOf(w, a) === podOf(w, b);
   if (samePod && rank(la) >= 1 && rank(lb) >= 1) return null;
-  return category === 'housing' ? 'Housing needs both people to be trusted, or known and in the same pod.' : 'Care work needs both people to be trusted, or known and in the same pod.';
+  return category === 'housing'
+    ? 'Housing needs both people to be trusted, or known and in the same pod.'
+    : 'Care work needs both people to be trusted, or known and in the same pod.';
 }
 
 /** Who this person has worked alongside: same requirement or same project for at least one week. */
@@ -76,11 +95,19 @@ export function coworkers(w: World, id: Id): Id[] {
   const mine = w.commitments.filter((c) => c.personId === id);
   const out = new Set<Id>();
   for (const c of mine) {
-    for (const o of w.commitments) if (o.projectId === c.projectId && o.personId !== id && o.unit === 'hours/week' && c.unit === 'hours/week') out.add(o.personId);
+    for (const o of w.commitments)
+      if (
+        o.projectId === c.projectId &&
+        o.personId !== id &&
+        o.unit === 'hours/week' &&
+        c.unit === 'hours/week'
+      )
+        out.add(o.personId);
   }
-  for (const a of w.agreements) if (a.status === 'completed') {
-    if (a.providerId === id) out.add(a.receiverId);
-    if (a.receiverId === id) out.add(a.providerId);
-  }
+  for (const a of w.agreements)
+    if (a.status === 'completed') {
+      if (a.providerId === id) out.add(a.receiverId);
+      if (a.receiverId === id) out.add(a.providerId);
+    }
   return [...out].filter((x) => w.people.some((p) => p.id === x));
 }

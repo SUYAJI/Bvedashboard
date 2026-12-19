@@ -39,7 +39,9 @@ function replay(seed: number, actions: Action[]): World {
 /** Keep only the parts of an old save that describe the visitor, not the old world. */
 export function migrate(old: Saved | null): Saved | null {
   if (!old || !Array.isArray(old.actions)) return null;
-  const keep = old.actions.filter((a) => a.type === 'arrive' || a.type === 'set-archetype' || a.type === 'set-permission');
+  const keep = old.actions.filter(
+    (a) => a.type === 'arrive' || a.type === 'set-archetype' || a.type === 'set-permission',
+  );
   return {
     v: MODEL_VERSION,
     seed: old.seed ?? DEFAULT_SEED,
@@ -91,7 +93,15 @@ const listeners = new Set<() => void>();
 
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: MODEL_VERSION, seed: state.seed, actions: state.actions, notice: state.notice } satisfies Saved));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        v: MODEL_VERSION,
+        seed: state.seed,
+        actions: state.actions,
+        notice: state.notice,
+      } satisfies Saved),
+    );
   } catch {
     /* storage unavailable: the session still works in memory */
   }
@@ -127,15 +137,25 @@ export function resetWorld(seed: number = state.seed) {
 }
 
 export function newSeed() {
-  resetWorld((Math.floor(Math.random() * 1e9) >>> 0) || 1);
+  resetWorld(Math.floor(Math.random() * 1e9) >>> 0 || 1);
 }
 
 /** Actions that do not contribute anything: the world as it would be if the player had only arrived and watched. */
-export const PASSIVE = new Set(['arrive', 'advance-week', 'set-archetype', 'set-permission', 'post', 'withdraw-posting']);
+export const PASSIVE = new Set([
+  'arrive',
+  'advance-week',
+  'set-archetype',
+  'set-permission',
+  'post',
+  'withdraw-posting',
+]);
 
 export function counterfactual(): World | null {
   if (!state.world.player) return null;
-  return replay(state.seed, state.actions.filter((a) => PASSIVE.has(a.type)));
+  return replay(
+    state.seed,
+    state.actions.filter((a) => PASSIVE.has(a.type)),
+  );
 }
 
 export function dispatchMany(actions: Action[]): number {
@@ -166,12 +186,32 @@ function subscribe(l: () => void) {
 }
 
 export function useWorld(): World {
-  return useSyncExternalStore(subscribe, () => state.world, () => state.world);
+  return useSyncExternalStore(
+    subscribe,
+    () => state.world,
+    () => state.world,
+  );
 }
 
 export function useSim() {
-  const s = useSyncExternalStore(subscribe, () => state, () => state);
-  return useMemo(() => ({ world: s.world, seed: s.seed, actions: s.actions, version: s.version, notice: s.notice, dispatch, resetWorld, newSeed }), [s]);
+  const s = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state,
+  );
+  return useMemo(
+    () => ({
+      world: s.world,
+      seed: s.seed,
+      actions: s.actions,
+      version: s.version,
+      notice: s.notice,
+      dispatch,
+      resetWorld,
+      newSeed,
+    }),
+    [s],
+  );
 }
 
 export function usePlayer() {
@@ -181,6 +221,10 @@ export function usePlayer() {
 }
 
 export function useCounterfactual(): World | null {
-  const s = useSyncExternalStore(subscribe, () => state, () => state);
+  const s = useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state,
+  );
   return useMemo(() => counterfactual(), [s.version]);
 }

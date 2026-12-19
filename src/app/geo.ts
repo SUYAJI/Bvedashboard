@@ -1,4 +1,4 @@
-// Neighbourhood regions: Voronoi cells of the neighbourhood centres, clipped to the
+// Neighborhood regions: Voronoi cells of the neighborhood centers, clipped to the
 // (convex) city outline. Computed once by half-plane clipping.
 
 export type Pt = [number, number];
@@ -20,7 +20,10 @@ function clip(poly: Pt[], a: number, b: number, c: number): Pt[] {
   return out;
 }
 
-export function voronoi(sites: Array<{ id: string; x: number; y: number }>, outline: Pt[]): Record<string, Pt[]> {
+export function voronoi(
+  sites: Array<{ id: string; x: number; y: number }>,
+  outline: Pt[],
+): Record<string, Pt[]> {
   const res: Record<string, Pt[]> = {};
   for (const s of sites) {
     let poly = outline.slice();

@@ -1,68 +1,50 @@
 # Blue Voice
 
-A working model of a cooperative community network, set in a fictional Portland, Oregon.
+A working model of a cooperative community network, set in a version of Portland, Oregon.
 
-People say what they have and what they need. Blue, the guide, scores every possible pairing and every
-place a person could help on a community project, and shows its reasons. Commitments change shared
-state: projects gather readiness, start, and produce things you can count. Each week the simulated
-neighborhood responds to what is moving.
+People say what they have and what they need. Blue, the guide, scores every possible match between them and every way someone could help on a community project, and shows the reasons for each score. When people commit, the shared state changes: projects gather what they need, open, and start producing things you can count. Each week the neighborhood responds to what's moving.
 
-Live: https://bve-dash.vercel.app
+[Live demo](https://bve-dash.vercel.app)
 
-This is an independent 2026 project. It was not commissioned by Blue Voice Enterprises and is not a
-client deliverable.
+## Where it comes from
 
-## Where this comes from
+Blue Voice and the CACOON concept are Michkael Baker's, from a 2018 brief for a community platform with a guide called Blue. Its nine portals are still the structure here: learning, connecting, community programs, enhancing life experiences, managing resources, creating projects, showcasing projects, analytics, and personal data privacy. Blue's four jobs (schedule, budget, mentor, and match) come from the same brief.
 
-The nine portals of the 2018 CACOON brief by Michkael Baker (Blue Voice Enterprises) are the skeleton:
-learning, connecting, community programs, enhancing life experiences, managing resources, creating
-projects, showcasing projects, analytics, and personal data privacy. Blue's four jobs are from the same brief: schedule,
-budget, mentor, and match.
-
-The Portland setting, its invented population, the scoring weights, the readiness rule, the shadow
-prices, the momentum assumption and the counterfactual replay are 2026 design proposals made to give
-that idea a working form. They are not reconstructions of anyone's historical formulas. [Origins](docs/ORIGINS.md) sets out which
-ideas come from the 2018 brief and which were designed in 2026.
+I built this simulation to give that idea a working form. The Portland setting, its invented population, the scoring weights, the rules for when a project is ready, the shadow prices, the momentum effect, and the replay of what would have happened without you are my own design. [docs/ORIGINS.md](docs/ORIGINS.md) lists which parts come from the brief and which I added.
 
 ## Running it
 
-```
+```sh
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build in dist/
+npm run dev
+npm run build
 npm run typecheck
-npm run check      # the four model checks, no browser needed (Node 22+):
-                   #   simcheck     engine: determinism, replay, limits, gates
-                   #   econcheck    accounts sum to zero, goods audit, credits, fund, futures
-                   #   explaincheck Blue's claims re-resolve against their worlds
-                   #   insidecheck  the traced week reproduces the engine; source links are current
-npm run sourcemap  # after editing src/sim: refresh the line numbers the Inside page links to
+npm run check
 ```
 
-## Reading the model
+`npm run check` runs six checks on the model without a browser (Node 22 or later):
 
-`/inside` in the app explains the architecture, the entities, the twenty steps of a week, the rules as
-written in the code, and traces one real week with the formulas recomputed against the engine. The
-model itself is `src/sim`: pure TypeScript, no dependencies, one world object, `applyAction` and `tick`.
+- `simcheck` : the engine is deterministic, replays match, and limits and gates hold
+- `econcheck` : accounts balance to zero, goods add up, and credits, the fund, and futures behave
+- `explaincheck` : every claim Blue makes still matches the world it describes
+- `insidecheck` : the traced week on the Inside page reproduces the engine, and its source links are current
+- `stagecheck` and `roundcheck` : the animated home page and the round table match the engine's records
 
-## How it is built
+After editing `src/sim`, run `npm run sourcemap` to refresh the line numbers the Inside page links to.
 
-- `src/sim/` is the simulation, pure TypeScript with no React:
-  - `world/portland.ts` curated neighborhoods, organizations, spaces and projects
-  - `world/generate.ts` seeded population and postings
-  - `match.ts` scoring with per-factor explanations
-  - `engine.ts` the reducer and the weekly tick
-  - `metrics.ts` neighborhood stats, the cooperation graph, circulation
-  - `blue.ts` the guide's computed answers
-  - `assumptions.ts` every number the model uses, with a reason
-  - `store.ts` event-sourced store: saved state is `(seed, actions[])`; the world is always a replay
-- `src/app/` shell, Blue panel, shared UI
-- `src/pages/` Home, Arrive, Portland (map, network, flows), Projects, Exchange, Learn, You
-- `src/components/simulations/` the three instructional pieces kept from the first prototype
-- `src/components/ui/` shadcn primitives from the original export
+## How it's built
 
-Deterministic: same seed and same actions always produce the same world. The weekly tick uses common
-random numbers (one stream per person, project and event per week), so "if you had only watched" compares
-like with like.
+The simulation lives in `src/sim`, in plain TypeScript with no React: one world object, `applyAction`, and a weekly `tick`.
 
-Everything here is demonstration data and a proposed model, not a forecast or a record of anything that happened.
+- `world/portland.ts` : neighborhoods, organizations, spaces, and projects
+- `world/generate.ts` : the seeded population and their postings
+- `match.ts` : scoring, with the reason behind each factor
+- `engine.ts` : actions and the weekly tick
+- `metrics.ts` : neighborhood stats, the cooperation graph, and circulation
+- `blue.ts` : Blue's answers
+- `assumptions.ts` : every number the model uses, with the reason for it
+- `store.ts` : the save is a seed plus a list of actions, and the world is always rebuilt from them
+
+The interface is in `src/app` (the shell, Blue's panel, shared pieces) and `src/pages`. `src/components/simulations` holds three short lessons from the first prototype.
+
+The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison. The `/inside` page walks through the architecture, the steps of a week, and the rules as written in the code, and traces one week with every formula recomputed against the engine.

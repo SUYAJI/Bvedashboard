@@ -13,10 +13,14 @@ import { PersonPage } from '../pages/Person.tsx';
 
 const PortlandPage = lazy(() => import('../pages/Portland.tsx').then((m) => ({ default: m.PortlandPage })));
 const EconomyLayout = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyLayout })));
-const EconomyOverview = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyOverview })));
+const EconomyOverview = lazy(() =>
+  import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyOverview })),
+);
 const FundPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.FundPage })));
 const CreditsPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.CreditsPage })));
-const PlacesEconomyPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.PlacesEconomyPage })));
+const PlacesEconomyPage = lazy(() =>
+  import('../pages/Economy.tsx').then((m) => ({ default: m.PlacesEconomyPage })),
+);
 const FuturesPage = lazy(() => import('../pages/Futures.tsx').then((m) => ({ default: m.FuturesPage })));
 const LessonPage = lazy(() => import('../pages/Lessons.tsx').then((m) => ({ default: m.LessonPage })));
 const ListenIndex = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenIndex })));
@@ -35,7 +39,14 @@ export const router = createBrowserRouter([
       { path: 'welcome', element: <ShowcasePage /> },
       { path: 'welcome/old', element: <WelcomePage /> },
       { path: 'arrive', element: <ArrivePage /> },
-      { path: 'portland', element: <Suspense fallback={<Loading />}><PortlandPage /></Suspense> },
+      {
+        path: 'portland',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <PortlandPage />
+          </Suspense>
+        ),
+      },
       { path: 'places', element: <PlacesPage /> },
       { path: 'places/:id', element: <PlacePage /> },
       { path: 'projects', element: <Navigate to="/places" replace /> },
@@ -43,26 +54,107 @@ export const router = createBrowserRouter([
       { path: 'people/:id', element: <PersonPage /> },
       {
         path: 'economy',
-        element: <Suspense fallback={<Loading />}><EconomyLayout /></Suspense>,
+        element: (
+          <Suspense fallback={<Loading />}>
+            <EconomyLayout />
+          </Suspense>
+        ),
         children: [
-          { index: true, element: <Suspense fallback={<Loading />}><EconomyOverview /></Suspense> },
-          { path: 'fund', element: <Suspense fallback={<Loading />}><FundPage /></Suspense> },
-          { path: 'futures', element: <Suspense fallback={<Loading />}><FuturesPage /></Suspense> },
-          { path: 'credits', element: <Suspense fallback={<Loading />}><CreditsPage /></Suspense> },
-          { path: 'places', element: <Suspense fallback={<Loading />}><PlacesEconomyPage /></Suspense> },
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<Loading />}>
+                <EconomyOverview />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'fund',
+            element: (
+              <Suspense fallback={<Loading />}>
+                <FundPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'futures',
+            element: (
+              <Suspense fallback={<Loading />}>
+                <FuturesPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'credits',
+            element: (
+              <Suspense fallback={<Loading />}>
+                <CreditsPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: 'places',
+            element: (
+              <Suspense fallback={<Loading />}>
+                <PlacesEconomyPage />
+              </Suspense>
+            ),
+          },
         ],
       },
       { path: 'exchange', element: <ExchangePage /> },
       { path: 'learn', element: <LearnPage /> },
       { path: 'learn/model', element: <ModelPage /> },
-      { path: 'learn/:id', element: <Suspense fallback={<Loading />}><LessonPage /></Suspense> },
+      {
+        path: 'learn/:id',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <LessonPage />
+          </Suspense>
+        ),
+      },
       { path: 'you', element: <YouPage /> },
-      { path: 'inside', element: <Suspense fallback={<Loading />}><InsidePage /></Suspense> },
-      { path: 'inside/demo', element: <Suspense fallback={<Loading />}><DemoPage /></Suspense> },
-      { path: 'listen', element: <Suspense fallback={<Loading />}><ListenIndex /></Suspense> },
-      { path: 'listen/:id', element: <Suspense fallback={<Loading />}><ListenPage /></Suspense> },
+      {
+        path: 'inside',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <InsidePage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'inside/demo',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <DemoPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'listen',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <ListenIndex />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'listen/:id',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <ListenPage />
+          </Suspense>
+        ),
+      },
       { path: 'journey', element: <Navigate to="/journey/winter-round" replace /> },
-      { path: 'journey/:id', element: <Suspense fallback={<Loading />}><JourneyPage /></Suspense> },
+      {
+        path: 'journey/:id',
+        element: (
+          <Suspense fallback={<Loading />}>
+            <JourneyPage />
+          </Suspense>
+        ),
+      },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

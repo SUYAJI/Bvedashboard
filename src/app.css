@@ -3,7 +3,7 @@
 @import './styles/globals.css';
 
 @theme {
-  /* Showcase palette: white, black, grey and one purposeful blue, with a single warm neutral.
+  /* Palette: white, black, gray and one purposeful blue, with a single warm neutral.
      The old token names (moss, gold, plum) are kept so every component keeps its meaning:
      moss = hours and people, gold = goods and building, plum = credits and the unknown. */
   --color-paper: #f7f7f5;
@@ -83,7 +83,7 @@
   .btn-moss { background: var(--color-moss); color: #fff; }
   .btn-moss:hover:not(:disabled) { filter: brightness(0.95); }
 
-  .chip, .chip-blue, .chip-moss, .chip-gold, .chip-plum, .chip-grey {
+  .chip, .chip-blue, .chip-moss, .chip-gold, .chip-plum, .chip-gray {
     display: inline-flex; align-items: center; border-radius: 9999px; padding: 0.125rem 0.625rem;
     font-family: var(--font-display); font-weight: 500; font-size: 0.8rem; line-height: 1.25rem; white-space: nowrap;
   }
@@ -91,7 +91,7 @@
   .chip-moss { background: var(--color-moss-tint); color: var(--color-moss); }
   .chip-gold { background: var(--color-gold-tint); color: #6b5230; }
   .chip-plum { background: var(--color-plum-tint); color: var(--color-plum); }
-  .chip-grey { background: var(--color-paper-2); color: var(--color-ink-2); }
+  .chip-gray { background: var(--color-paper-2); color: var(--color-ink-2); }
 
   .field {
     width: 100%; border-radius: var(--radius-obj); border: 1px solid var(--color-rule); background: var(--color-card);

@@ -13,24 +13,74 @@ import { MigrationNotice } from './Home.tsx';
 const WEEKS = 24;
 const WEEK_SECONDS = 4.5;
 
-const LEGEND: Array<{ swatch: string; kind: 'dot' | 'ring' | 'square' | 'half'; label: string; what: string }> = [
-  { swatch: NIGHT.lantern, kind: 'dot', label: 'A place running', what: 'brighter the closer it gets to capacity' },
-  { swatch: NIGHT.building, kind: 'ring', label: 'A stage being built', what: 'the arc fills as money and hours arrive' },
-  { swatch: NIGHT.people, kind: 'dot', label: 'A neighbour', what: 'at home in their neighbourhood; they move when they join a crew' },
+const LEGEND: Array<{
+  swatch: string;
+  kind: 'dot' | 'ring' | 'square' | 'half';
+  label: string;
+  what: string;
+}> = [
+  {
+    swatch: NIGHT.lantern,
+    kind: 'dot',
+    label: 'A place running',
+    what: 'brighter the closer it gets to capacity',
+  },
+  {
+    swatch: NIGHT.building,
+    kind: 'ring',
+    label: 'A stage being built',
+    what: 'the arc fills as money and hours arrive',
+  },
+  {
+    swatch: NIGHT.people,
+    kind: 'dot',
+    label: 'A neighbor',
+    what: 'at home in their neighborhood; they move when they join a crew',
+  },
   { swatch: NIGHT.goods, kind: 'dot', label: 'Goods', what: 'boxes of produce and supplies on the move' },
   { swatch: NIGHT.money, kind: 'dot', label: 'Money', what: 'dues, sponsorships, allocations, upkeep' },
   { swatch: NIGHT.credits, kind: 'dot', label: 'Community Credits', what: 'one an hour for crew time' },
-  { swatch: NIGHT.hearth, kind: 'half', label: 'The Cooperation Fund', what: 'the fill is its balance; it flares when a round is decided' },
+  {
+    swatch: NIGHT.hearth,
+    kind: 'half',
+    label: 'The Cooperation Fund',
+    what: 'the fill is its balance; it flares when a round is decided',
+  },
   { swatch: NIGHT.building, kind: 'square', label: 'The Storehouse', what: 'its stock level shows inside' },
 ];
 
 const DOORS = [
-  { to: '/arrive', t: 'Arrive and live there', p: 'Tell Blue your hours, skills and neighbourhood. Join a crew, give things, post needs, and let your own Portland run for as long as you like.', primary: true },
-  { to: '/inside', t: 'Inside the simulation', p: 'The architecture, the rules as written in the code, a traced week you can change, and what the model cannot establish.' },
-  { to: '/economy/futures', t: 'The futures lab', p: 'Build any allocation, run up to five futures 8 to 24 weeks ahead, and put a draft to the members of a real round.' },
-  { to: '/listen/winter-round', t: 'The listening session', p: 'A cook, a steward and a builder argue the winter round. Every figure they say is read from the scenario.' },
-  { to: '/learn', t: 'Six playable lessons', p: 'The scarcest input, hours that come back, pooling, a fund round, why credits fade, three kinds of short.' },
-  { to: '/portland', t: 'Portland, week by week', p: 'Open your own timeline to explore the neighbourhoods, flows and indicators. It starts at Week 1 when you first visit.' },
+  {
+    to: '/arrive',
+    t: 'Arrive and live there',
+    p: 'Tell Blue your hours, skills and neighborhood. Join a crew, give things, post needs, and let your own Portland run for as long as you like.',
+    primary: true,
+  },
+  {
+    to: '/inside',
+    t: 'Inside the simulation',
+    p: 'The architecture, the rules as written in the code, a traced week you can change, and what the model cannot establish.',
+  },
+  {
+    to: '/economy/futures',
+    t: 'The futures lab',
+    p: 'Build any allocation, run up to five futures 8 to 24 weeks ahead, and put a draft to the members of a real round.',
+  },
+  {
+    to: '/listen/winter-round',
+    t: 'The listening session',
+    p: 'A cook, a steward and a builder argue the winter round. Every figure they say is read from the scenario.',
+  },
+  {
+    to: '/learn',
+    t: 'Six playable lessons',
+    p: 'The scarcest input, hours that come back, pooling, a fund round, why credits fade, three kinds of short.',
+  },
+  {
+    to: '/portland',
+    t: 'Portland, week by week',
+    p: 'Open your own timeline to explore the neighborhoods, flows and indicators. It starts at Week 1 when you first visit.',
+  },
 ];
 
 export function ShowcasePage() {
@@ -63,26 +113,59 @@ export function ShowcasePage() {
           timelineLabel="Scenario playback"
           onWeek={(i) => {
             clearTimeout(endTimer.current);
-            if (i >= last) endTimer.current = window.setTimeout(() => setEnded(true), WEEK_SECONDS * 1000 + 300);
+            if (i >= last)
+              endTimer.current = window.setTimeout(() => setEnded(true), WEEK_SECONDS * 1000 + 300);
             else setEnded(false);
           }}
           overlay={
             !started ? (
               <div className="stage-title">
                 <div className="eyebrow-night">Blue Voice · a prerecorded scenario</div>
-                <h1>Portland, at night, <span>running.</span></h1>
-                <p>Over {WEEKS} weeks, a fictional Portland grows to {people} neighbours and {lastWorld.projects.length} shared places. Watch how it unfolds or try your own funding decision.</p>
+                <h1>
+                  Portland, <span>week by week.</span>
+                </h1>
+                <p>
+                  Over {WEEKS} weeks, a fictional Portland grows to {people} neighbors and{' '}
+                  {lastWorld.projects.length} shared places. Watch how it unfolds or try your own funding
+                  decision.
+                </p>
                 <div className="stage-ctas">
-                  <button className="btn-light" onClick={() => { setStarted(true); document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click(); }}>Watch the scenario</button>
-                  <a className="btn-light btn-outline" href="#round" onClick={(e) => { e.preventDefault(); tryDecision(); }}>Try one winter decision</a>
+                  <button
+                    className="btn-light"
+                    onClick={() => {
+                      setStarted(true);
+                      document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click();
+                    }}
+                  >
+                    Watch the scenario
+                  </button>
+                  <a
+                    className="btn-light btn-outline"
+                    href="#round"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      tryDecision();
+                    }}
+                  >
+                    Try one winter decision
+                  </a>
                 </div>
               </div>
             ) : ended ? (
               <div className="stage-title stage-end">
-                <div className="eyebrow-night">Week {lastWorld.week + 1} · after {WEEKS} weeks</div>
-                <h1>{running} of {lastWorld.projects.length} places running.</h1>
-                <p>That was the network left to itself, with the fund's panel deciding each round. Week 9 is where it could have gone differently.</p>
-                <a className="btn-light" href="#round">Take the winter round</a>
+                <div className="eyebrow-night">
+                  Week {lastWorld.week + 1} · after {WEEKS} weeks
+                </div>
+                <h1>
+                  {running} of {lastWorld.projects.length} places running.
+                </h1>
+                <p>
+                  That was the network left to itself, with the fund's panel deciding each round. Week 9 is
+                  where it could have gone differently.
+                </p>
+                <a className="btn-light" href="#round">
+                  Take the winter round
+                </a>
               </div>
             ) : null
           }
@@ -104,13 +187,17 @@ export function ShowcasePage() {
       <section className="doors" aria-labelledby="doors-title">
         <div className="doors-inner">
           <div className="eyebrow-night">Act III · go deeper</div>
-          <h2 id="doors-title">The stage is the surface. <span>Everything under it is open.</span></h2>
+          <h2 id="doors-title">
+            The stage is the surface. <span>Everything under it is open.</span>
+          </h2>
           <div className="doors-grid">
             {DOORS.map((d) => (
               <Link key={d.to} to={d.to} className={`door ${d.primary ? 'is-primary' : ''}`}>
                 <span className="door-title">{d.t}</span>
                 <span className="door-text">{d.p}</span>
-                <span className="door-arrow" aria-hidden>→</span>
+                <span className="door-arrow" aria-hidden>
+                  →
+                </span>
               </Link>
             ))}
           </div>
@@ -119,7 +206,11 @@ export function ShowcasePage() {
 
       <footer className="provenance">
         <p>
-          Blue Voice Enterprises and the CACOON concept are Michkael Baker’s, from a 2018 brief for a community platform with a guide called Blue. This simulation is a 2026 design proposal by Sky Fuzell Casey that gives that idea a working, inspectable form. HAUS, the idea of reusing houses and spaces as connected places to live, work and share, is Sky’s own proposal. Open Kitchen and the Storehouse are historical community-building ideas. Portland here is invented, so are its neighbours, and every number is simulated. None of the rules are reconstructions of anyone’s historical formulas, and none of the money is real.
+          Blue Voice Enterprises and the CACOON concept are Michkael Baker’s, from a 2018 brief for a
+          community platform with a guide called Blue. I built this simulation to give that idea a working
+          form you can look inside. HAUS, reusing houses and spaces as connected places to live, work, and
+          share, is my own idea. Open Kitchen and the Storehouse come from older community-building
+          traditions. This Portland and its neighbors are invented, and every number is simulated.
         </p>
       </footer>
     </div>

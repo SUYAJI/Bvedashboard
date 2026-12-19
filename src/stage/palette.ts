@@ -1,4 +1,4 @@
-// The night model's colours. Warm light for people and places, cool light for
+// The night model's colors. Warm light for people and places, cool light for
 // the institutions, one blue for credits and Blue. Saturation stays moderate so
 // the stage reads as a lit model, not a neon board.
 export const NIGHT = {

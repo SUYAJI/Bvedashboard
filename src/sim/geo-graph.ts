@@ -1,10 +1,10 @@
-// Neighbourhood adjacency distances.
+// Neighborhood adjacency distances.
 
 import type { World, Id } from './types.ts';
 
 const cache = new WeakMap<object, Map<string, number>>();
 
-/** Steps between two neighbourhoods on the adjacency graph (0 = same). */
+/** Steps between two neighborhoods on the adjacency graph (0 = same). */
 export function hops(w: World, a: Id, b: Id): number {
   if (a === b) return 0;
   let m = cache.get(w.neighborhoods);

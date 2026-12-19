@@ -5,15 +5,48 @@ import { CATEGORY_LABEL } from '../sim/world/portland.ts';
 import { TRUST_LABEL, type TrustLevel } from '../sim/trust.ts';
 import { VIS_LABEL } from '../sim/visibility.ts';
 
-export function Orb({ size = 40, live = true, thinking = false, className = '' }: { size?: number; live?: boolean; thinking?: boolean; className?: string }) {
-  return <span aria-hidden className={`orb inline-block shrink-0 ${thinking ? 'orb-thinking' : live ? 'orb-live' : ''} ${className}`} style={{ width: size, height: size }} />;
+export function Orb({
+  size = 40,
+  live = true,
+  thinking = false,
+  className = '',
+}: {
+  size?: number;
+  live?: boolean;
+  thinking?: boolean;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={`orb inline-block shrink-0 ${thinking ? 'orb-thinking' : live ? 'orb-live' : ''} ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
 }
 
-export function Meter({ value, tone = 'moss', label, thin = false }: { value: number; tone?: 'moss' | 'blue' | 'gold' | 'plum' | 'ink'; label?: string; thin?: boolean }) {
+export function Meter({
+  value,
+  tone = 'moss',
+  label,
+  thin = false,
+}: {
+  value: number;
+  tone?: 'moss' | 'blue' | 'gold' | 'plum' | 'ink';
+  label?: string;
+  thin?: boolean;
+}) {
   const v = Math.max(0, Math.min(1, value));
   const bg = { moss: 'bg-moss', blue: 'bg-blue', gold: 'bg-gold', plum: 'bg-plum', ink: 'bg-ink-2' }[tone];
   return (
-    <div className={`meter ${thin ? 'meter-thin' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)} aria-label={label}>
+    <div
+      className={`meter ${thin ? 'meter-thin' : ''}`}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(v * 100)}
+      aria-label={label}
+    >
       <i className={bg} style={{ width: `${v * 100}%` }} />
     </div>
   );
@@ -23,21 +56,49 @@ export const pct = (x: number) => `${Math.round(x * 100)}%`;
 export const money = (n: number) => `$${Math.round(n).toLocaleString()}`;
 
 const CAT_TONE: Record<Category, string> = {
-  food: 'chip-moss', housing: 'chip-plum', repair: 'chip-gold', care: 'chip-plum', learning: 'chip-blue', arts: 'chip-blue',
-  land: 'chip-moss', tech: 'chip-blue', mobility: 'chip-gold', wellness: 'chip-plum', organizing: 'chip-grey',
+  food: 'chip-moss',
+  housing: 'chip-plum',
+  repair: 'chip-gold',
+  care: 'chip-plum',
+  learning: 'chip-blue',
+  arts: 'chip-blue',
+  land: 'chip-moss',
+  tech: 'chip-blue',
+  mobility: 'chip-gold',
+  wellness: 'chip-plum',
+  organizing: 'chip-grey',
 };
 export function CategoryChip({ category }: { category: Category }) {
   return <span className={CAT_TONE[category]}>{CATEGORY_LABEL[category]}</span>;
 }
 
-const STAGE_LABEL: Record<ProjectStage, string> = { building: 'Building', operating: 'Running', paused: 'Paused', complete: 'Complete' };
+const STAGE_LABEL: Record<ProjectStage, string> = {
+  building: 'Building',
+  operating: 'Running',
+  paused: 'Paused',
+  complete: 'Complete',
+};
 export function StageChip({ stage }: { stage: ProjectStage }) {
-  const tone = stage === 'operating' ? 'chip-moss' : stage === 'paused' ? 'chip-plum' : stage === 'complete' ? 'chip-grey' : 'chip-gold';
+  const tone =
+    stage === 'operating'
+      ? 'chip-moss'
+      : stage === 'paused'
+        ? 'chip-plum'
+        : stage === 'complete'
+          ? 'chip-grey'
+          : 'chip-gold';
   return <span className={tone}>{STAGE_LABEL[stage]}</span>;
 }
 
 export function TrustBadge({ level }: { level: TrustLevel }) {
-  const tone = level === 'steward' ? 'chip-moss' : level === 'trusted' ? 'chip-blue' : level === 'known' ? 'chip-grey' : 'chip-gold';
+  const tone =
+    level === 'steward'
+      ? 'chip-moss'
+      : level === 'trusted'
+        ? 'chip-blue'
+        : level === 'known'
+          ? 'chip-grey'
+          : 'chip-gold';
   return <span className={tone}>{TRUST_LABEL[level]}</span>;
 }
 
@@ -51,7 +112,13 @@ export function hoodName(w: World, id: Id) {
 }
 export function actorName(w: World, id: Id) {
   if (w.player?.personId === id) return 'You';
-  return w.people.find((p) => p.id === id)?.name ?? w.orgs.find((o) => o.id === id)?.name ?? w.projects.find((p) => p.id === id)?.name ?? w.neighborhoods.find((n) => n.id === id)?.name ?? 'Someone';
+  return (
+    w.people.find((p) => p.id === id)?.name ??
+    w.orgs.find((o) => o.id === id)?.name ??
+    w.projects.find((p) => p.id === id)?.name ??
+    w.neighborhoods.find((n) => n.id === id)?.name ??
+    'Someone'
+  );
 }
 export function actorLink(w: World, id: Id): string | null {
   if (w.people.some((p) => p.id === id)) return `/people/${id}`;
@@ -77,14 +144,33 @@ export function avatarTone(id: string) {
   return { bg: AV_TONES[i], ink: AV_INK[i] };
 }
 
-export function Avatar({ w, id, size = 28, you = false, link = true }: { w: World; id: Id; size?: number; you?: boolean; link?: boolean }) {
+export function Avatar({
+  w,
+  id,
+  size = 28,
+  you = false,
+  link = true,
+}: {
+  w: World;
+  id: Id;
+  size?: number;
+  you?: boolean;
+  link?: boolean;
+}) {
   const name = w.people.find((p) => p.id === id)?.name ?? actorName(w, id);
   const isYou = you || w.player?.personId === id;
   const tone = avatarTone(id);
   const el = (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full font-display font-semibold"
-      style={{ width: size, height: size, background: isYou ? 'var(--color-blue)' : tone.bg, color: isYou ? '#fff' : tone.ink, fontSize: Math.max(10, size * 0.38), boxShadow: '0 0 0 2px var(--color-paper)' }}
+      style={{
+        width: size,
+        height: size,
+        background: isYou ? 'var(--color-blue)' : tone.bg,
+        color: isYou ? '#fff' : tone.ink,
+        fontSize: Math.max(10, size * 0.38),
+        boxShadow: '0 0 0 2px var(--color-paper)',
+      }}
       title={isYou ? 'You' : name}
       aria-label={isYou ? 'You' : name}
     >
@@ -92,10 +178,26 @@ export function Avatar({ w, id, size = 28, you = false, link = true }: { w: Worl
     </span>
   );
   const href = link ? actorLink(w, id) : null;
-  return href ? <Link to={href} className="rounded-full">{el}</Link> : el;
+  return href ? (
+    <Link to={href} className="rounded-full">
+      {el}
+    </Link>
+  ) : (
+    el
+  );
 }
 
-export function AvatarStack({ w, ids, max = 6, size = 26 }: { w: World; ids: Id[]; max?: number; size?: number }) {
+export function AvatarStack({
+  w,
+  ids,
+  max = 6,
+  size = 26,
+}: {
+  w: World;
+  ids: Id[];
+  max?: number;
+  size?: number;
+}) {
   const shown = ids.slice(0, max);
   return (
     <span className="inline-flex items-center">
@@ -126,7 +228,17 @@ export function Factors({ match }: { match: Match }) {
   );
 }
 
-export function Empty({ title, children, to, cta }: { title: string; children?: ReactNode; to?: string; cta?: string }) {
+export function Empty({
+  title,
+  children,
+  to,
+  cta,
+}: {
+  title: string;
+  children?: ReactNode;
+  to?: string;
+  cta?: string;
+}) {
   return (
     <div className="rounded-[var(--radius-panel)] border border-dashed border-rule p-5 text-ink-2">
       <div className="font-display font-semibold text-ink">{title}</div>
@@ -140,7 +252,19 @@ export function Empty({ title, children, to, cta }: { title: string; children?: 
   );
 }
 
-export function Section({ title, aside, children, id, lead }: { title: string; aside?: ReactNode; children: ReactNode; id?: string; lead?: ReactNode }) {
+export function Section({
+  title,
+  aside,
+  children,
+  id,
+  lead,
+}: {
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+  id?: string;
+  lead?: ReactNode;
+}) {
   return (
     <section id={id} className="mt-12 first:mt-0 scroll-mt-20">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
@@ -164,14 +288,40 @@ export function Stat({ value, label, hint }: { value: ReactNode; label: string; 
 }
 
 /** A small line chart for indicator history. */
-export function Spark({ values, w = 120, h = 28, tone = '#3d4a46', max = 1 }: { values: number[]; w?: number; h?: number; tone?: string; max?: number }) {
+export function Spark({
+  values,
+  w = 120,
+  h = 28,
+  tone = '#3d4a46',
+  max = 1,
+}: {
+  values: number[];
+  w?: number;
+  h?: number;
+  tone?: string;
+  max?: number;
+}) {
   if (values.length < 2) return <svg width={w} height={h} aria-hidden />;
   const step = w / (values.length - 1);
-  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (Math.min(max, v) / max) * (h - 4)).toFixed(1)}`).join(' ');
+  const pts = values
+    .map((v, i) => `${(i * step).toFixed(1)},${(h - 2 - (Math.min(max, v) / max) * (h - 4)).toFixed(1)}`)
+    .join(' ');
   return (
     <svg width={w} height={h} aria-hidden className="overflow-visible">
-      <polyline points={pts} fill="none" stroke={tone} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={(values.length - 1) * step} cy={h - 2 - (Math.min(max, values[values.length - 1]) / max) * (h - 4)} r="2.4" fill={tone} />
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={tone}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      <circle
+        cx={(values.length - 1) * step}
+        cy={h - 2 - (Math.min(max, values[values.length - 1]) / max) * (h - 4)}
+        r="2.4"
+        fill={tone}
+      />
     </svg>
   );
 }

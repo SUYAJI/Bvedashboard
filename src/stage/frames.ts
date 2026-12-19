@@ -47,7 +47,11 @@ export function replayFrames(seed: number, actions: Action[]): Frames {
 }
 
 /** A future from a base world: the same runFuture the futures lab uses, keeping a clone per week. */
-export function futureFrames(base: World, spec: FutureSpec, weeks: number): { frames: Frames; result: FutureResult } {
+export function futureFrames(
+  base: World,
+  spec: FutureSpec,
+  weeks: number,
+): { frames: Frames; result: FutureResult } {
   const worlds: World[] = [base];
   const result = runFuture(base, spec, weeks, (w) => worlds.push(structuredClone(w)));
   return { frames: { worlds, label: spec.label }, result };

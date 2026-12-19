@@ -58,7 +58,8 @@ export interface Pod {
   meets: string;
 }
 
-export type SpaceKind = 'house' | 'kitchen' | 'hall' | 'workshop' | 'garden' | 'storefront' | 'studio' | 'clinic' | 'storehouse';
+export type SpaceKind =
+  'house' | 'kitchen' | 'hall' | 'workshop' | 'garden' | 'storefront' | 'studio' | 'clinic' | 'storehouse';
 
 export interface Space {
   id: Id;
@@ -168,7 +169,7 @@ export interface Phase {
   label: string;
   summary: string;
   requirements: Requirement[];
-  /** Labour hours needed to finish this phase. Crew commitments supply them weekly. */
+  /** Labor hours needed to finish this phase. Crew commitments supply them weekly. */
   workNeeded: number;
   workDone: number;
   status: 'locked' | 'open' | 'done';
@@ -202,7 +203,7 @@ export interface Operation {
   income?: { perUnit: number; label: string };
   /** Rent per occupied room per week (HAUS). */
   rent?: number;
-  /** What the owning organisation puts in every week. */
+  /** What the owning organization puts in every week. */
   sponsor?: number;
   /** Condition lost per week of running at full output. */
   wear: number;
@@ -317,7 +318,7 @@ export interface Agreement {
   item?: ItemKey;
   week: number;
   dueWeek: number;
-  status: 'agreed' | 'completed' | 'cancelled';
+  status: 'agreed' | 'completed' | 'canceled';
   category: Category;
   /** Community Credits the receiver paid the provider when it completed. */
   credits?: number;
@@ -348,7 +349,8 @@ export interface Vouch {
   context: string;
 }
 
-export type EventKind = 'workshop' | 'open-kitchen' | 'listening-session' | 'work-party' | 'repair-cafe' | 'class';
+export type EventKind =
+  'workshop' | 'open-kitchen' | 'listening-session' | 'work-party' | 'repair-cafe' | 'class';
 
 export interface CommunityEvent {
   id: Id;
@@ -448,10 +450,29 @@ export interface Snapshot {
 export type AccountCategory = 'money' | 'credits';
 export type EntryKind =
   // money (simulated dollars)
-  | 'seed' | 'dues' | 'contribution' | 'pledge' | 'sponsor' | 'income' | 'rent' | 'allocation' | 'match' | 'surplus'
-  | 'build-spend' | 'upkeep' | 'repair' | 'purchase' | 'arrears'
+  | 'seed'
+  | 'dues'
+  | 'contribution'
+  | 'pledge'
+  | 'sponsor'
+  | 'income'
+  | 'rent'
+  | 'allocation'
+  | 'match'
+  | 'surplus'
+  | 'build-spend'
+  | 'upkeep'
+  | 'repair'
+  | 'purchase'
+  | 'arrears'
   // credits
-  | 'earned' | 'recycled' | 'redeemed' | 'retired' | 'swap' | 'gift' | 'expired';
+  | 'earned'
+  | 'recycled'
+  | 'redeemed'
+  | 'retired'
+  | 'swap'
+  | 'gift'
+  | 'expired';
 
 export interface Entry {
   week: number;
@@ -511,7 +532,7 @@ export interface FundRound {
 
 export interface FundState {
   rounds: FundRound[];
-  /** Dollars set aside by the last round to match neighbours' pledges. */
+  /** Dollars set aside by the last round to match neighbors' pledges. */
   matchPool: number;
   matched: number;
   /** Cumulative dollars allocated per project. */
@@ -605,25 +626,94 @@ export interface PostAction {
   item?: ItemKey;
   schedule?: Schedule[];
 }
-export interface WithdrawPostingAction { type: 'withdraw-posting'; postingId: Id }
-export interface CommitAction { type: 'commit'; projectId: Id; requirementId: Id; amount: number }
-export interface PledgeAction { type: 'pledge'; projectId: Id; requirementId: Id; dollars: number }
-export interface ExchangeAction { type: 'exchange'; offerId: Id; needId: Id }
-export interface RespondAction { type: 'respond'; proposalId: Id; accept: boolean }
-export interface DepositAction { type: 'deposit'; item: ItemKey; qty: number; toId: Id }
-export interface VouchAction { type: 'vouch'; personId: Id }
-export interface JoinEventAction { type: 'join-event'; eventId: Id }
-export interface AdvanceAction { type: 'advance-week' }
-export interface PermissionAction { type: 'set-permission'; field: keyof Permissions; level: Visibility }
-export interface ArchetypeAction { type: 'set-archetype'; archetype: string }
-export interface WithdrawAction { type: 'withdraw'; commitmentId: Id }
-export interface RedeemAction { type: 'redeem'; projectId: Id; offerKey: string }
-export interface GiveCreditsAction { type: 'give-credits'; personId: Id; credits: number }
-export interface FundContributeAction { type: 'fund-contribute'; dollars: number }
-export interface SetDuesAction { type: 'set-dues'; dollars: number }
-export interface FundDraftAction { type: 'fund-draft'; round: number; lines: Record<Id, number> | null }
-export interface SetPolicyAction { type: 'set-policy'; policy: Partial<Policy> }
-export interface ForceDraftAction { type: 'force-draft'; round: number; lines: Record<Id, number> }
+export interface WithdrawPostingAction {
+  type: 'withdraw-posting';
+  postingId: Id;
+}
+export interface CommitAction {
+  type: 'commit';
+  projectId: Id;
+  requirementId: Id;
+  amount: number;
+}
+export interface PledgeAction {
+  type: 'pledge';
+  projectId: Id;
+  requirementId: Id;
+  dollars: number;
+}
+export interface ExchangeAction {
+  type: 'exchange';
+  offerId: Id;
+  needId: Id;
+}
+export interface RespondAction {
+  type: 'respond';
+  proposalId: Id;
+  accept: boolean;
+}
+export interface DepositAction {
+  type: 'deposit';
+  item: ItemKey;
+  qty: number;
+  toId: Id;
+}
+export interface VouchAction {
+  type: 'vouch';
+  personId: Id;
+}
+export interface JoinEventAction {
+  type: 'join-event';
+  eventId: Id;
+}
+export interface AdvanceAction {
+  type: 'advance-week';
+}
+export interface PermissionAction {
+  type: 'set-permission';
+  field: keyof Permissions;
+  level: Visibility;
+}
+export interface ArchetypeAction {
+  type: 'set-archetype';
+  archetype: string;
+}
+export interface WithdrawAction {
+  type: 'withdraw';
+  commitmentId: Id;
+}
+export interface RedeemAction {
+  type: 'redeem';
+  projectId: Id;
+  offerKey: string;
+}
+export interface GiveCreditsAction {
+  type: 'give-credits';
+  personId: Id;
+  credits: number;
+}
+export interface FundContributeAction {
+  type: 'fund-contribute';
+  dollars: number;
+}
+export interface SetDuesAction {
+  type: 'set-dues';
+  dollars: number;
+}
+export interface FundDraftAction {
+  type: 'fund-draft';
+  round: number;
+  lines: Record<Id, number> | null;
+}
+export interface SetPolicyAction {
+  type: 'set-policy';
+  policy: Partial<Policy>;
+}
+export interface ForceDraftAction {
+  type: 'force-draft';
+  round: number;
+  lines: Record<Id, number>;
+}
 
 export type Action =
   | ArriveAction

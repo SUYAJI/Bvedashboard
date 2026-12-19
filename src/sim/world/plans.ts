@@ -114,7 +114,7 @@ export const PLANS: Record<string, Plan> = {
     title: 'Oaks Bottom riverbank',
     zones: [
       { id: 'river', label: 'Willamette', kind: 'water', x: 2, y: 2, w: 96, h: 16 },
-      { id: 'bank', label: 'The bank, 300 metres', kind: 'outdoor', x: 2, y: 20, w: 96, h: 28 },
+      { id: 'bank', label: 'The bank, 300 meters', kind: 'outdoor', x: 2, y: 20, w: 96, h: 28 },
       { id: 'path', label: 'Trail and truck access', kind: 'outdoor', x: 2, y: 50, w: 96, h: 12 },
     ],
   },

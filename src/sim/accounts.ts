@@ -29,9 +29,21 @@ export function floorOf(w: World, cat: AccountCategory, id: Id, creditLine: numb
 }
 
 /** The group an account belongs to in the circulation views. */
-export function groupOf(w: World, id: Id, cat: AccountCategory | 'goods' | 'hours', kind?: EntryKind | string): string {
+export function groupOf(
+  w: World,
+  id: Id,
+  cat: AccountCategory | 'goods' | 'hours',
+  kind?: EntryKind | string,
+): string {
   if (id === EXT) {
-    if (kind === 'upkeep' || kind === 'build-spend' || kind === 'repair' || kind === 'purchase' || kind === 'arrears') return 'end:outside';
+    if (
+      kind === 'upkeep' ||
+      kind === 'build-spend' ||
+      kind === 'repair' ||
+      kind === 'purchase' ||
+      kind === 'arrears'
+    )
+      return 'end:outside';
     if (kind === 'income' || kind === 'rent') return 'src:users';
     if (kind === 'sponsor') return 'src:orgs';
     if (kind === 'bought') return 'src:bought';
@@ -60,7 +72,13 @@ export function endGroup(g: string): string {
   return g.startsWith('hood:') || g === 'commons' ? `end:${g}` : g;
 }
 
-export function link(w: World, cat: AccountCategory | 'goods' | 'hours', from: string, to: string, amount: number) {
+export function link(
+  w: World,
+  cat: AccountCategory | 'goods' | 'hours',
+  from: string,
+  to: string,
+  amount: number,
+) {
   if (!(amount > 0) || from === to) return;
   const wk = (w.links[w.week] ??= {});
   const key = `${cat}|${from}|${to}`;
@@ -79,7 +97,15 @@ export interface PostOpts {
  * Move `amount` from one account to another. Refuses (returns 0) rather than
  * overdraw an account that may not go negative. Returns the amount moved.
  */
-export function post(w: World, cat: AccountCategory, from: Id, to: Id, amount: number, kind: EntryKind, opts: PostOpts): number {
+export function post(
+  w: World,
+  cat: AccountCategory,
+  from: Id,
+  to: Id,
+  amount: number,
+  kind: EntryKind,
+  opts: PostOpts,
+): number {
   const amt = round2(amount);
   if (!(amt > 0) || from === to) return 0;
   const book = cat === 'money' ? w.money : w.credits;
@@ -87,7 +113,8 @@ export function post(w: World, cat: AccountCategory, from: Id, to: Id, amount: n
   if ((book[from] ?? 0) - amt < floor - 1e-9) return 0;
   book[from] = round2((book[from] ?? 0) - amt);
   book[to] = round2((book[to] ?? 0) + amt);
-  if (opts.record !== false) w.journal.push({ week: w.week, cat, from, to, amount: amt, kind, by: opts.by, memo: opts.memo });
+  if (opts.record !== false)
+    w.journal.push({ week: w.week, cat, from, to, amount: amt, kind, by: opts.by, memo: opts.memo });
   const byPerson = opts.by ? w.people.find((p) => p.id === opts.by) : undefined;
   const fromG = from === EXT && byPerson ? `hood:${byPerson.neighborhoodId}` : groupOf(w, from, cat, kind);
   const toG = groupOf(w, to, cat, kind);
@@ -110,22 +137,26 @@ export function goodsDestroyed(w: World, item: ItemKey, qty: number) {
 
 export function totalStock(w: World): Stock {
   const out: Stock = {};
-  for (const s of Object.values(w.stock)) for (const [k, q] of Object.entries(s)) out[k as ItemKey] = round2((out[k as ItemKey] ?? 0) + (q ?? 0));
+  for (const s of Object.values(w.stock))
+    for (const [k, q] of Object.entries(s)) out[k as ItemKey] = round2((out[k as ItemKey] ?? 0) + (q ?? 0));
   return out;
 }
 
 /** Items committed to building requirements leave stock but are not destroyed until the stage is built; count them. */
 export function goodsInRequirements(w: World): Stock {
   const out: Stock = {};
-  for (const p of w.projects) for (const ph of p.phases) {
-    if (ph.status === 'done') continue;
-    for (const r of ph.requirements) if (r.kind === 'item' && r.item) out[r.item] = round2((out[r.item] ?? 0) + r.committed);
-  }
+  for (const p of w.projects)
+    for (const ph of p.phases) {
+      if (ph.status === 'done') continue;
+      for (const r of ph.requirements)
+        if (r.kind === 'item' && r.item) out[r.item] = round2((out[r.item] ?? 0) + r.committed);
+    }
   return out;
 }
 
 export function pruneJournal(w: World) {
   const keepFrom = w.week - 13;
-  if (w.journal.length && w.journal[0].week < keepFrom) w.journal = w.journal.filter((e) => e.week >= keepFrom);
+  if (w.journal.length && w.journal[0].week < keepFrom)
+    w.journal = w.journal.filter((e) => e.week >= keepFrom);
   for (const k of Object.keys(w.links)) if (Number(k) < w.week - 13) delete w.links[Number(k)];
 }

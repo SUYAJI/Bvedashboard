@@ -4,12 +4,22 @@
 import type { World, Id, Posting, Person, Visibility } from './types.ts';
 import { coworkers } from './trust.ts';
 
-export const VIS_LABEL: Record<Visibility, string> = { me: 'Only me', pod: 'My pod', network: 'The whole network' };
+export const VIS_LABEL: Record<Visibility, string> = {
+  me: 'Only me',
+  pod: 'My pod',
+  network: 'The whole network',
+};
 
 /** Was this posting raised aloud at a listening session the viewer attended, in the last two weeks? */
 export function heardAtSession(w: World, posting: Posting, viewerId: Id): boolean {
   if (posting.raisedWeek === undefined || w.week - posting.raisedWeek > 2) return false;
-  return w.events.some((e) => e.kind === 'listening-session' && e.week === posting.raisedWeek && e.attendees.includes(viewerId) && e.attendees.includes(posting.ownerId));
+  return w.events.some(
+    (e) =>
+      e.kind === 'listening-session' &&
+      e.week === posting.raisedWeek &&
+      e.attendees.includes(viewerId) &&
+      e.attendees.includes(posting.ownerId),
+  );
 }
 
 export function personById(w: World, id: Id): Person | undefined {
@@ -29,7 +39,7 @@ export function canSeePosting(w: World, posting: Posting, viewerId: Id): boolean
   return heardAtSession(w, posting, viewerId);
 }
 
-/** Can a place (a project or organisation based in a neighbourhood) see this need? Places belong to the pod where they stand. */
+/** Can a place (a project or organization based in a neighborhood) see this need? Places belong to the pod where they stand. */
 export function placeCanSee(w: World, posting: Posting, neighborhoodId: Id): boolean {
   if (posting.visibility === 'network') return true;
   if (posting.visibility === 'me') return false;
@@ -64,12 +74,20 @@ export function canReachPlayer(w: World, posting: Posting, responderId: Id): { o
   if (vis === 'me') return { ok: false, why: 'only you can see it' };
   if (vis === 'pod' && !samePod && !heard) return { ok: false, why: 'they are outside your pod' };
   // Location: people who cannot tell where you are do not approach you, unless they already know you.
-  if (perms.location === 'me' && !known && !heard) return { ok: false, why: 'your neighbourhood is hidden' };
-  if (perms.location === 'pod' && !samePod && !known && !heard) return { ok: false, why: 'your neighbourhood is visible only to your pod' };
-  return { ok: true, why: heard ? 'heard you at the listening session' : samePod ? 'in your pod' : 'can see it across the network' };
+  if (perms.location === 'me' && !known && !heard) return { ok: false, why: 'your neighborhood is hidden' };
+  if (perms.location === 'pod' && !samePod && !known && !heard)
+    return { ok: false, why: 'your neighborhood is visible only to your pod' };
+  return {
+    ok: true,
+    why: heard
+      ? 'heard you at the listening session'
+      : samePod
+        ? 'in your pod'
+        : 'can see it across the network',
+  };
 }
 
-/** Can a project organiser see the player's skills well enough to invite them? */
+/** Can a project organizer see the player's skills well enough to invite them? */
 export function canInvitePlayer(w: World, projectNeighborhoodId: Id): boolean {
   if (!w.player) return false;
   const me = personById(w, w.player.personId)!;
@@ -83,5 +101,7 @@ export function canInvitePlayer(w: World, projectNeighborhoodId: Id): boolean {
 export function hiddenFromPlayer(w: World): { postings: Posting[] } {
   if (!w.player) return { postings: [] };
   const me = w.player.personId;
-  return { postings: w.postings.filter((p) => p.status === 'open' && p.ownerId !== me && !canSeePosting(w, p, me)) };
+  return {
+    postings: w.postings.filter((p) => p.status === 'open' && p.ownerId !== me && !canSeePosting(w, p, me)),
+  };
 }

@@ -13,10 +13,11 @@ export function phaseIndex(p: Project): number {
   return i < 0 ? p.phases.length : i;
 }
 
-/** Share of a phase done: items, funding and labour weighted equally across what it asks for. */
+/** Share of a phase done: items, funding and labor weighted equally across what it asks for. */
 export function phaseProgress(ph: Phase): number {
   const parts: number[] = [];
-  for (const r of ph.requirements) if (r.kind !== 'crew') parts.push(Math.min(1, r.committed / Math.max(1, r.needed)));
+  for (const r of ph.requirements)
+    if (r.kind !== 'crew') parts.push(Math.min(1, r.committed / Math.max(1, r.needed)));
   if (ph.workNeeded > 0) parts.push(Math.min(1, ph.workDone / ph.workNeeded));
   if (!parts.length) return ph.status === 'done' ? 1 : 0;
   return parts.reduce((a, b) => a + b, 0) / parts.length;
@@ -44,8 +45,12 @@ export function openRequirements(p: Project): Array<{ req: Requirement; phase?: 
   return out;
 }
 
-export function findRequirement(p: Project, reqId: Id): { req: Requirement; phase?: Phase; ops: boolean } | undefined {
-  for (const ph of p.phases) for (const r of ph.requirements) if (r.id === reqId) return { req: r, phase: ph, ops: false };
+export function findRequirement(
+  p: Project,
+  reqId: Id,
+): { req: Requirement; phase?: Phase; ops: boolean } | undefined {
+  for (const ph of p.phases)
+    for (const r of ph.requirements) if (r.id === reqId) return { req: r, phase: ph, ops: false };
   for (const r of p.operation.crew) if (r.id === reqId) return { req: r, ops: true };
   return undefined;
 }
@@ -87,8 +92,14 @@ export function zoneViews(w: World, spaceId: Id): ZoneView[] {
     if (phase && phase.status !== 'done') {
       v.state = phase.status === 'open' ? 'building' : 'unbuilt';
       v.level = phase.status === 'open' ? phaseProgress(phase) : 0;
-      v.note = phase.status === 'open' ? `${phase.label}: ${Math.round(phaseProgress(phase) * 100)}%` : `Waits for ${phase.label.toLowerCase()}`;
-      v.people = phase.status === 'open' ? [...new Set(phase.requirements.filter((r) => r.kind === 'crew').flatMap((r) => r.contributors))] : [];
+      v.note =
+        phase.status === 'open'
+          ? `${phase.label}: ${Math.round(phaseProgress(phase) * 100)}%`
+          : `Waits for ${phase.label.toLowerCase()}`;
+      v.people =
+        phase.status === 'open'
+          ? [...new Set(phase.requirements.filter((r) => r.kind === 'crew').flatMap((r) => r.contributors))]
+          : [];
       return v;
     }
     // Built. If running, how well staffed and supplied is this zone?
@@ -100,20 +111,46 @@ export function zoneViews(w: World, spaceId: Id): ZoneView[] {
       const plan2 = plan.zones.filter((x) => x.bed);
       const idx = plan2.findIndex((x) => x.id === z.id);
       const res = residents[idx];
-      if (p.stage === 'operating' && res) return { ...v, state: 'running', level: 1, resident: res.personId, people: [res.personId], note: 'Lived in' };
-      return { ...v, state: p.stage === 'operating' ? 'idle' : 'built', level: 0.5, note: p.stage === 'operating' ? 'Ready, empty' : 'Ready' };
+      if (p.stage === 'operating' && res)
+        return {
+          ...v,
+          state: 'running',
+          level: 1,
+          resident: res.personId,
+          people: [res.personId],
+          note: 'Lived in',
+        };
+      return {
+        ...v,
+        state: p.stage === 'operating' ? 'idle' : 'built',
+        level: 0.5,
+        note: p.stage === 'operating' ? 'Ready, empty' : 'Ready',
+      };
     }
     if (p.stage !== 'operating' && p.stage !== 'paused') {
-      const staffed = crew.length ? Math.min(1, crew.reduce((s, r) => s + r.committed / r.needed, 0) / crew.length) : 1;
-      return { ...v, state: 'built', level: staffed, note: crew.length ? `Crew signed up: ${Math.round(staffed * 100)}%` : 'Ready' };
+      const staffed = crew.length
+        ? Math.min(1, crew.reduce((s, r) => s + r.committed / r.needed, 0) / crew.length)
+        : 1;
+      return {
+        ...v,
+        state: 'built',
+        level: staffed,
+        note: crew.length ? `Crew signed up: ${Math.round(staffed * 100)}%` : 'Ready',
+      };
     }
     const out = lastOutput(p);
     const ratios = [
       ...crew.map((r) => Math.min(1, r.committed / r.needed)),
       ...sup.map((s) => out?.ratios.find((x) => x.key === `supply:${s.item}`)?.ratio ?? 0),
     ];
-    if (!ratios.length) return { ...v, state: p.stage === 'paused' ? 'idle' : 'running', level: out?.fraction ?? 1, note: '' };
+    if (!ratios.length)
+      return { ...v, state: p.stage === 'paused' ? 'idle' : 'running', level: out?.fraction ?? 1, note: '' };
     const lvl = Math.min(...ratios);
-    return { ...v, state: lvl >= 0.75 ? 'running' : 'short', level: lvl, note: lvl >= 0.75 ? 'Working' : `Short: ${Math.round(lvl * 100)}%` };
+    return {
+      ...v,
+      state: lvl >= 0.75 ? 'running' : 'short',
+      level: lvl,
+      note: lvl >= 0.75 ? 'Working' : `Short: ${Math.round(lvl * 100)}%`,
+    };
   });
 }
