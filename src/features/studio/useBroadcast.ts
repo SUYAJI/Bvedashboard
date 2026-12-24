@@ -3,10 +3,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { sound } from '../../lib/sound.ts';
 import { useClock } from '../../lib/useClock.ts';
-import { saveSession } from '../../show/member.ts';
+import { reward, saveSession } from '../../show/member.ts';
 import type { RoleId } from '../blueprint/roles.ts';
 import { openAsk, viewAt, type Action } from './broadcast.ts';
 import type { AskId, Signal } from './episode.ts';
+import { ANSWER_REWARD } from './project.ts';
 
 function startTime(): number {
   const t = Number(new URLSearchParams(window.location.search).get('t'));
@@ -25,6 +26,7 @@ export function useBroadcast(role: RoleId) {
     (ask: AskId, text: string) => {
       setActions((prev) => [...prev, { kind: 'answer', at: now(), ask, text }]);
       saveSession({ [ask]: text });
+      reward(`studio:${ask}`, ANSWER_REWARD);
       sound.chord([0, 2, 4]);
     },
     [now],

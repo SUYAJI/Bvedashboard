@@ -1,0 +1,27 @@
+.cc-orb {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.9) 0 4%, transparent 14%),
+    radial-gradient(circle at 50% 50%, #ffffff 0 5%, #7fe3ff 22%, #2e7dff 52%, #161bd0 86%);
+}
+
+.cc-orb.is-live {
+  background: none;
+}
+
+.cc-orb canvas {
+  position: absolute;
+  /* The ball fills a little less than the canvas, so the canvas is drawn larger than its box. */
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  opacity: 0;
+}
+
+.cc-orb.is-live canvas {
+  opacity: 1;
+}

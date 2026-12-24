@@ -1,26 +1,22 @@
-// The picture: four studio cameras cut by the script, with the live badge, the speaker's name,
-// captions and the room's signals drawn over it. Only the camera on air plays; the next one is
-// loaded just before its cut.
+// The picture: four studio cameras cut by the script, filling the screen behind the glass. Only
+// the camera on air plays; the next one is loaded just before its cut. The room's signals float
+// up over it.
 import { memo, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
-import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { CAMERAS, CAMERA_IDS } from './cameras.ts';
-import { SHOW, SPEAKERS, type Camera, type Signal } from './episode.ts';
+import { type Camera, type Signal } from './episode.ts';
 import type { View } from './broadcast.ts';
 
 interface StageProps {
   camera: Camera;
   next: Camera | null;
-  caption: View['caption'];
   bursts: View['bursts'];
   /** Signals the member has sent, newest last, so each one floats up once. */
   sent: Array<{ id: string; signal: Signal }>;
-  viewers: number;
-  clock: string;
   running: boolean;
-  ended: boolean;
-  onToggle: () => void;
+  /** Listening: the picture is held still and softened so the words lead. */
+  soft: boolean;
 }
 
 interface Float {
@@ -36,23 +32,12 @@ function floatsFor(id: string, signal: Signal, count: number): Float[] {
   return Array.from({ length: n }, (_, i) => ({
     id: `${id}-${i}`,
     signal,
-    x: 8 + ((i * 37 + id.length * 13) % 84),
+    x: 8 + ((i * 37 + id.length * 13) % 52),
     delay: i * 0.14,
   }));
 }
 
-export const Stage = memo(function Stage({
-  camera,
-  next,
-  caption,
-  bursts,
-  sent,
-  viewers,
-  clock,
-  running,
-  ended,
-  onToggle,
-}: StageProps) {
+export const Stage = memo(function Stage({ camera, next, bursts, sent, running, soft }: StageProps) {
   const reduced = useReducedMotion();
   const videos = useRef<Partial<Record<Camera, HTMLVideoElement | null>>>({});
   const [loaded, setLoaded] = useState<Camera[]>([camera]);
@@ -70,10 +55,10 @@ export const Stage = memo(function Stage({
     for (const id of CAMERA_IDS) {
       const video = videos.current[id];
       if (!video) continue;
-      if (id === camera && running && !reduced) void video.play().catch(() => undefined);
+      if (id === camera && running && !reduced && !soft) void video.play().catch(() => undefined);
       else video.pause();
     }
-  }, [camera, running, reduced, loaded]);
+  }, [camera, running, reduced, soft, loaded]);
 
   useEffect(() => {
     if (reduced) return;
@@ -86,54 +71,34 @@ export const Stage = memo(function Stage({
     for (const mine of sent) {
       if (seen.current.has(mine.id)) continue;
       seen.current.add(mine.id);
-      fresh.push({ id: mine.id, signal: mine.signal, x: 86, delay: 0 });
+      fresh.push({ id: mine.id, signal: mine.signal, x: 56, delay: 0 });
     }
     if (fresh.length) setFloats((prev) => [...prev, ...fresh]);
   }, [bursts, sent, reduced]);
 
-  const speaker = caption ? PEOPLE[SPEAKERS[caption.who].person] : null;
-
   return (
-    <figure className="onair" aria-label={`${SHOW.series}, live from ${SHOW.place}`}>
-      <div className="onair-picture" aria-hidden="true">
-        {CAMERA_IDS.map((id) => (
-          <video
-            key={id}
-            ref={(el) => {
-              videos.current[id] = el;
-            }}
-            className={id === camera ? 'is-on' : ''}
-            src={loaded.includes(id) ? CAMERAS[id].clip : undefined}
-            poster={CAMERAS[id].still}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-          />
-        ))}
-      </div>
-
-      <div className="onair-top">
-        {ended ? (
-          <span className="onair-off bv-note">Session ended</span>
-        ) : (
-          <span className="bv-live">Live</span>
-        )}
-        <span className="onair-clock bv-note">{clock}</span>
-        <span className="onair-cam bv-note">{CAMERAS[camera].label}</span>
-        <span className="onair-viewers">
-          <Glyph name="you" size={14} />
-          <b className="bv-num">{viewers}</b>
-          <span className="bv-sr">watching</span>
-        </span>
-      </div>
-
-      <div className="onair-floats" aria-hidden="true">
+    <div className={`ep-stage${soft ? ' is-soft' : ''}`} aria-hidden="true">
+      {CAMERA_IDS.map((id) => (
+        <video
+          key={id}
+          ref={(el) => {
+            videos.current[id] = el;
+          }}
+          className={id === camera ? 'is-on' : ''}
+          src={loaded.includes(id) ? CAMERAS[id].clip : undefined}
+          poster={CAMERAS[id].still}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+        />
+      ))}
+      <div className="ep-floats">
         {floats.map((f) => (
           <span
             key={f.id}
-            className={`onair-float is-${f.signal}`}
+            className={`ep-float is-${f.signal}`}
             style={{ left: `${f.x}%`, animationDelay: `${f.delay}s` }}
             onAnimationEnd={() => setFloats((prev) => prev.filter((p) => p.id !== f.id))}
           >
@@ -141,29 +106,6 @@ export const Stage = memo(function Stage({
           </span>
         ))}
       </div>
-
-      <figcaption className="onair-bottom">
-        {speaker && (
-          <p className="onair-name" key={speaker.id}>
-            <b>{speaker.name}</b>
-            <span>
-              {speaker.role} · {speaker.hood}
-            </span>
-          </p>
-        )}
-        <p className="onair-caption" aria-live="polite">
-          {caption?.text}
-        </p>
-      </figcaption>
-
-      <button
-        className="onair-toggle"
-        onClick={onToggle}
-        aria-label={running ? 'Pause the broadcast' : 'Resume the broadcast'}
-      >
-        <Glyph name={running ? 'pause' : 'play'} size={18} stroke={2} />
-      </button>
-      {!running && !ended && <p className="onair-paused bv-note">Paused · behind live</p>}
-    </figure>
+    </div>
   );
 });

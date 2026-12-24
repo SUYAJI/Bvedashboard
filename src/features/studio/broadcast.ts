@@ -113,6 +113,21 @@ function captionAt(t: number, actions: Action[], role: RoleId): View['caption'] 
   return null;
 }
 
+/** Everything said so far, oldest first, for the Listen view. */
+export function transcriptAt(
+  t: number,
+  actions: Action[],
+  role: RoleId,
+): Array<{ id: string; who: Speaker; text: string }> {
+  return says
+    .filter((cue) => cue.at <= t)
+    .map((cue) => {
+      const answered = cue.ifAnswered ? answerTo(actions, cue.ifAnswered.ask) : null;
+      const text = answered && cue.ifAnswered ? fill(cue.ifAnswered.text, role, answered.text) : cue.text;
+      return { id: `s${cue.at}`, who: cue.who, text };
+    });
+}
+
 function cameraAt(t: number): Camera {
   let camera: Camera = 'two';
   for (const cue of says) {

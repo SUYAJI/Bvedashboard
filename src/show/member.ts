@@ -18,6 +18,10 @@ export interface Member {
   permits: { offers: boolean; schedule: boolean; credits: boolean };
   /** Things Blue said that the member chose to keep. */
   insights: string[];
+  /** Keys of the things the member has already been paid credits for. */
+  rewards: string[];
+  /** Credits the member has put into tonight's project. */
+  backed: number;
 }
 
 const INITIAL: Member = {
@@ -29,6 +33,8 @@ const INITIAL: Member = {
   learned: [],
   permits: { offers: true, schedule: true, credits: true },
   insights: [],
+  rewards: [],
+  backed: 0,
 };
 
 export const member = createStore<Member>(INITIAL, 'bluevoice.show.v1');
@@ -59,6 +65,22 @@ export function togglePermit(key: keyof Member['permits']) {
 export function saveInsight(text: string) {
   member.set((m) =>
     m.insights.includes(text) ? m : { ...m, insights: [text, ...m.insights].slice(0, 6), links: m.links + 1 },
+  );
+}
+
+/** Pay credits once for something the member did. A second call with the same key pays nothing. */
+export function reward(key: string, credits: number) {
+  member.set((m) =>
+    m.rewards.includes(key) ? m : { ...m, rewards: [...m.rewards, key], credits: m.credits + credits },
+  );
+}
+
+/** Move credits from the member into tonight's project. */
+export function back(credits: number) {
+  member.set((m) =>
+    m.credits < credits
+      ? m
+      : { ...m, credits: m.credits - credits, backed: m.backed + credits, links: m.links + 1 },
   );
 }
 

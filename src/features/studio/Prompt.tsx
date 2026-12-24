@@ -1,12 +1,12 @@
-// The one card under the stage. It is whatever the session needs from the member right now: a
-// question from the hosts, the poll, the commitment, or the end of the session. Between those it
-// shows what Blue has picked out of the conversation.
+// What Blue needs from the member right now: a question from the hosts, the poll, the commitment,
+// or the end of the session. Between those it shows what Blue has picked out of the conversation.
 import { Link } from 'react-router-dom';
 import { type Member } from '../../show/member.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { ROLES, type RoleId } from '../blueprint/roles.ts';
-import { speakerName, type Prompt as PromptView } from './broadcast.ts';
+import { type Prompt as PromptView } from './broadcast.ts';
 import type { AskId } from './episode.ts';
+import { ANSWER_REWARD } from './project.ts';
 
 interface PromptProps {
   prompt: PromptView | null;
@@ -24,7 +24,7 @@ const SIGNAL_WORD = { have: 'Have', want: 'Want', agree: 'Agree' } as const;
 
 function Timer({ left }: { left: number }) {
   return (
-    <span className="prompt-timer" aria-hidden="true">
+    <span className="bp-timer" aria-hidden="true">
       <i style={{ transform: `scaleX(${left})` }} />
     </span>
   );
@@ -43,17 +43,14 @@ export function Prompt({
 }: PromptProps) {
   if (!prompt) {
     return (
-      <section className="prompt bv-panel is-idle" aria-label="Blue is listening">
-        <span className="bv-blue is-large" aria-hidden="true" />
-        <div>
-          <p className="bv-eyebrow">Blue is listening</p>
-          <ul className="prompt-topics">
-            {topics.map((topic) => (
-              <li key={topic}>{topic}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <div className="bp">
+        <h2>Listening for what the room has and what it needs.</h2>
+        <ul className="bp-topics" aria-label="What Blue has heard so far">
+          {topics.map((topic) => (
+            <li key={topic}>{topic}</li>
+          ))}
+        </ul>
+      </div>
     );
   }
 
@@ -61,15 +58,13 @@ export function Prompt({
     const quick = prompt.id === 'have' ? ROLES[role].haves : ROLES[role].wants;
     if (prompt.answer) {
       return (
-        <section className={`prompt bv-panel is-saved is-${prompt.signal}`} aria-live="polite">
-          <p className="bv-eyebrow">
-            <Glyph name="agree" size={14} stroke={2} /> Saved to your perspective
-          </p>
-          <p className="prompt-quote">
-            <i className={`bv-tag is-${prompt.signal}`}>{SIGNAL_WORD[prompt.signal]}</i>
+        <div className="bp" aria-live="polite">
+          <p className="bp-quote">
+            <i className={`bp-tag is-${prompt.signal}`}>{SIGNAL_WORD[prompt.signal]}</i>
             {prompt.answer}
           </p>
-          <dl className="prompt-ddat">
+          <p className="bp-earned">Saved to your perspective. You earned {ANSWER_REWARD} credits.</p>
+          <dl className="bp-facts">
             <div>
               <dt>Community</dt>
               <dd>Open Kitchen</dd>
@@ -83,38 +78,32 @@ export function Prompt({
               <dd>Signed by you</dd>
             </div>
           </dl>
-        </section>
+        </div>
       );
     }
     if (!prompt.open) return null;
     return (
-      <section className={`prompt bv-panel is-${prompt.signal}`} aria-live="polite">
+      <div className="bp" aria-live="polite">
         <Timer left={prompt.left} />
-        <p className="bv-eyebrow">
-          {speakerName(prompt.asker)} is asking the room · you answer as a {role}
-        </p>
         <h2>{prompt.question}</h2>
-        <div className="prompt-quick">
+        <div className="bp-answers">
           {quick.map((text) => (
-            <button key={text} onClick={() => onAnswer(prompt.id, text)}>
+            <button key={text} className="bp-answer" onClick={() => onAnswer(prompt.id, text)}>
               {text}
             </button>
           ))}
         </div>
-        <p className="prompt-hint">Or type your own in the chat.</p>
-      </section>
+        <p className="bp-earned">Answering earns {ANSWER_REWARD} credits.</p>
+      </div>
     );
   }
 
   if (prompt.kind === 'poll') {
     return (
-      <section className="prompt bv-panel is-poll" aria-live="polite">
+      <div className="bp" aria-live="polite">
         {prompt.open && <Timer left={prompt.left} />}
-        <p className="bv-eyebrow">
-          {prompt.open ? 'Poll open' : 'Poll closed'} · {prompt.total} votes
-        </p>
         <h2>{prompt.question}</h2>
-        <ol className="prompt-poll">
+        <ol className="bp-poll">
           {prompt.options.map((option, i) => (
             <li key={option.label}>
               <button
@@ -124,37 +113,36 @@ export function Prompt({
               >
                 <i style={{ transform: `scaleX(${option.share})` }} />
                 <span>{option.label}</span>
-                <b className="bv-num">{Math.round(option.share * 100)}%</b>
+                <b>{Math.round(option.share * 100)}%</b>
               </button>
             </li>
           ))}
         </ol>
-      </section>
+        <p className="bp-note">
+          {prompt.open ? 'Poll open' : 'Poll closed'} · {prompt.total} votes
+        </p>
+      </div>
     );
   }
 
   if (prompt.kind === 'commit') {
     return (
-      <section className="prompt bv-panel is-commit" aria-live="polite">
+      <div className="bp" aria-live="polite">
         {prompt.open && <Timer left={prompt.left} />}
-        <div className="prompt-cohort">
-          <b className="bv-num">{cohort}</b>
-          <span className="bv-note">of 144</span>
-        </div>
-        <div>
-          <p className="bv-eyebrow">The first Portland cohort</p>
-          <h2>{cohort >= 144 ? 'That is a village.' : prompt.question}</h2>
-          {prompt.committed ? (
-            <p className="bv-rise">
-              <Glyph name="agree" size={18} stroke={2} /> You are in.
-            </p>
-          ) : (
-            <button className="bv-btn is-agree" onClick={onCommit}>
-              <Glyph name="agree" size={18} stroke={2} /> {cohort >= 144 ? 'I’m in too' : 'I’m in'}
-            </button>
-          )}
-        </div>
-      </section>
+        <p className="bp-cohort">
+          <b>{cohort}</b> of 144
+        </p>
+        <h2>{cohort >= 144 ? 'That is a village.' : prompt.question}</h2>
+        {prompt.committed ? (
+          <p className="bp-earned">
+            <Glyph name="agree" size={18} stroke={2} /> You are in.
+          </p>
+        ) : (
+          <button className="cc-pill is-voice" onClick={onCommit}>
+            {cohort >= 144 ? 'I’m in too' : 'I’m in'}
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -165,28 +153,26 @@ export function Prompt({
   ].filter((k): k is { signal: 'have' | 'want' | 'agree'; text: string } => Boolean(k));
 
   return (
-    <section className="prompt bv-panel is-outro">
-      <p className="bv-eyebrow">Saved from tonight</p>
-      {kept.length ? (
-        <ul className="prompt-kept">
+    <div className="bp">
+      <h2>{kept.length ? 'Saved from tonight.' : 'The session is in your perspective.'}</h2>
+      {kept.length > 0 && (
+        <ul className="bp-kept">
           {kept.map((k) => (
             <li key={k.signal}>
-              <i className={`bv-tag is-${k.signal}`}>{SIGNAL_WORD[k.signal]}</i>
+              <i className={`bp-tag is-${k.signal}`}>{SIGNAL_WORD[k.signal]}</i>
               {k.text}
             </li>
           ))}
         </ul>
-      ) : (
-        <h2>The session is in your perspective.</h2>
       )}
-      <div className="prompt-actions">
-        <Link className="bv-btn is-primary" to="/">
-          See what Blue does with it <Glyph name="arrow" size={18} />
+      <div className="bp-actions">
+        <Link className="cc-pill is-voice" to="/">
+          See what Blue does with it
         </Link>
-        <button className="bv-btn is-quiet" onClick={onReplay}>
+        <button className="cc-pill" onClick={onReplay}>
           Replay the session
         </button>
       </div>
-    </section>
+    </div>
   );
 }

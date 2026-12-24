@@ -9,11 +9,11 @@ import wideClip from './media/wide.mp4';
 import wideStill from './media/wide.webp';
 import type { Camera } from './episode.ts';
 
-export const CAMERAS: Record<Camera, { clip: string; still: string; label: string }> = {
-  wide: { clip: wideClip, still: wideStill, label: 'Cam 1 · Room' },
-  two: { clip: twoClip, still: twoStill, label: 'Cam 2 · Table' },
-  mara: { clip: maraClip, still: maraStill, label: 'Cam 3 · Mara' },
-  theo: { clip: theoClip, still: theoStill, label: 'Cam 4 · Theo' },
+export const CAMERAS: Record<Camera, { clip: string; still: string }> = {
+  wide: { clip: wideClip, still: wideStill },
+  two: { clip: twoClip, still: twoStill },
+  mara: { clip: maraClip, still: maraStill },
+  theo: { clip: theoClip, still: theoStill },
 };
 
 export const CAMERA_IDS = Object.keys(CAMERAS) as Camera[];

@@ -1,49 +1,30 @@
-// The room. Lines arrive from the script, from the member, and from Blue. The list follows the
-// newest line unless the member has scrolled up to read.
+// The room, shown in the Interact view. Lines arrive from the script, from the member, and from
+// Blue. The list follows the newest line unless the member has scrolled up to read.
 import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
-import { PEOPLE } from '../../show/people.ts';
-import { Avatar } from '../../ui/Avatar.tsx';
+import { initials, PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
-import type { RoleId } from '../blueprint/roles.ts';
 import type { ChatLine } from './broadcast.ts';
 import type { Signal } from './episode.ts';
 
 const SIGNAL_LABEL = { have: 'Have', want: 'Want', agree: 'Agree' } as const;
 const SIGNAL_IDS: Signal[] = ['have', 'want', 'agree'];
 
-function Line({ line, role }: { line: ChatLine; role: RoleId }) {
-  if (line.from === 'blue') {
-    return (
-      <li className="chat-line is-blue">
-        <span className="bv-blue" aria-hidden="true" />
-        <p>
-          <b>Blue</b> {line.text}
-        </p>
-      </li>
-    );
-  }
-  if (line.from === 'you') {
-    return (
-      <li className="chat-line is-you">
-        <span className="avatar is-you" aria-hidden="true" style={{ ['--size' as string]: '1.9rem' }}>
-          <Glyph name={role} size={15} />
-        </span>
-        <p>
-          <b>You</b>
-          {line.signal && <i className={`bv-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
-          <span>{line.text}</span>
-        </p>
-      </li>
-    );
-  }
-  const person = PEOPLE[line.from];
+function Line({ line }: { line: ChatLine }) {
+  const person = line.from === 'blue' || line.from === 'you' ? null : PEOPLE[line.from];
+  const name = person ? person.name : line.from === 'blue' ? 'Blue' : 'You';
   return (
-    <li className={`chat-line${person.badge ? ' is-staff' : ''}`}>
-      <Avatar person={person} size={1.9} />
+    <li className={`room-line is-${person ? 'person' : line.from}`}>
+      <span
+        className="room-face"
+        aria-hidden="true"
+        style={person ? { ['--hue' as string]: person.hue } : undefined}
+      >
+        {person ? initials(person.name) : ''}
+      </span>
       <p>
-        <b>{person.name}</b>
-        {person.badge && <i className="bv-badge">{person.badge}</i>}
-        {line.signal && <i className={`bv-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
+        <b>{name}</b>
+        {person?.badge && <i className="room-badge">{person.badge}</i>}
+        {line.signal && <i className={`bp-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
         <span>{line.text}</span>
       </p>
     </li>
@@ -52,7 +33,6 @@ function Line({ line, role }: { line: ChatLine; role: RoleId }) {
 
 interface ChatProps {
   lines: ChatLine[];
-  role: RoleId;
   /** Name of whoever is waiting on the member's answer, if a question is open. */
   asking: string | null;
   signals: Record<Signal, number>;
@@ -61,7 +41,7 @@ interface ChatProps {
   onSignal: (signal: Signal) => void;
 }
 
-export const Chat = memo(function Chat({ lines, role, asking, signals, ended, onSay, onSignal }: ChatProps) {
+export const Chat = memo(function Chat({ lines, asking, signals, ended, onSay, onSignal }: ChatProps) {
   const list = useRef<HTMLOListElement>(null);
   const pinned = useRef(true);
   const [draft, setDraft] = useState('');
@@ -81,14 +61,14 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
   };
 
   return (
-    <section className="chat bv-panel" aria-label="Live chat">
-      <header className="chat-head">
-        <h2>The room</h2>
-        <span className="bv-note">12 pods</span>
+    <section className="room cc-glass" aria-labelledby="room-title">
+      <header>
+        <h2 id="room-title">The room</h2>
+        <span>12 pods</span>
       </header>
       <ol
         ref={list}
-        className="chat-list"
+        className="room-list"
         role="log"
         aria-live="off"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region has to be reachable by keyboard
@@ -99,26 +79,26 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
         }}
       >
         {lines.map((line) => (
-          <Line key={line.id} line={line} role={role} />
+          <Line key={line.id} line={line} />
         ))}
       </ol>
-      <ul className="chat-signals" aria-label="Signal the room">
+      <ul className="room-signals" aria-label="Signal the room">
         {SIGNAL_IDS.map((id) => (
           <li key={id}>
-            <button className={`is-${id}`} onClick={() => onSignal(id)} disabled={ended}>
+            <button className={`cc-pill is-${id}`} onClick={() => onSignal(id)} disabled={ended}>
               <Glyph name={id} size={16} stroke={2} />
               {SIGNAL_LABEL[id]}
-              <b className="bv-num">{signals[id]}</b>
+              <b>{signals[id]}</b>
             </button>
           </li>
         ))}
       </ul>
-      <form className="bv-form" onSubmit={submit}>
-        <label className="bv-sr" htmlFor="chat-input">
+      <form className="room-form" onSubmit={submit}>
+        <label className="cc-sr" htmlFor="room-input">
           {asking ? `Answer ${asking}` : 'Say something to the room'}
         </label>
         <input
-          id="chat-input"
+          id="room-input"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={asking ? `Answer ${asking}…` : 'Say something to the room'}
@@ -126,7 +106,7 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
           autoComplete="off"
           enterKeyHint="send"
         />
-        <button className="bv-send" aria-label="Send" disabled={!draft.trim()}>
+        <button className="cc-pill is-on" aria-label="Send" disabled={!draft.trim()}>
           <Glyph name="send" size={18} />
         </button>
       </form>

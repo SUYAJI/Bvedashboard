@@ -1,0 +1,161 @@
+/* The CACOON identity: colour, type and the glass surfaces. Everything is scoped to .cc so the
+   areas that have not moved to it yet are untouched. */
+@import '@fontsource-variable/hanken-grotesk';
+
+@font-face {
+  font-family: 'Brandon Grotesque';
+  src: url('./fonts/brandon-light.woff') format('woff');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Brandon Grotesque';
+  src: url('./fonts/brandon-reg.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Brandon Grotesque';
+  src: url('./fonts/brandon-med.woff') format('woff');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Brandon Grotesque';
+  src: url('./fonts/brandon-bld.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
+.cc {
+  --cc-cream: #faf7f0;
+  --cc-ink: #15161c;
+  --cc-navy: #16255b;
+  --cc-blue: #1a1fdb;
+  --cc-sky: #6ddaf7;
+  --cc-apricot: #f2a65a;
+  --cc-soft: #d5daf0;
+  --cc-community: #b67fd6;
+  --cc-have: #7fd683;
+  --cc-want: #dba67d;
+  --cc-agree: #6ddaf7;
+  --cc-hairline: rgb(255 255 255 / 0.2);
+  --cc-display: 'Brandon Grotesque', 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --cc-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  font-family: var(--cc-text);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #ffffff;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cc :where(h1, h2, h3, p, ol, ul, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.cc :where(ol, ul) {
+  list-style: none;
+}
+
+.cc :where(h1, h2, h3) {
+  font-family: var(--cc-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.cc :focus-visible {
+  outline: 3px solid var(--cc-sky);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.cc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Dark glass, for panels that sit on footage or on night photography. */
+.cc-glass {
+  background: linear-gradient(140deg, rgb(20 30 74 / 0.6), rgb(10 16 44 / 0.46));
+  backdrop-filter: blur(40px) saturate(1.5);
+  border: 1px solid var(--cc-hairline);
+  box-shadow:
+    0 28px 64px rgb(0 0 0 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .cc-glass {
+    background: rgb(16 24 62 / 0.94);
+  }
+}
+
+.cc-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1.5px solid rgb(255 255 255 / 0.42);
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font: 600 0.9375rem var(--cc-text);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+}
+
+.cc-pill:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+}
+
+.cc-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cc-pill.is-on,
+.cc-pill.is-on:hover,
+.cc-pill[aria-pressed='true'],
+.cc-pill[aria-pressed='true']:hover {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--cc-navy);
+}
+
+.cc-pill.is-action,
+.cc-pill.is-action:hover:not(:disabled) {
+  border-color: var(--cc-apricot);
+  background: var(--cc-apricot);
+  color: var(--cc-ink);
+}
+
+.cc-pill.is-voice,
+.cc-pill.is-voice:hover {
+  border-color: var(--cc-blue);
+  background: var(--cc-blue);
+}
+
+.cc-pill.is-bare {
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-pill {
+    transition: none;
+  }
+}

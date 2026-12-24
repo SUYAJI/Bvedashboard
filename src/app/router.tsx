@@ -25,19 +25,20 @@ const simHome = () => import('../pages/Home.tsx');
 
 export const router = createBrowserRouter([
   {
+    // The Academy episode fills the screen, so it sits outside the rail.
+    path: '/studio',
+    element: page(
+      () => import('../features/studio/Studio.tsx'),
+      (m) => m.default,
+    ),
+  },
+  {
     element: <Show />,
     children: [
       {
         path: '/',
         element: page(
           () => import('../features/home/Home.tsx'),
-          (m) => m.default,
-        ),
-      },
-      {
-        path: 'studio',
-        element: page(
-          () => import('../features/studio/Studio.tsx'),
           (m) => m.default,
         ),
       },

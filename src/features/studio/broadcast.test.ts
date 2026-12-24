@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cohortAt, openAsk, viewAt, type Action } from './broadcast.ts';
+import { cohortAt, openAsk, transcriptAt, viewAt, type Action } from './broadcast.ts';
 import { ASKS, COMMIT, CUES, POLL, SEGMENTS, SHOW, SPEAKERS } from './episode.ts';
 
 const ROLE = 'Builder';
@@ -155,5 +155,21 @@ describe('playing the session as a member who takes part', () => {
     expect(view.signals.agree).toBe(viewAt(210, [], ROLE).signals.agree + 2);
     expect(view.prompt).toMatchObject({ kind: 'commit', committed: true });
     expect(view.chat.some((c) => c.from === 'you' && c.text === 'in')).toBe(true);
+  });
+});
+
+describe('the transcript for the Listen view', () => {
+  it('grows in order and ends with every line that was said', () => {
+    expect(transcriptAt(0, [], ROLE)).toEqual([]);
+    const all = transcriptAt(SHOW.length, [], ROLE);
+    expect(all).toHaveLength(CUES.filter((c) => c.kind === 'say').length);
+    expect(new Set(all.map((l) => l.id)).size).toBe(all.length);
+  });
+
+  it('carries the member’s own answer where a host reads it out', () => {
+    const answered: Action[] = [{ kind: 'answer', at: 50, ask: 'have', text: 'A cargo bike' }];
+    expect(transcriptAt(SHOW.length, answered, ROLE).some((l) => l.text.includes('A cargo bike.'))).toBe(
+      true,
+    );
   });
 });
