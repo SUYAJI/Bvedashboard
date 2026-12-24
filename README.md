@@ -8,7 +8,7 @@ The Studio is a live session of The Orchestrator Podcast. Four studio cameras ar
 
 The Academy teaches the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
-Underneath is a deterministic model of a Portland network, in `src/sim`, where pairings, projects and a weekly tick change a shared world. It has its own checks and is being connected to the screens.
+Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks and is being connected to the screens.
 
 This is a prototype in development. Nothing talks to a server, and everyone but you is written. The How page lists what is staged against what a real build would run on.
 
@@ -36,7 +36,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 
 - `typecheck` and `lint` : strict TypeScript, ESLint with the React hooks and accessibility rules, and formatting
 - `unused` : no unused files, exports or packages
-- `test` : the rules of the Academy experiences, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
+- `test` : the rules of the network (below), the rules of the Academy experiences, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
 - `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, every claim Blue makes matches the world it describes, and a traced week agrees with the engine
 - `build` and `size` : a first visit to Home stays under 100 kB of compressed JavaScript and 30 kB of CSS, and every other screen adds at most 60 kB
 - `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, a visitor's way through works, and every line of text laid over a photograph or glass is compared with the pixels behind it
@@ -77,6 +77,21 @@ The simulation lives in `src/sim`, in plain TypeScript: one world object, `apply
 
 The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison.
 
+### The network
+
+`src/network` is plain TypeScript too. It grows from the model one step at a time and never changes what has been said.
+
+- `keys.ts` : an Ed25519 key for every agent, made with the browser's [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API), and a `did:key` identifier that is its public half
+- `expression.ts` : expressions and links, each signed by its author. A change is a new revision that supersedes the last
+- `languages.ts` : how the model's records are said, in the [Valueflows](https://www.valueflo.ws) vocabulary: intents, commitments and economic events
+- `neighbourhood.ts` : pods, places and the cohort as shared perspectives that only their members can read
+- `resource-tree.ts` : the Community Resource Tree. Every thing, skill, service and block of time is a token with one owner, nested by sector and kind
+- `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
+- `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. It starts on day 34
+- `select/` : what each screen reads
+
+Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighbourhood is read only by its members, every token has exactly one owner, and credits always come to zero. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
+
 ## Built with
 
 Something is added here when the app needs it and it does the job better than writing it by hand.
@@ -87,7 +102,9 @@ Something is added here when the app needs it and it does the job better than wr
 | [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org) | The build, and types across the app and the model | One quick build for both, with the model running as it is in Node |
 | [ink](https://www.inklestudios.com/ink/), through [inkjs](https://github.com/y-lohse/inkjs) | Blue's conversation on Home | A branching conversation stays readable as text. It is compiled at build time, so only the player ships, after the first paint |
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | Text | Served from the app through [Fontsource](https://fontsource.org), so nothing is asked of another server |
+| [Valueflows](https://www.valueflo.ws) | The field names of everything said on the network | An open vocabulary for offers, promises and exchanges that the Holochain world already uses, so nothing had to be invented |
 | [Vitest](https://vitest.dev) | Tests of the rules and scripts | Shares the app's build, so `.ink` files work in tests |
+| [fast-check](https://fast-check.dev) | The rule that credits always come to zero | Tries the rule against seeds and sequences of moves nobody would think to write by hand |
 | [Playwright](https://playwright.dev) with [axe-core](https://github.com/dequelabs/axe-core) | Every screen at four widths, with accessibility checks | Replaces checking each one by hand after every change |
 | [Knip](https://knip.dev) and [Size Limit](https://github.com/ai/size-limit) | Unused code and download budgets | Neither can creep back without failing `verify` |
 
