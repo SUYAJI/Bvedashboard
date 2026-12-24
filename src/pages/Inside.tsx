@@ -100,7 +100,7 @@ function Tech({
 
 function Formula({ children }: { children: ReactNode }) {
   return (
-    <pre className="my-2 overflow-x-auto rounded-[8px] bg-ink px-4 py-3 font-mono text-[0.8rem] leading-relaxed text-paper">
+    <pre className="my-2 overflow-x-auto rounded-[8px] bg-ink px-4 py-3 font-sans text-[0.8rem] leading-relaxed text-paper">
       {children}
     </pre>
   );
@@ -1159,7 +1159,7 @@ one stream per (seed, week, purpose, entity)  →  common random numbers across 
           {SOURCES.filter((s) => !s.id.endsWith('check')).map((s) => (
             <li key={s.id} className="flex items-baseline gap-2">
               <a
-                className="shrink-0 font-mono text-[0.78rem] text-blue underline decoration-blue/40"
+                className="shrink-0 font-sans text-[0.78rem] text-blue underline decoration-blue/40"
                 href={srcUrl(s.id)}
                 target="_blank"
                 rel="noreferrer"

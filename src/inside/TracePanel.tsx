@@ -312,7 +312,7 @@ export function TracePanel({
                 {t.checks.map((c) => (
                   <tr key={c.label} className="border-t border-rule align-top">
                     <td className="py-1.5 pr-2">{c.label}</td>
-                    <td className="py-1.5 pr-2 font-mono text-[0.78rem] text-ink-2">{c.formula}</td>
+                    <td className="py-1.5 pr-2 font-sans text-[0.78rem] text-ink-2">{c.formula}</td>
                     <td className="num py-1.5 pr-2 text-right">{c.expected}</td>
                     <td className="num py-1.5 text-right">{c.actual}</td>
                     <td className={`py-1.5 pl-2 ${c.ok ? 'text-blue' : 'text-ink'}`}>{c.ok ? '✓' : '✗'}</td>
