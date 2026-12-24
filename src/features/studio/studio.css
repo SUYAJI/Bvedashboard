@@ -704,6 +704,23 @@
   color: #ffffff;
 }
 
+/* ---------- larger screens ---------- */
+/* The glass is sized for a laptop. On wide desktop screens it is scaled up as a whole so the
+   panels keep their weight against the picture. */
+@media (min-width: 1800px) {
+  .ep-top,
+  .ep-body {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2300px) {
+  .ep-top,
+  .ep-body {
+    zoom: 1.6;
+  }
+}
+
 /* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .ep-body {
