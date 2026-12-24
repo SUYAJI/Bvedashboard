@@ -120,7 +120,13 @@ export function Hub({ scene, onGuide }: { scene: Scene; onGuide: () => void }) {
             clear:
               window.innerWidth < 700
                 ? { top: 52, bottom: window.innerHeight * 0.46 }
-                : { top: 40, bottom: window.innerHeight - 20, right: window.innerWidth - 520 },
+                : {
+                    top: 40,
+                    bottom: window.innerHeight - 20,
+                    right:
+                      window.innerWidth -
+                      530 * (window.innerWidth >= 2500 ? 1.65 : window.innerWidth >= 1900 ? 1.3 : 1),
+                  },
           }
         : { stage: 'hub', listening: false, clear: null },
     );

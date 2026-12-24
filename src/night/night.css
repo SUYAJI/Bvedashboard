@@ -281,3 +281,11 @@ a.nv-row:hover, button.nv-row:hover { background: rgba(30, 44, 100, 0.7); }
 @media (prefers-reduced-motion: reduce) {
   .nv *, .nv *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Very wide screens: scale the interface up with the room, so it does not sit small in the middle. */
+@media (min-width: 1900px) {
+  .nv-hub, .nv-open, .nv-mark, .nv-note, .nv-sound, .nv-skip, .nv-glass, .nv-under, .nv-sheet, .nv-game-in { zoom: 1.3; }
+}
+@media (min-width: 2500px) {
+  .nv-hub, .nv-open, .nv-mark, .nv-note, .nv-sound, .nv-skip, .nv-glass, .nv-under, .nv-sheet, .nv-game-in { zoom: 1.65; }
+}
