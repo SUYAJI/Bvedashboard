@@ -18,7 +18,7 @@ import {
 
 type Action = 'work' | 'transfer' | 'use' | 'produce';
 
-export interface Intent {
+interface Intent {
   name: string;
   note: string;
   action: Action;

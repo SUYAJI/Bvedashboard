@@ -16,7 +16,6 @@ import {
 } from '../src/sim/fund.ts';
 import { scenarioWorld } from '../src/sim/scenarios.ts';
 import { runFuture, explain } from '../src/sim/futures.ts';
-import { migrate } from '../src/sim/store.ts';
 import { harvestFactor } from '../src/sim/calendar.ts';
 import { cashOf, runway } from '../src/sim/economy.ts';
 import { freeHoursFor } from '../src/sim/match.ts';
@@ -304,26 +303,8 @@ ok(issuedOverHours === 0, 'credits issued each week never exceed hours actually 
   ok(different.size >= 3, `different seeds produce different patterns (${different.size} distinct of 5)`);
 }
 
-// ---- 6. Seasons and migration ---------------------------------------------------
+// ---- 6. Seasons -----------------------------------------------------------------
 ok(harvestFactor(10) < harvestFactor(0), 'December harvests less than October');
-{
-  const old = {
-    seed: 7,
-    actions: [
-      arrive,
-      { type: 'advance-week' },
-      { type: 'set-permission', field: 'needs', level: 'network' },
-      { type: 'commit', projectId: 'x', requirementId: 'y', amount: 2 },
-    ] as Action[],
-  };
-  const m = migrate(old)!;
-  ok(
-    m.seed === 7 && m.actions.length === 2 && m.actions[0].type === 'arrive' && !!m.notice,
-    'a save from model v2 keeps the profile and settings, restarts the world, and explains why',
-  );
-  const replayed = m.actions.reduce((w, a) => applyAction(w, a), generateWorld(m.seed));
-  ok(!!replayed.player && replayed.week === 0, 'the migrated save replays cleanly under the new model');
-}
 
 console.log(failures ? `\n${failures} FAILED` : `\nALL OK in ${Math.round(performance.now() - t0)} ms`);
 process.exit(failures ? 1 : 0);

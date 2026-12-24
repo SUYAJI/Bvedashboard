@@ -51,7 +51,8 @@ describe('what the screens read', () => {
     const { links, neighbourhoods } = engine.network;
     const seen = new Set(visibleTo(links, neighbourhoods, memberAgent(engine)).map((link) => link.target));
     for (const post of stream) {
-      expect(seen.has(rootOf(post.address))).toBe(true);
+      // A gathering is open to the whole cohort. Everything else has to have reached the member.
+      if (post.kind !== 'event') expect(seen.has(rootOf(post.address))).toBe(true);
       expect(post.who.name).not.toBe('You');
     }
     expect(stream.map((post) => post.day)).toEqual(stream.map((post) => post.day).sort((a, b) => b - a));

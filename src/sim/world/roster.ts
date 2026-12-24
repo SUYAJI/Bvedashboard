@@ -25,6 +25,8 @@ const named = (key: string, name: string, role: RoleId, neighborhoodId: Id, trad
 /** The pod the visiting member belongs to. One place in it is left for them. */
 export const MEMBER_NEIGHBORHOOD: Id = 'montavilla';
 export const POD_SIZE = 12;
+/** The series host. Nothing is said for him that is not written: the model gives him no needs or offers of its own. */
+export const HOST: Id = 'p-michkael';
 
 export const ROSTER: Named[] = [
   named('michkael', 'Michkael Baker', 'Creative Orchestrator', 'cully', 'facilitation'),

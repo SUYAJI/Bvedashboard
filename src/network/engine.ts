@@ -2,17 +2,26 @@
 // rebuilt from a seed and the list of steps taken, so the same visit always gives the same world.
 import { applyAction } from '../sim/engine.ts';
 import { openRequirements } from '../sim/projects.ts';
-import type { Action, World } from '../sim/types.ts';
+import type { Action, Id, World } from '../sim/types.ts';
 import { generateWorld } from '../sim/world/generate.ts';
 import { MEMBER_NEIGHBORHOOD } from '../sim/world/roster.ts';
-import { firstDayOf, START_DAY, weekOf } from './cycle.ts';
+import { CYCLE_LENGTH, firstDayOf, START_DAY, weekOf } from './cycle.ts';
 import { keyringFor } from './keys.ts';
 import { extend, type Network } from './network.ts';
+import { postFrom } from './say.ts';
 
 const DEFAULT_SEED = 2018;
 
-/** Something the member does, or the passing of a day. */
-export type Step = Action | { type: 'next-day' };
+/**
+ * Something the member does, or the passing of a day. Answering a post is two engine actions in
+ * one: the member says the other half of it, and the two are agreed.
+ */
+export type Step =
+  | Action
+  | { type: 'next-day' }
+  | { type: 'answer'; postingId: Id }
+  /** Something the member typed: a have or a want, in their own words. */
+  | { type: 'say'; kind: 'offer' | 'need'; text: string };
 
 export interface Engine {
   seed: number;
@@ -63,14 +72,41 @@ export async function startEngine(seed = DEFAULT_SEED): Promise<Engine> {
   return { seed, steps: [], today: START_DAY, world, network };
 }
 
+/** The member answers someone's offer or request: they say their half, and the two are agreed. */
+function answer(world: World, postingId: Id): World {
+  const theirs = world.postings.find((p) => p.id === postingId && p.status === 'open');
+  if (!theirs || theirs.ownerId === world.player?.personId) return world;
+  const said = applyAction(world, {
+    type: 'post',
+    kind: theirs.kind === 'need' ? 'offer' : 'need',
+    resource: theirs.resource,
+    category: theirs.category,
+    tags: theirs.tags,
+    title: theirs.title,
+    quantity: theirs.quantity,
+    unit: theirs.unit,
+    item: theirs.item,
+    schedule: theirs.schedule,
+  });
+  const mine = said.postings.at(-1);
+  if (said === world || !mine) return world;
+  const [offerId, needId] = theirs.kind === 'need' ? [mine.id, theirs.id] : [theirs.id, mine.id];
+  const agreed = applyAction(said, { type: 'exchange', offerId, needId });
+  return agreed === said ? world : agreed;
+}
+
 /** Take one step. A step the world refuses leaves the engine as it was. */
 export async function step(engine: Engine, next: Step): Promise<Engine> {
   let { world, today } = engine;
   if (next.type === 'next-day') {
+    if (today >= CYCLE_LENGTH) return engine;
     today += 1;
     if (weekOf(today) > world.week) world = applyAction(world, { type: 'advance-week' });
   } else {
-    world = applyAction(world, next);
+    world =
+      next.type === 'answer'
+        ? answer(world, next.postingId)
+        : applyAction(world, next.type === 'say' ? postFrom(next.kind, next.text) : next);
     if (world === engine.world) return engine;
   }
   const network = await extend(engine.network, world, today, keyringFor(engine.seed));
@@ -78,7 +114,7 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
 }
 
 /** The engine a seed and a list of steps lead to. */
-export async function replay(seed: number, steps: Step[]): Promise<Engine> {
+export async function replay(seed: number | undefined, steps: Step[]): Promise<Engine> {
   let engine = await startEngine(seed);
   for (const next of steps) engine = await step(engine, next);
   return engine;

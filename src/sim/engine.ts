@@ -50,6 +50,7 @@ import { openPhase, openRequirements, findRequirement, buildProgress } from './p
 import { activeEffects, buildSpeed, tableBonus, reachBonus } from './effects.ts';
 import { trustGate, trustOf, coworkers } from './trust.ts';
 import { isRole } from './roles.ts';
+import { HOST } from './world/roster.ts';
 import { canReachPlayer, canInvitePlayer, canSeePosting, placeCanSee } from './visibility.ts';
 import { hops } from './geo-graph.ts';
 import { snapshot } from './indicators.ts';
@@ -64,6 +65,7 @@ import {
   pruneJournal,
   EXT,
   FUND,
+  COMMONS,
 } from './accounts.ts';
 import {
   collectDues,
@@ -668,6 +670,50 @@ export function applyAction(prev: World, action: Action): World {
         p.id,
       );
       advancePhases(w, p);
+      return w;
+    }
+    case 'back': {
+      const p = w.projects.find((x) => x.id === action.projectId);
+      const req =
+        p && openPhase(p)?.requirements.find((r) => r.id === action.requirementId && r.kind === 'funding');
+      if (!me || !p || !req || !w.policy.credits) return prev;
+      const credits = Math.min(Math.floor(action.credits), req.needed - req.committed);
+      // Backing comes out of what the member holds. Nobody funds a bucket on credit.
+      if (credits < 1 || bal(w, 'credits', me.id) < credits) return prev;
+      const before = buildProgress(p);
+      const moved = post(w, 'credits', me.id, p.id, credits, 'backed', {
+        by: me.id,
+        memo: `backing ${req.label.toLowerCase()}`,
+      });
+      if (!moved) return prev;
+      req.committed += moved;
+      if (!req.contributors.includes(me.id)) req.contributors.push(me.id);
+      addFlow(w, { fromId: me.id, toId: p.id, qty: moved, kind: 'pledge' });
+      log(
+        w,
+        'you',
+        `You put ${moved} credits into ${p.name}. Progress ${pct(before)} to ${pct(buildProgress(p))}.`,
+        'project',
+        p.id,
+      );
+      advancePhases(w, p);
+      return w;
+    }
+    case 'earn': {
+      const credits = Math.floor(action.credits);
+      if (!me || !w.player || !w.policy.credits || credits < 1 || credits > A.earnLimit) return prev;
+      if (w.player.earned?.includes(action.key)) return prev;
+      post(w, 'credits', COMMONS, me.id, credits, 'earned', {
+        by: me.id,
+        memo: `taking part: ${action.key}`,
+      });
+      w.player.earned = [...(w.player.earned ?? []), action.key];
+      return w;
+    }
+    case 'join-cycle': {
+      if (!w.player || w.player.inCycle) return prev;
+      w.player.inCycle = true;
+      log(w, 'you', 'You are in for this 90-day cycle.');
       return w;
     }
     case 'exchange': {
@@ -1656,7 +1702,7 @@ function tick(w: World) {
     const r = rngFor(w, 5, 'needs');
     const pressure = needPressure(w.week);
     let count = 1 + (r.chance(A.newNeedChance) ? 1 : 0) + (r.chance(Math.max(0, pressure - 1)) ? 1 : 0);
-    const owners = w.people.filter((p) => !p.isPlayer);
+    const owners = w.people.filter((p) => !p.isPlayer && p.id !== HOST);
     while (count-- > 0) {
       const pool = pressure > 1.2 && r.chance(0.5) ? NEW_NEEDS.filter((t) => t.seasonal) : NEW_NEEDS;
       const t = r.pick(pool);
@@ -1701,6 +1747,7 @@ function tick(w: World) {
       const fits = w.people.filter(
         (p) =>
           !p.isPlayer &&
+          p.id !== HOST &&
           p.skills.some((s) => t.tags.includes(s)) &&
           !w.postings.some((q) => q.ownerId === p.id && q.kind === 'offer' && q.status === 'open'),
       );

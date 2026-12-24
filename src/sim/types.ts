@@ -385,6 +385,10 @@ export interface PlayerProfile {
   permissions: Permissions;
   onboarded: boolean;
   arrivedWeek: number;
+  /** Keys of the things the member has been paid credits for once: a lesson finished, a question answered. */
+  earned?: string[];
+  /** The member has said they are in for this 90-day cycle. */
+  inCycle?: boolean;
 }
 
 export interface LogEntry {
@@ -471,6 +475,7 @@ export type EntryKind =
   | 'arrears'
   // credits
   | 'earned'
+  | 'backed'
   | 'recycled'
   | 'redeemed'
   | 'retired'
@@ -713,6 +718,22 @@ export interface SetPolicyAction {
   type: 'set-policy';
   policy: Partial<Policy>;
 }
+/** Put credits into a project's open funding requirement. One credit covers one dollar of it. */
+export interface BackAction {
+  type: 'back';
+  projectId: Id;
+  requirementId: Id;
+  credits: number;
+}
+/** Credits the cohort issues once for taking part: finishing a lesson, answering in a session. */
+export interface EarnAction {
+  type: 'earn';
+  key: string;
+  credits: number;
+}
+export interface JoinCycleAction {
+  type: 'join-cycle';
+}
 export interface ForceDraftAction {
   type: 'force-draft';
   round: number;
@@ -740,7 +761,10 @@ export type Action =
   | SetDuesAction
   | FundDraftAction
   | SetPolicyAction
-  | ForceDraftAction;
+  | ForceDraftAction
+  | BackAction
+  | EarnAction
+  | JoinCycleAction;
 
 // ---- Matching ------------------------------------------------------------
 

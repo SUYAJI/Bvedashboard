@@ -36,16 +36,26 @@ const fromBase64Url = (encoded: string) =>
 
 interface Key {
   did: string;
-  secret: CryptoKey;
+  /** Missing in a browser without Ed25519: the agent still has an identifier and signs nothing. */
+  secret: CryptoKey | null;
 }
 
+const didOf = (publicKey: Uint8Array) =>
+  `did:key:z${toBase58(Uint8Array.from([...MULTICODEC_ED25519, ...publicKey]))}`;
+
 async function deriveKey(seed: number, agentId: string): Promise<Key> {
-  const material = await crypto.subtle.digest('SHA-256', text.encode(`blue-voice/${seed}/${agentId}`));
-  const pkcs8 = Uint8Array.from([...PKCS8_ED25519, ...new Uint8Array(material)]);
-  const secret = await crypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', true, ['sign']);
-  const { x } = await crypto.subtle.exportKey('jwk', secret);
-  const did = `did:key:z${toBase58(Uint8Array.from([...MULTICODEC_ED25519, ...fromBase64Url(x!)]))}`;
-  return { did, secret };
+  const material = new Uint8Array(
+    await crypto.subtle.digest('SHA-256', text.encode(`blue-voice/${seed}/${agentId}`)),
+  );
+  try {
+    const pkcs8 = Uint8Array.from([...PKCS8_ED25519, ...material]);
+    const secret = await crypto.subtle.importKey('pkcs8', pkcs8, 'Ed25519', true, ['sign']);
+    const { x } = await crypto.subtle.exportKey('jwk', secret);
+    return { did: didOf(fromBase64Url(x!)), secret };
+  } catch {
+    // Browsers older than 2025 have no Ed25519. Everything else still runs, unsigned.
+    return { did: didOf(material), secret: null };
+  }
 }
 
 export interface Keyring {
@@ -70,6 +80,7 @@ export function keyringFor(seed: number): Keyring {
     did: async (agentId) => (await keyOf(agentId)).did,
     sign: async (agentId, message) => {
       const { secret } = await keyOf(agentId);
+      if (!secret) return '';
       return toBase64Url(new Uint8Array(await crypto.subtle.sign('Ed25519', secret, text.encode(message))));
     },
   };
