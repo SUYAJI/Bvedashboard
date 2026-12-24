@@ -98,11 +98,8 @@ export function ideasFor(role: RoleId): Idea[] {
   return [
     {
       id: 'own',
-      title: ROLES[role].haves[0]
-        .replace(/^I can /, 'Offer to ')
-        .replace(/^I (have|know) /, 'Put up: ')
-        .replace(/\.$/, ''),
-      why: `It is the first thing a ${role} said they had.`,
+      title: 'Put your own have to work',
+      why: `You said: “${ROLES[role].haves[0]}” Nobody in the kitchen has asked for it yet.`,
     },
     {
       id: 'circle',

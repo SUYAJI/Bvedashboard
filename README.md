@@ -54,6 +54,7 @@ The show is organised by feature, and each area is its own chunk that loads when
 - `src/features/home` : the live card, Blue's queue, the cohort field, the activity stream and the cycle
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns
 - `src/features/academy` : four guided experiences (Stone Soup, Find your role, Where a dollar goes, Split a surplus). Each keeps its rules in a plain TypeScript file beside its component, and each loads only when opened
+- `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read; the cards beside each answer are in `Cards.tsx`
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
 - `src/features/how` : the staged parts against a real build
