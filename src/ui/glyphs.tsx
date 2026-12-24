@@ -1,5 +1,4 @@
-// One set of line glyphs, drawn at a single weight on a 24 unit grid. The same path strings are
-// used by the React components and by the canvas scene, so a role looks the same in both.
+// One set of line glyphs, drawn at a single weight on a 24 unit grid.
 import type { CSSProperties } from 'react';
 
 const c = (cx: number, cy: number, r: number) =>
@@ -41,6 +40,19 @@ export const GLYPHS: Record<string, string> = {
   economics: 'M4 20V10M9.500 20V4M15 20v-7M20.500 20V8',
   map: 'M3.500 6.500 9 4l6 2.500L20.500 4v13.500L15 20l-6-2.500L3.500 20zM9 4v13.500M15 6.500V20',
   inside: `${c(12, 12, 9)}M12 11v5.500M12 7.500v.500`,
+  // The show's rail, the three signals, and controls
+  home: 'M3.500 11.500 12 4.500l8.500 7M5.500 10v10h13V10',
+  have: 'M12 14V4M7.500 8.500 12 4l4.500 4.500M4.500 15.500v4h15v-4',
+  want: 'M12 4v10M7.500 9.500 12 14l4.500-4.500M4.500 15.500v4h15v-4',
+  agree: 'M4.500 12.500l4.500 4.500 10.500-10.500',
+  play: 'M8 5.500v13l10.500-6.500z',
+  pause: 'M8 5v14M16 5v14',
+  send: 'M4 12 20 4.500l-5 15.500-3.500-6.500z',
+  close: 'M6 6l12 12M18 6 6 18',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  sound:
+    'M4 9.500v5h3.500l4.500 4V5.500l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11',
+  mute: 'M4 9.500v5h3.500l4.500 4V5.500l-4.500 4zM16 9.500l5 5M21 9.500l-5 5',
 };
 
 export function Glyph({

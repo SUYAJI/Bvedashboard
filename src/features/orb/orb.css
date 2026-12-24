@@ -1,0 +1,46 @@
+.bvorb {
+  position: relative;
+  display: inline-block;
+  width: var(--orb, 12rem);
+  aspect-ratio: 1;
+  flex: none;
+}
+.bvorb-glow {
+  position: absolute;
+  inset: -38%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(78, 128, 255, 0.34),
+    rgba(60, 110, 255, 0.1) 55%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.bvorb-css {
+  position: absolute;
+  inset: 7.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 16%),
+    radial-gradient(circle at 62% 70%, rgba(123, 224, 255, 0.75), rgba(123, 224, 255, 0) 42%),
+    radial-gradient(circle at 36% 42%, #3b6bff, #0d1c66 58%, #050a2a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 215, 255, 0.35),
+    inset -0.4em -0.7em 1.6em rgba(2, 6, 30, 0.75);
+  transition: opacity 0.9s ease;
+}
+.bvorb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.bvorb.is-ready .bvorb-canvas {
+  opacity: 1;
+}
+.bvorb.is-ready .bvorb-css {
+  opacity: 0;
+}

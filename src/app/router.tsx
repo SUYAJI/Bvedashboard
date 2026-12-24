@@ -1,161 +1,169 @@
-import { lazy, Suspense } from 'react';
+// Routes. The show (home, Studio, how it is made) is the front door. The simulator is the older
+// module behind it. Every page is its own chunk, so the front door does not load the simulator.
+import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { Shell } from './Shell.tsx';
-import { HomePage, WelcomePage } from '../pages/Home.tsx';
-import { ShowcasePage } from '../pages/Showcase.tsx';
-import { ArrivePage } from '../pages/Arrive.tsx';
-import { PlacesPage } from '../pages/Places.tsx';
-import { PlacePage, ProjectRedirect } from '../pages/Place.tsx';
-import { ExchangePage } from '../pages/Exchange.tsx';
-import { LearnPage, ModelPage } from '../pages/Learn.tsx';
-import { YouPage } from '../pages/You.tsx';
-import { PersonPage } from '../pages/Person.tsx';
-import { MatchPage } from '../pages/Match.tsx';
-import { Night } from '../night/Night.tsx';
+import { Show } from '../show/Show.tsx';
 
-const PortlandPage = lazy(() => import('../pages/Portland.tsx').then((m) => ({ default: m.PortlandPage })));
-const EconomyLayout = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyLayout })));
-const EconomyOverview = lazy(() =>
-  import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyOverview })),
-);
-const FundPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.FundPage })));
-const CreditsPage = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.CreditsPage })));
-const PlacesEconomyPage = lazy(() =>
-  import('../pages/Economy.tsx').then((m) => ({ default: m.PlacesEconomyPage })),
-);
-const FuturesPage = lazy(() => import('../pages/Futures.tsx').then((m) => ({ default: m.FuturesPage })));
-const LessonPage = lazy(() => import('../pages/Lessons.tsx').then((m) => ({ default: m.LessonPage })));
-const ListenIndex = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenIndex })));
-const ListenPage = lazy(() => import('../pages/Listen.tsx').then((m) => ({ default: m.ListenPage })));
-const InsidePage = lazy(() => import('../pages/Inside.tsx').then((m) => ({ default: m.InsidePage })));
-const DemoPage = lazy(() => import('../inside/Demo.tsx').then((m) => ({ default: m.Demo })));
-const JourneyPage = lazy(() => import('../pages/Journey.tsx').then((m) => ({ default: m.JourneyPage })));
 const Loading = () => <div className="py-10 text-ink-3">Loading&hellip;</div>;
 
+/** A route element that loads its component on first visit. */
+function page<M>(load: () => Promise<M>, pick: (m: M) => ComponentType) {
+  const Component = lazy(() => load().then((m) => ({ default: pick(m) })));
+  return (
+    <Suspense fallback={<Loading />}>
+      <Component />
+    </Suspense>
+  );
+}
+
+const economy = () => import('../pages/Economy.tsx');
+const learn = () => import('../pages/Learn.tsx');
+const listen = () => import('../pages/Listen.tsx');
+const place = () => import('../pages/Place.tsx');
+const simHome = () => import('../pages/Home.tsx');
+
 export const router = createBrowserRouter([
-  { path: '/', element: <Night /> },
   {
-    element: <Shell />,
+    element: <Show />,
     children: [
-      { path: 'sim', element: <HomePage /> },
-      { path: 'welcome', element: <ShowcasePage /> },
-      { path: 'welcome/old', element: <WelcomePage /> },
-      { path: 'arrive', element: <ArrivePage /> },
+      {
+        path: '/',
+        element: page(
+          () => import('../features/home/Home.tsx'),
+          (m) => m.default,
+        ),
+      },
+      {
+        path: 'studio',
+        element: page(
+          () => import('../features/studio/Studio.tsx'),
+          (m) => m.default,
+        ),
+      },
+      {
+        path: 'how',
+        element: page(
+          () => import('../features/how/How.tsx'),
+          (m) => m.default,
+        ),
+      },
+    ],
+  },
+  {
+    element: page(
+      () => import('./Shell.tsx'),
+      (m) => m.Shell,
+    ),
+    children: [
+      { path: 'sim', element: page(simHome, (m) => m.HomePage) },
+      {
+        path: 'welcome',
+        element: page(
+          () => import('../pages/Showcase.tsx'),
+          (m) => m.ShowcasePage,
+        ),
+      },
+      { path: 'welcome/old', element: page(simHome, (m) => m.WelcomePage) },
+      {
+        path: 'arrive',
+        element: page(
+          () => import('../pages/Arrive.tsx'),
+          (m) => m.ArrivePage,
+        ),
+      },
       {
         path: 'portland',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <PortlandPage />
-          </Suspense>
+        element: page(
+          () => import('../pages/Portland.tsx'),
+          (m) => m.PortlandPage,
         ),
       },
-      { path: 'places', element: <PlacesPage /> },
-      { path: 'places/:id', element: <PlacePage /> },
+      {
+        path: 'places',
+        element: page(
+          () => import('../pages/Places.tsx'),
+          (m) => m.PlacesPage,
+        ),
+      },
+      { path: 'places/:id', element: page(place, (m) => m.PlacePage) },
       { path: 'projects', element: <Navigate to="/places" replace /> },
-      { path: 'projects/:id', element: <ProjectRedirect /> },
-      { path: 'people/:id', element: <PersonPage /> },
+      { path: 'projects/:id', element: page(place, (m) => m.ProjectRedirect) },
+      {
+        path: 'people/:id',
+        element: page(
+          () => import('../pages/Person.tsx'),
+          (m) => m.PersonPage,
+        ),
+      },
       {
         path: 'economy',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <EconomyLayout />
-          </Suspense>
-        ),
+        element: page(economy, (m) => m.EconomyLayout),
         children: [
-          {
-            index: true,
-            element: (
-              <Suspense fallback={<Loading />}>
-                <EconomyOverview />
-              </Suspense>
-            ),
-          },
-          {
-            path: 'fund',
-            element: (
-              <Suspense fallback={<Loading />}>
-                <FundPage />
-              </Suspense>
-            ),
-          },
+          { index: true, element: page(economy, (m) => m.EconomyOverview) },
+          { path: 'fund', element: page(economy, (m) => m.FundPage) },
           {
             path: 'futures',
-            element: (
-              <Suspense fallback={<Loading />}>
-                <FuturesPage />
-              </Suspense>
+            element: page(
+              () => import('../pages/Futures.tsx'),
+              (m) => m.FuturesPage,
             ),
           },
-          {
-            path: 'credits',
-            element: (
-              <Suspense fallback={<Loading />}>
-                <CreditsPage />
-              </Suspense>
-            ),
-          },
-          {
-            path: 'places',
-            element: (
-              <Suspense fallback={<Loading />}>
-                <PlacesEconomyPage />
-              </Suspense>
-            ),
-          },
+          { path: 'credits', element: page(economy, (m) => m.CreditsPage) },
+          { path: 'places', element: page(economy, (m) => m.PlacesEconomyPage) },
         ],
       },
-      { path: 'exchange', element: <ExchangePage /> },
-      { path: 'match', element: <MatchPage /> },
-      { path: 'learn', element: <LearnPage /> },
-      { path: 'learn/model', element: <ModelPage /> },
       {
-        path: 'learn/:id',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <LessonPage />
-          </Suspense>
+        path: 'exchange',
+        element: page(
+          () => import('../pages/Exchange.tsx'),
+          (m) => m.ExchangePage,
         ),
       },
-      { path: 'you', element: <YouPage /> },
+      {
+        path: 'match',
+        element: page(
+          () => import('../pages/Match.tsx'),
+          (m) => m.MatchPage,
+        ),
+      },
+      { path: 'learn', element: page(learn, (m) => m.LearnPage) },
+      { path: 'learn/model', element: page(learn, (m) => m.ModelPage) },
+      {
+        path: 'learn/:id',
+        element: page(
+          () => import('../pages/Lessons.tsx'),
+          (m) => m.LessonPage,
+        ),
+      },
+      {
+        path: 'you',
+        element: page(
+          () => import('../pages/You.tsx'),
+          (m) => m.YouPage,
+        ),
+      },
       {
         path: 'inside',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <InsidePage />
-          </Suspense>
+        element: page(
+          () => import('../pages/Inside.tsx'),
+          (m) => m.InsidePage,
         ),
       },
       {
         path: 'inside/demo',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <DemoPage />
-          </Suspense>
+        element: page(
+          () => import('../inside/Demo.tsx'),
+          (m) => m.Demo,
         ),
       },
-      {
-        path: 'listen',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <ListenIndex />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'listen/:id',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <ListenPage />
-          </Suspense>
-        ),
-      },
+      { path: 'listen', element: page(listen, (m) => m.ListenIndex) },
+      { path: 'listen/:id', element: page(listen, (m) => m.ListenPage) },
       { path: 'journey', element: <Navigate to="/journey/winter-round" replace /> },
       {
         path: 'journey/:id',
-        element: (
-          <Suspense fallback={<Loading />}>
-            <JourneyPage />
-          </Suspense>
+        element: page(
+          () => import('../pages/Journey.tsx'),
+          (m) => m.JourneyPage,
         ),
       },
       { path: '*', element: <Navigate to="/" replace /> },

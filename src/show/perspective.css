@@ -1,0 +1,121 @@
+.pv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.pv-head .bv-eyebrow {
+  margin: 0 0 0.35rem;
+}
+.pv-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.pv-role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-height: 4.4rem;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--glass);
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  font-weight: 560;
+  line-height: 1.15;
+  text-align: left;
+}
+.pv-role:hover {
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+.pv-role[aria-checked='true'] {
+  border-color: var(--cyan);
+  background: rgba(123, 224, 255, 0.12);
+  color: var(--ink);
+}
+.pv-line {
+  margin: 0;
+  color: var(--ink-2);
+}
+.pv-facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+.pv-facts > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+.pv-facts dt {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pv-facts dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  align-items: baseline;
+}
+.pv-facts dd span {
+  color: var(--ink-3);
+  font-size: 0.86rem;
+}
+.pv-facts code {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  color: var(--blue-hi);
+}
+.pv-hoods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.pv-hoods li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--glass);
+  font-size: 0.9rem;
+}
+.pv-hoods li span {
+  color: var(--ink-3);
+  font-size: 0.82rem;
+}
+.pv-hoods li .bv-num {
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+.pv-sync {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--agree);
+  box-shadow: 0 0 0.5rem rgba(127, 227, 180, 0.7);
+}
+.pv-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+@media (max-width: 30rem) {
+  .pv-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

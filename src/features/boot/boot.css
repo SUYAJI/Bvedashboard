@@ -1,0 +1,168 @@
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 4vh, 3rem) 1.25rem;
+  background: radial-gradient(48rem 36rem at 50% 34%, rgba(47, 91, 255, 0.3), transparent 65%), var(--ground);
+  overflow: hidden;
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
+}
+.boot.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+.boot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(170, 195, 255, 0.05) 0 1px, transparent 1px 4px);
+  mask-image: radial-gradient(40rem 30rem at 50% 36%, #000, transparent 72%);
+  pointer-events: none;
+}
+.boot-stage {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+.boot-orb {
+  --orb: clamp(11rem, min(64vw, 38vh), 23rem);
+  margin-bottom: clamp(0.5rem, 2vh, 1.5rem);
+}
+.boot .boot-mark {
+  font-size: clamp(2.6rem, 1.4rem + 6vw, 5.4rem);
+  font-stretch: 78%;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+.boot-console {
+  position: relative;
+  z-index: 1;
+  width: min(34rem, 100%);
+  display: grid;
+  gap: 0.9rem;
+}
+.boot-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 8.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.boot-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink-3);
+  animation: boot-in 0.35s ease both;
+}
+.boot-log li span:first-child {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.boot-log li span:last-child {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.boot-log li.is-current span:first-child {
+  color: var(--ink);
+}
+.boot-log li.is-current span:first-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.4em;
+  vertical-align: -0.15em;
+  background: var(--cyan);
+  animation: bv-blink 0.9s steps(2) infinite;
+}
+@keyframes boot-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+.boot-bar {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 5px);
+  overflow: hidden;
+}
+.boot-bar i {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: repeating-linear-gradient(90deg, var(--cyan) 0 2px, transparent 2px 5px);
+  transition: transform 0.12s linear;
+}
+.boot-lights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.boot-lights li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: color 0.3s;
+}
+.boot-lights i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--line-2);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+.boot-lights li.is-on {
+  color: var(--ink);
+}
+.boot-lights li.is-on i {
+  background: var(--agree);
+  box-shadow: 0 0 0.6rem rgba(127, 227, 180, 0.8);
+}
+.boot-skip {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  min-height: 2.5rem;
+}
+@media (max-width: 30rem) {
+  .boot-log li span:last-child {
+    display: none;
+  }
+  .boot-log {
+    min-height: 7rem;
+  }
+  .boot-lights {
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+  }
+}

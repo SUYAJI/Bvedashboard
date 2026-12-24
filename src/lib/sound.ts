@@ -1,9 +1,9 @@
-// Sound for the night shell: a quiet bed, soft tones on each step, and Blue's voice from the
-// browser's own speech engine. Nothing plays before the first tap, and one switch turns it all off.
+// Sound for the show: a quiet generated bed and soft tones on events. There are no audio files.
+// It is off until the member turns it on, and one switch turns it all off.
 const KEY = 'bluevoice.sound';
-let on = true;
+let on = false;
 try {
-  on = localStorage.getItem(KEY) !== 'off';
+  on = localStorage.getItem(KEY) === 'on';
 } catch {
   /* storage unavailable */
 }
@@ -13,7 +13,6 @@ let master: GainNode | null = null;
 let bed: GainNode | null = null;
 let echo: DelayNode | null = null;
 const listeners = new Set<() => void>();
-const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 
 const SCALE = [220, 246.94, 293.66, 329.63, 392, 440, 493.88, 587.33, 659.25];
 
@@ -90,7 +89,6 @@ export const sound = {
     }
     if (next) this.start();
     if (master && ctx) master.gain.linearRampToValueAtTime(next ? 1 : 0, ctx.currentTime + 0.4);
-    if (!next) synth?.cancel();
     listeners.forEach((l) => l());
   },
   /** A soft tone. Steps of the scale, so any two sound fine together. */
@@ -118,34 +116,5 @@ export const sound = {
   },
   chord(steps: number[]) {
     steps.forEach((s, i) => this.tone(s, i * 0.11, 0.055));
-  },
-  say(text: string, opts: { pitch?: number; rate?: number; voice?: number; onend?: () => void } = {}) {
-    if (!synth) return opts.onend?.();
-    synth.cancel();
-    if (!on) return opts.onend?.();
-    const u = new SpeechSynthesisUtterance(text);
-    const voices = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
-    const liked = [
-      'Google UK English Female',
-      'Microsoft Aria',
-      'Microsoft Jenny',
-      'Samantha',
-      'Microsoft Zira',
-    ];
-    const blue = liked.map((n) => voices.find((v) => v.name.includes(n))).find(Boolean) ?? voices[0];
-    const others = voices.filter((v) => v !== blue);
-    const v = opts.voice ? (others[(opts.voice - 1) % Math.max(1, others.length)] ?? blue) : blue;
-    if (v) u.voice = v;
-    u.pitch = opts.pitch ?? 1.05;
-    u.rate = opts.rate ?? 1;
-    u.volume = 0.9;
-    if (opts.onend) {
-      u.onend = opts.onend;
-      u.onerror = opts.onend;
-    }
-    synth.speak(u);
-  },
-  hush() {
-    synth?.cancel();
   },
 };

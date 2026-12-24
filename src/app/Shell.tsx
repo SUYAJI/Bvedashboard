@@ -4,13 +4,12 @@ import { Toaster, toast } from 'sonner';
 import { useSim, getState, dispatchMany } from '../sim/store.ts';
 import type { Action } from '../sim/types.ts';
 import { BluePanel } from './BluePanel.tsx';
-import { Splash, useSplash } from './Splash.tsx';
 import { Home, GraduationCap, ArrowLeftRight, Map as MapIcon, User } from 'lucide-react';
 import { BlueOrb } from '../stage/BlueOrb.tsx';
 import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
-  { to: '/', label: 'Network', icon: Home, on: (p: string) => p === '/' },
+  { to: '/', label: 'Blue Voice', icon: Home, on: (p: string) => p === '/' },
   {
     to: '/learn',
     label: 'Academy',
@@ -74,7 +73,6 @@ const BLUE_LED = /^\/(sim$|arrive|match|listen|journey|welcome|portland|inside)/
 
 export function Shell() {
   const { world } = useSim();
-  const { show, dismiss } = useSplash();
   const [blueOpen, setBlueOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -142,7 +140,6 @@ export function Shell() {
 
   return (
     <div className="min-h-dvh">
-      {show && <Splash onDone={dismiss} />}
 
       {/* Desktop rail */}
       <aside className="rail fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-rule bg-paper px-4 py-6 lg:flex">

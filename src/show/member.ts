@@ -1,0 +1,36 @@
+// What the show remembers about the member between visits: their Blueprint DNA role, their credit
+// balance, and what they have done on the home screen and in the Studio.
+import { createStore, useStore } from '../lib/store.ts';
+import type { RoleId } from '../features/blueprint/roles.ts';
+
+export interface Member {
+  role: RoleId;
+  credits: number;
+  /** Links added to the member's perspective by acting in the show. */
+  links: number;
+  /** Ids of Blue's cards the member has settled on the home screen. */
+  settled: string[];
+  /** What the member said in the Studio session. */
+  session: { have?: string; want?: string; committed?: boolean };
+}
+
+const INITIAL: Member = { role: 'Connector', credits: 148, links: 0, settled: [], session: {} };
+
+export const member = createStore<Member>(INITIAL, 'bluevoice.show.v1');
+export const useMember = () => useStore(member);
+
+export const setRole = (role: RoleId) => member.set((m) => ({ ...m, role }));
+
+export function settle(id: string, credits = 0) {
+  member.set((m) =>
+    m.settled.includes(id)
+      ? m
+      : { ...m, settled: [...m.settled, id], credits: m.credits + credits, links: m.links + 3 },
+  );
+}
+
+export function saveSession(patch: Member['session']) {
+  member.set((m) => ({ ...m, session: { ...m.session, ...patch }, links: m.links + 1 }));
+}
+
+export const resetMember = () => member.set(INITIAL);
