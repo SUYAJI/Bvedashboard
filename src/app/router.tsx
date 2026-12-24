@@ -11,6 +11,7 @@ import { LearnPage, ModelPage } from '../pages/Learn.tsx';
 import { YouPage } from '../pages/You.tsx';
 import { PersonPage } from '../pages/Person.tsx';
 import { MatchPage } from '../pages/Match.tsx';
+import { Night } from '../night/Night.tsx';
 
 const PortlandPage = lazy(() => import('../pages/Portland.tsx').then((m) => ({ default: m.PortlandPage })));
 const EconomyLayout = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyLayout })));
@@ -32,11 +33,11 @@ const JourneyPage = lazy(() => import('../pages/Journey.tsx').then((m) => ({ def
 const Loading = () => <div className="py-10 text-ink-3">Loading&hellip;</div>;
 
 export const router = createBrowserRouter([
+  { path: '/', element: <Night /> },
   {
-    path: '/',
     element: <Shell />,
     children: [
-      { index: true, element: <HomePage /> },
+      { path: 'sim', element: <HomePage /> },
       { path: 'welcome', element: <ShowcasePage /> },
       { path: 'welcome/old', element: <WelcomePage /> },
       { path: 'arrive', element: <ArrivePage /> },

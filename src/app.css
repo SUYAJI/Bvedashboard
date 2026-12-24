@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;650;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 @import './styles/globals.css';
 
@@ -7,24 +7,24 @@
      component keeps its meaning: paper = ground, card = raised surface, ink = text,
      blue = the interactive accent, moss = hours and people, gold = goods and building,
      plum = credits and the unknown. */
-  --color-paper: #0b0e14;
-  --color-paper-2: #161c27;
-  --color-card: #11161f;
+  --color-paper: #05070e;
+  --color-paper-2: #121829;
+  --color-card: #0b101c;
   --color-ink: #f4f6fa;
   --color-ink-2: #c3cbd8;
   --color-ink-3: #8f99ab;
-  --color-rule: #252d3a;
-  --color-blue: #7de3f4;
-  --color-blue-deep: #b5f1fa;
-  --color-blue-tint: #10272e;
+  --color-rule: #222b40;
+  --color-blue: #8ea8ff;
+  --color-blue-deep: #c6d3ff;
+  --color-blue-tint: #141d44;
   --color-moss: #7fd6a6;
   --color-moss-tint: #11261c;
   --color-gold: #f2c879;
   --color-gold-tint: #2b2313;
   --color-plum: #b9a8ff;
   --color-plum-tint: #1f1c36;
-  --color-river: #15304a;
-  --color-river-deep: #1e4566;
+  --color-river: #152a5c;
+  --color-river-deep: #1f3c85;
 
   --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -75,7 +75,7 @@
     border: 1px solid transparent; background: transparent; color: inherit;
   }
   .btn:disabled, .btn-primary:disabled, .btn-secondary:disabled, .btn-quiet:disabled, .btn-moss:disabled { opacity: 0.4; cursor: not-allowed; }
-  .btn-primary { background: var(--color-blue); color: #05161a; }
+  .btn-primary { background: var(--color-blue); color: #060a18; }
   .btn-primary:hover:not(:disabled) { background: var(--color-blue-deep); }
   .btn-secondary { color: var(--color-ink); border-color: color-mix(in srgb, var(--color-ink) 30%, transparent); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-paper-2); }
@@ -478,7 +478,7 @@
 @media (min-width: 768px) and (max-width: 1023px) { .shell-night .nav-link { padding-inline: 0.5rem; font-size: 0.9rem; } .shell-night nav[aria-label="Main"].ml-4 { margin-left: 0.5rem; } }
 
 /* ---------- The merged shell ---------- */
-.wordmark { background: linear-gradient(90deg, #6f9df5, #a78bfa 55%, #ec6fb1); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
+.wordmark { color: var(--color-ink); text-decoration: none; }
 .blue-pill { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--color-rule); background: linear-gradient(90deg, rgba(59,130,246,0.14), rgba(125,227,244,0.04)); cursor: pointer; transition: border-color 160ms; }
 .blue-pill:hover { border-color: rgba(125,227,244,0.6); }
 .rail-link { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--color-ink-3); text-decoration: none; font-size: 0.97rem; font-weight: 500; }

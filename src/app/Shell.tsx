@@ -10,7 +10,7 @@ import { BlueOrb } from '../stage/BlueOrb.tsx';
 import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
-  { to: '/', label: 'Home', icon: Home, on: (p: string) => p === '/' },
+  { to: '/', label: 'Network', icon: Home, on: (p: string) => p === '/' },
   {
     to: '/learn',
     label: 'Academy',
@@ -23,7 +23,12 @@ const NAV = [
     icon: ArrowLeftRight,
     on: (p: string) => /^\/(exchange|places|people|match)/.test(p),
   },
-  { to: '/portland', label: 'Explore', icon: MapIcon, on: (p: string) => /^\/(portland|economy)/.test(p) },
+  {
+    to: '/portland',
+    label: 'Explore',
+    icon: MapIcon,
+    on: (p: string) => /^\/(portland|economy|sim)/.test(p),
+  },
   { to: '/you', label: 'Me', icon: User, on: (p: string) => /^\/(you|inside|arrive)/.test(p) },
 ];
 // The five tabs are the 2023 CACOON MVP's: Home, Academy, Marketplace, Explore, Me.
@@ -52,6 +57,7 @@ const SUBNAV: Array<{
     on: NAV[3].on,
     links: [
       { to: '/portland', label: 'Portland' },
+      { to: '/sim', label: 'This week' },
       { to: '/economy', label: 'Economy' },
     ],
   },
@@ -64,7 +70,7 @@ const SUBNAV: Array<{
   },
 ];
 // Pages where Blue already leads the page, so the side panel would repeat it.
-const BLUE_LED = /^\/($|arrive|match|listen|journey|welcome|portland|inside)/;
+const BLUE_LED = /^\/(sim$|arrive|match|listen|journey|welcome|portland|inside)/;
 
 export function Shell() {
   const { world } = useSim();
@@ -103,7 +109,9 @@ export function Shell() {
       toast(n === 1 ? `Week ${w.week + 1}` : `Weeks ${before + 2} to ${w.week + 1}`, {
         description: lines.length ? lines.join(' ') : 'Your home page shows what moved.',
         action:
-          location.pathname === '/' ? undefined : { label: 'What changed', onClick: () => navigate('/') },
+          location.pathname === '/sim'
+            ? undefined
+            : { label: 'What changed', onClick: () => navigate('/sim') },
       });
     },
     [location.pathname, navigate],
