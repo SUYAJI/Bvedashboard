@@ -14,9 +14,22 @@ export interface Member {
   session: { have?: string; want?: string; committed?: boolean };
   /** Ids of the Academy experiences the member has finished. */
   learned: string[];
+  /** What the member lets Blue read. */
+  permits: { offers: boolean; schedule: boolean; credits: boolean };
+  /** Things Blue said that the member chose to keep. */
+  insights: string[];
 }
 
-const INITIAL: Member = { role: 'Connector', credits: 148, links: 0, settled: [], session: {}, learned: [] };
+const INITIAL: Member = {
+  role: 'Connector',
+  credits: 148,
+  links: 0,
+  settled: [],
+  session: {},
+  learned: [],
+  permits: { offers: true, schedule: true, credits: true },
+  insights: [],
+};
 
 export const member = createStore<Member>(INITIAL, 'bluevoice.show.v1');
 export const useMember = () => useStore(member);
@@ -37,6 +50,16 @@ export function saveSession(patch: Member['session']) {
 
 export function markLearned(id: string) {
   member.set((m) => (m.learned.includes(id) ? m : { ...m, learned: [...m.learned, id], links: m.links + 1 }));
+}
+
+export function togglePermit(key: keyof Member['permits']) {
+  member.set((m) => ({ ...m, permits: { ...m.permits, [key]: !m.permits[key] } }));
+}
+
+export function saveInsight(text: string) {
+  member.set((m) =>
+    m.insights.includes(text) ? m : { ...m, insights: [text, ...m.insights].slice(0, 6), links: m.links + 1 },
+  );
 }
 
 export const resetMember = () => member.set(INITIAL);

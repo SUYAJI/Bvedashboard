@@ -1,0 +1,221 @@
+// Talking with Blue. The member asks by tapping or typing, Blue thinks for a beat, then answers a
+// line at a time with something to look at or act on. The orb moves while Blue is speaking.
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useReducedMotion } from '../../lib/useReducedMotion.ts';
+import { saveInsight, useMember } from '../../show/member.ts';
+import { TopBar } from '../../show/TopBar.tsx';
+import { Glyph } from '../../ui/glyphs.tsx';
+import { AGENT } from '../adam/agent.ts';
+import { Orb } from '../orb/Orb.tsx';
+import { Card } from './Cards.tsx';
+import { SAVED, TOPICS, UNKNOWN, greeting, reply, topicFor, type Reply, type TopicId } from './script.ts';
+import './blue.css';
+
+interface Message {
+  id: number;
+  from: 'blue' | 'you';
+  text: string;
+  reply?: Reply;
+}
+
+const THINK = 800;
+const PER_CHAR = 9;
+
+/** Blue's line, written out a few characters at a time. Screen readers get the whole line at once. */
+function Typed({ text, onDone }: { text: string; onDone: () => void }) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(0);
+  const length = reduced ? text.length : shown;
+  const finished = length >= text.length;
+
+  // Paced by the clock, not by ticks, so a busy frame never slows Blue down.
+  useEffect(() => {
+    if (reduced) return;
+    const started = performance.now();
+    const id = window.setInterval(
+      () => setShown(Math.min(text.length, Math.floor((performance.now() - started) / PER_CHAR))),
+      40,
+    );
+    return () => window.clearInterval(id);
+  }, [text, reduced]);
+
+  useEffect(() => {
+    if (finished) onDone();
+  }, [finished, onDone]);
+
+  return (
+    <p className="blue-text">
+      <span className="bv-sr">{text}</span>
+      <span aria-hidden="true">
+        {text.slice(0, length)}
+        {!finished && <i className="blue-caret" />}
+      </span>
+    </p>
+  );
+}
+
+export default function Blue() {
+  const me = useMember();
+  const [params] = useSearchParams();
+  const [messages, setMessages] = useState<Message[]>(() => [
+    { id: 0, from: 'blue', text: '', reply: greeting(me.role, new Date().getHours()) },
+  ]);
+  const [pending, setPending] = useState<TopicId | 'unknown' | null>(null);
+  const [typing, setTyping] = useState(true);
+  const [draft, setDraft] = useState('');
+  const log = useRef<HTMLOListElement>(null);
+  const opened = useRef(false);
+
+  useEffect(() => {
+    document.title = 'Blue · Blue Voice';
+  }, []);
+
+  const ask = (text: string, topic: TopicId | 'unknown') => {
+    setMessages((prev) => [...prev, { id: prev.length, from: 'you', text }]);
+    setPending(topic);
+  };
+
+  // A link from Home can open the conversation on a topic.
+  useEffect(() => {
+    const topic = TOPICS.find((t) => t.id === params.get('ask'));
+    if (topic && !opened.current) {
+      opened.current = true;
+      ask(topic.ask, topic.id);
+    }
+  }, [params]);
+
+  useEffect(() => {
+    if (!pending) return;
+    const id = window.setTimeout(() => {
+      const answer = pending === 'unknown' ? UNKNOWN : reply(pending, me.role, me.permits);
+      setMessages((prev) => [...prev, { id: prev.length, from: 'blue', text: '', reply: answer }]);
+      setTyping(true);
+      setPending(null);
+    }, THINK);
+    return () => window.clearTimeout(id);
+  }, [pending, me.role, me.permits]);
+
+  useEffect(() => {
+    const el = log.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length, typing, pending]);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || pending) return;
+    ask(text, topicFor(text)?.id ?? 'unknown');
+    setDraft('');
+  };
+
+  const last = [...messages].reverse().find((m) => m.from === 'blue' && m.reply && m.reply.topic !== 'saved');
+  const canSave = Boolean(
+    last?.reply && last.reply.topic !== 'greeting' && !me.insights.includes(last.reply.text),
+  );
+  const save = () => {
+    if (!last?.reply) return;
+    saveInsight(last.reply.text);
+    setMessages((prev) => [...prev, { id: prev.length, from: 'blue', text: '', reply: SAVED }]);
+    setTyping(true);
+  };
+
+  const stopTyping = useCallback(() => setTyping(false), []);
+  const busy = Boolean(pending) || typing;
+  const lastId = messages[messages.length - 1].id;
+
+  return (
+    <>
+      <TopBar title="Blue" eyebrow="Your orchestrator" />
+      <div className="blue-page">
+        <aside className="blue-side">
+          <Orb energy={pending ? 1 : typing ? 0.75 : 0.3} className="blue-big" />
+          <p className="bv-mono" aria-live="polite">
+            {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
+          </p>
+          <p className="blue-reads">
+            {(AGENT.baseLinks + me.links).toLocaleString('en-US')} links, on your devices. Blue reads what you
+            open and nothing else.
+          </p>
+          {me.insights.length > 0 && (
+            <section className="blue-kept" aria-labelledby="kept-title">
+              <h2 id="kept-title" className="bv-mono">
+                Kept insights
+              </h2>
+              <ul>
+                {me.insights.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
+
+        <section className="blue-talk bv-panel" aria-label="Conversation with Blue">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region has to be reachable by keyboard */}
+          <ol className="blue-log" ref={log} role="log" aria-live="polite" tabIndex={0}>
+            {messages.map((m) =>
+              m.from === 'you' ? (
+                <li key={m.id} className="is-you">
+                  <p>{m.text}</p>
+                </li>
+              ) : (
+                <li key={m.id} className="is-blue">
+                  <span className="bv-blue" aria-hidden="true" />
+                  <div>
+                    {m.id === lastId && typing ? (
+                      <Typed text={m.reply!.text} onDone={stopTyping} />
+                    ) : (
+                      <p className="blue-text">{m.reply!.text}</p>
+                    )}
+                    {m.reply!.card && !(m.id === lastId && typing) && <Card kind={m.reply!.card} />}
+                  </div>
+                </li>
+              ),
+            )}
+            {pending && (
+              <li className="is-blue is-thinking">
+                <span className="bv-blue" aria-hidden="true" />
+                <p className="blue-dots">
+                  <span className="bv-sr">Blue is thinking</span>
+                  <i />
+                  <i />
+                  <i />
+                </p>
+              </li>
+            )}
+          </ol>
+
+          <div className="blue-asks">
+            {TOPICS.map((topic) => (
+              <button key={topic.id} onClick={() => ask(topic.ask, topic.id)} disabled={busy}>
+                {topic.ask}
+              </button>
+            ))}
+            <button className="is-save" onClick={save} disabled={busy || !canSave}>
+              <Glyph name="have" size={16} /> Save that insight
+            </button>
+          </div>
+
+          <form className="bv-form" onSubmit={submit}>
+            <label className="bv-sr" htmlFor="blue-input">
+              Ask Blue
+            </label>
+            <input
+              id="blue-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Ask Blue"
+              maxLength={140}
+              autoComplete="off"
+              enterKeyHint="send"
+            />
+            <button className="bv-send" aria-label="Send" disabled={!draft.trim() || busy}>
+              <Glyph name="send" size={18} />
+            </button>
+          </form>
+        </section>
+      </div>
+    </>
+  );
+}

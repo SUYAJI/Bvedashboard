@@ -7,6 +7,7 @@ import { Activity } from './Activity.tsx';
 import { BlueQueue } from './BlueQueue.tsx';
 import { CohortField } from './CohortField.tsx';
 import { Cycle } from './Cycle.tsx';
+import { Insights } from './Insights.tsx';
 import { LiveCard } from './LiveCard.tsx';
 import './home.css';
 
@@ -32,6 +33,7 @@ export default function Home() {
       <div className="home">
         <LiveCard />
         <BlueQueue onSettled={bump} />
+        <Insights />
         <section className="cohort bv-panel" aria-labelledby="cohort-title">
           <header>
             <h2 id="cohort-title">Portland cohort</h2>

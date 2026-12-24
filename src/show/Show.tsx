@@ -1,7 +1,7 @@
 // The frame every part of the show sits in: the rail, the boot sequence on a first visit of the
 // session, and the routed area. Areas are separate chunks and load when they are opened.
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { Boot } from '../features/boot/Boot.tsx';
 import { LAYERS } from '../features/adam/agent.ts';
 import { Orb } from '../features/orb/Orb.tsx';
@@ -67,9 +67,10 @@ export function Show() {
   return (
     <div className="bv">
       <nav className="bv-rail" aria-label="Blue Voice">
-        <Link to="/" className="bv-mark" aria-label="Blue Voice, home">
-          <Orb rendered={false} label="" />
-        </Link>
+        <NavLink to="/blue" className="bv-mark">
+          <Orb label="" />
+          Blue
+        </NavLink>
         <div className="bv-nav">
           {NAV.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}>

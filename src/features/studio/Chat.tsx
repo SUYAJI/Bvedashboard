@@ -113,7 +113,7 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
           </li>
         ))}
       </ul>
-      <form className="chat-form" onSubmit={submit}>
+      <form className="bv-form" onSubmit={submit}>
         <label className="bv-sr" htmlFor="chat-input">
           {asking ? `Answer ${asking}` : 'Say something to the room'}
         </label>
@@ -126,7 +126,7 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
           autoComplete="off"
           enterKeyHint="send"
         />
-        <button className="chat-send" aria-label="Send" disabled={!draft.trim()}>
+        <button className="bv-send" aria-label="Send" disabled={!draft.trim()}>
           <Glyph name="send" size={18} />
         </button>
       </form>

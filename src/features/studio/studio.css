@@ -578,46 +578,6 @@
 .chat-signals b {
   color: var(--ink-2);
 }
-.chat-form {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.6rem 0.9rem 0.8rem;
-}
-.chat-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: rgba(3, 5, 12, 0.5);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.95rem;
-}
-.chat-form input::placeholder {
-  color: var(--ink-3);
-}
-.chat-send {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--blue-hi);
-  color: #06102e;
-}
-.chat-form .chat-send {
-  background: var(--blue-hi);
-  color: #06102e;
-}
-.chat-form .chat-send:disabled {
-  background: var(--glass-2);
-  color: var(--ink-3);
-  cursor: default;
-}
-
 @media (max-width: 68rem) {
   .studio {
     grid-template-columns: minmax(0, 1fr);

@@ -41,6 +41,13 @@ export const router = createBrowserRouter([
           (m) => m.default,
         ),
       },
+      {
+        path: 'blue',
+        element: page(
+          () => import('../features/blue/Blue.tsx'),
+          (m) => m.default,
+        ),
+      },
       { path: 'academy', element: page(academy, (m) => m.default) },
       { path: 'academy/:id', element: page(academy, (m) => m.LessonRoute) },
       {

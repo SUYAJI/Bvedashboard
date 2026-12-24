@@ -268,6 +268,47 @@ html:has(.bv) {
   }
 }
 
+/* The line a member types into: the Studio's chat and the conversation with Blue. */
+.bv-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem 0.8rem;
+}
+.bv-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(3, 5, 12, 0.5);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+.bv-form input::placeholder {
+  color: var(--ink-3);
+}
+.bv-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--blue-hi);
+  color: #06102e;
+}
+.bv-form .bv-send {
+  background: var(--blue-hi);
+  color: #06102e;
+}
+.bv-form .bv-send:disabled {
+  background: var(--glass-2);
+  color: var(--ink-3);
+  cursor: default;
+}
+
 /* Rail */
 .bv-rail {
   position: sticky;
@@ -285,15 +326,23 @@ html:has(.bv) {
 }
 .bv-mark {
   display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  margin-bottom: 0.9rem;
-  border-radius: 50%;
+  justify-items: center;
+  gap: 0.2rem;
+  margin-bottom: 0.7rem;
+  padding: 0.3rem 0.5rem 0.4rem;
+  border-radius: 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.68rem;
+  font-weight: 600;
   text-decoration: none;
 }
 .bv-mark .bvorb {
-  --orb: 2.6rem;
+  --orb: 3.4rem;
+}
+.bv-mark:hover,
+.bv-mark[aria-current='page'] {
+  color: var(--ink);
+  background: var(--glass-2);
 }
 .bv-nav {
   display: flex;
@@ -468,9 +517,16 @@ html:has(.bv) {
     background: rgba(5, 7, 15, 0.86);
     z-index: 20;
   }
-  .bv-mark,
   .bv-lights {
     display: none;
+  }
+  .bv-mark {
+    order: -1;
+    margin: 0;
+    padding: 0.2rem 0.5rem;
+  }
+  .bv-mark .bvorb {
+    --orb: 2.2rem;
   }
   .bv-nav {
     flex-direction: row;

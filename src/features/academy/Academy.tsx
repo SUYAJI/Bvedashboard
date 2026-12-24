@@ -1,11 +1,20 @@
 // The Academy: short guided experiences that each teach one part of how the network works, and
 // the full Portland model for anyone who wants to run the whole thing.
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { useMember } from '../../show/member.ts';
 import { TopBar } from '../../show/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { LESSONS, LESSON_IDS, type LessonId } from './lessons.ts';
+import dnaClip from './media/dna.mp4';
+import dnaStill from './media/dna.webp';
+import dollarClip from './media/dollar.mp4';
+import dollarStill from './media/dollar.webp';
+import soupClip from './media/soup.mp4';
+import soupStill from './media/soup.webp';
+import surplusClip from './media/surplus.mp4';
+import surplusStill from './media/surplus.webp';
 import './academy.css';
 
 const PLAYERS: Record<LessonId, ReturnType<typeof lazy>> = {
@@ -15,62 +24,38 @@ const PLAYERS: Record<LessonId, ReturnType<typeof lazy>> = {
   surplus: lazy(() => import('./surplus/Surplus.tsx')),
 };
 
-/** A small drawing for each experience's card. */
-const ART: Record<LessonId, JSX.Element> = {
-  soup: (
-    <>
-      <path d="M22 34h76v26a26 26 0 0 1-26 26H48a26 26 0 0 1-26-26z" />
-      <path d="M14 34h92M46 22c-4-6 4-8 0-14M60 24c-4-6 4-9 0-16M74 22c-4-6 4-8 0-14" />
-      <ellipse className="is-fill" cx="60" cy="72" rx="10" ry="6" />
-    </>
-  ),
-  dna: (
-    <>
-      {Array.from({ length: 9 }, (_, i) => {
-        const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
-        return (
-          <circle
-            key={i}
-            className={i === 2 ? 'is-fill' : ''}
-            cx={60 + Math.cos(a) * 34}
-            cy={50 + Math.sin(a) * 34}
-            r={i === 2 ? 8 : 5}
-          />
-        );
-      })}
-      <circle cx="60" cy="50" r="13" />
-    </>
-  ),
-  dollar: (
-    <>
-      <path d="M16 62 44 76 72 56 100 70" />
-      <path className="is-faint" d="M16 62 50 24 106 24" />
-      <circle className="is-fill" cx="44" cy="76" r="7" />
-      <circle className="is-fill" cx="72" cy="56" r="7" />
-      <circle className="is-fill" cx="100" cy="70" r="7" />
-      <circle cx="16" cy="62" r="7" />
-    </>
-  ),
-  surplus: (
-    <>
-      {[30, 50, 70, 90].map((x, i) => (
-        <g key={x}>
-          {Array.from({ length: [6, 4, 5, 3][i] }, (_, k) => (
-            <rect
-              key={k}
-              className={k < [4, 3, 3, 2][i] ? '' : 'is-fill'}
-              x={x - 7}
-              y={80 - k * 11}
-              width="14"
-              height="7"
-              rx="2"
-            />
-          ))}
-        </g>
-      ))}
-    </>
-  ),
+const FOOTAGE: Record<LessonId, { clip: string; still: string }> = {
+  soup: { clip: soupClip, still: soupStill },
+  dna: { clip: dnaClip, still: dnaStill },
+  dollar: { clip: dollarClip, still: dollarStill },
+  surplus: { clip: surplusClip, still: surplusStill },
 };
+
+/** A card's footage: a still until the card is hovered or focused, then a short silent loop. */
+function Footage({ id, playing }: { id: LessonId; playing: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    if (playing && !reduced) void el.play().catch(() => undefined);
+    else el.pause();
+  }, [playing, reduced]);
+  return (
+    <video
+      ref={video}
+      className="academy-footage"
+      src={FOOTAGE[id].clip}
+      poster={FOOTAGE[id].still}
+      muted
+      loop
+      playsInline
+      preload="none"
+      disablePictureInPicture
+      aria-hidden="true"
+    />
+  );
+}
 
 export function LessonRoute() {
   const { id } = useParams();
@@ -86,6 +71,7 @@ export function LessonRoute() {
 export default function Academy() {
   const me = useMember();
   const finished = LESSON_IDS.filter((id) => me.learned.includes(id)).length;
+  const [active, setActive] = useState<LessonId | null>(null);
 
   useEffect(() => {
     document.title = 'Academy · Blue Voice';
@@ -107,10 +93,12 @@ export default function Academy() {
                 <Link
                   to={`/academy/${id}`}
                   className={`academy-card bv-panel is-${id}${done ? ' is-done' : ''}`}
+                  onPointerEnter={() => setActive(id)}
+                  onPointerLeave={() => setActive(null)}
+                  onFocus={() => setActive(id)}
+                  onBlur={() => setActive(null)}
                 >
-                  <svg viewBox="0 0 120 100" className="academy-art" aria-hidden="true">
-                    {ART[id]}
-                  </svg>
+                  <Footage id={id} playing={active === id} />
                   <span className="bv-mono">
                     {String(i + 1).padStart(2, '0')} · {lesson.principle}
                   </span>

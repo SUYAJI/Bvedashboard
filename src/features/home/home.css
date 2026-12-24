@@ -169,6 +169,46 @@
   color: var(--ink-2);
 }
 
+/* Insights */
+.insights {
+  grid-column: span 12;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.insights ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.insights a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1.1rem;
+  text-decoration: none;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.25;
+  transition: border-color 0.2s;
+}
+.insights a:hover {
+  border-color: var(--cyan);
+  color: var(--ink);
+}
+.insights b {
+  font-size: 1.7rem;
+  color: var(--cyan);
+}
+.insights svg {
+  color: var(--ink-3);
+}
+
 /* Cohort */
 .cohort {
   grid-column: span 4;
@@ -383,6 +423,11 @@
 @media (max-width: 47.5rem) {
   .home {
     gap: 0.75rem;
+  }
+  .insights,
+  .insights ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
   }
   .live,
   .blue,
