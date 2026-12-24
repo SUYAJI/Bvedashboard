@@ -198,7 +198,7 @@ export function Guided({ scene, onDone }: { scene: Scene; onDone: () => void }) 
   } else if (stop === 'kitchen') {
     const cooks = k?.crew[0];
     line = k
-      ? `This is the Open Kitchen in ${hood}, one of the four kinds of hub a network builds. ${k.summary} ${
+      ? `This is the ${k.name.replace(/^Open Kitchen: /, 'Open Kitchen in ')}, one of the four kinds of hub a network builds. ${k.summary} ${
           k.stage === 'operating'
             ? `It is open, and seats up to ${k.capacity}.`
             : cooks
