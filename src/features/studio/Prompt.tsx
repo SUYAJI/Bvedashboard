@@ -44,7 +44,7 @@ export function Prompt({
   if (!prompt) {
     return (
       <section className="prompt bv-panel is-idle" aria-label="Blue is listening">
-        <span className="chat-orb is-large" aria-hidden="true" />
+        <span className="bv-blue is-large" aria-hidden="true" />
         <div>
           <p className="bv-eyebrow">Blue is listening</p>
           <ul className="prompt-topics">
@@ -66,7 +66,7 @@ export function Prompt({
             <Glyph name="agree" size={14} stroke={2} /> Saved to your perspective
           </p>
           <p className="prompt-quote">
-            <i className={`chat-tag is-${prompt.signal}`}>{SIGNAL_WORD[prompt.signal]}</i>
+            <i className={`bv-tag is-${prompt.signal}`}>{SIGNAL_WORD[prompt.signal]}</i>
             {prompt.answer}
           </p>
           <dl className="prompt-ddat">
@@ -171,7 +171,7 @@ export function Prompt({
         <ul className="prompt-kept">
           {kept.map((k) => (
             <li key={k.signal}>
-              <i className={`chat-tag is-${k.signal}`}>{SIGNAL_WORD[k.signal]}</i>
+              <i className={`bv-tag is-${k.signal}`}>{SIGNAL_WORD[k.signal]}</i>
               {k.text}
             </li>
           ))}

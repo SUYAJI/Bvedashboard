@@ -1,4 +1,4 @@
-// Routes. The show (home, Studio, how it is made) is the front door. The simulator is the older
+// Routes. The show (home, Studio, Academy, how it is made) is the front door. The simulator is the older
 // module behind it. Every page is its own chunk, so the front door does not load the simulator.
 import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ function page<M>(load: () => Promise<M>, pick: (m: M) => ComponentType) {
   );
 }
 
+const academy = () => import('../features/academy/Academy.tsx');
 const economy = () => import('../pages/Economy.tsx');
 const learn = () => import('../pages/Learn.tsx');
 const listen = () => import('../pages/Listen.tsx');
@@ -40,6 +41,8 @@ export const router = createBrowserRouter([
           (m) => m.default,
         ),
       },
+      { path: 'academy', element: page(academy, (m) => m.default) },
+      { path: 'academy/:id', element: page(academy, (m) => m.LessonRoute) },
       {
         path: 'how',
         element: page(

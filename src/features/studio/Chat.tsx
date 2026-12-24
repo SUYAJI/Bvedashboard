@@ -15,7 +15,7 @@ function Line({ line, role }: { line: ChatLine; role: RoleId }) {
   if (line.from === 'blue') {
     return (
       <li className="chat-line is-blue">
-        <span className="chat-orb" aria-hidden="true" />
+        <span className="bv-blue" aria-hidden="true" />
         <p>
           <b>Blue</b> {line.text}
         </p>
@@ -30,7 +30,7 @@ function Line({ line, role }: { line: ChatLine; role: RoleId }) {
         </span>
         <p>
           <b>You</b>
-          {line.signal && <i className={`chat-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
+          {line.signal && <i className={`bv-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
           <span>{line.text}</span>
         </p>
       </li>
@@ -42,8 +42,8 @@ function Line({ line, role }: { line: ChatLine; role: RoleId }) {
       <Avatar person={person} size={1.9} />
       <p>
         <b>{person.name}</b>
-        {person.badge && <i className="chat-badge">{person.badge}</i>}
-        {line.signal && <i className={`chat-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
+        {person.badge && <i className="bv-badge">{person.badge}</i>}
+        {line.signal && <i className={`bv-tag is-${line.signal}`}>{SIGNAL_LABEL[line.signal]}</i>}
         <span>{line.text}</span>
       </p>
     </li>

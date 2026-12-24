@@ -133,18 +133,6 @@
   font-weight: 600;
   color: var(--signal);
 }
-.blue-line .is-have,
-.activity .is-have {
-  --signal: var(--voice);
-}
-.blue-line .is-want,
-.activity .is-want {
-  --signal: var(--cyan);
-}
-.blue-line .is-agree,
-.activity .is-agree {
-  --signal: var(--agree);
-}
 .blue-note {
   min-height: 1.3em;
   font-size: 0.86rem;

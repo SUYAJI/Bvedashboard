@@ -14,7 +14,7 @@ const BOOTED = 'bluevoice.booted';
 const NAV = [
   { to: '/', label: 'Home', glyph: 'home', end: true, live: false },
   { to: '/studio', label: 'Studio', glyph: 'episode', end: false, live: true },
-  { to: '/sim', label: 'Simulator', glyph: 'simulator', end: false, live: false },
+  { to: '/academy', label: 'Academy', glyph: 'learn', end: false, live: false },
   { to: '/how', label: 'How', glyph: 'inside', end: false, live: false },
 ];
 

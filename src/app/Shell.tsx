@@ -9,10 +9,10 @@ import { BlueOrb } from '../stage/BlueOrb.tsx';
 import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
-  { to: '/', label: 'Blue Voice', icon: Home, on: (p: string) => p === '/' },
+  { to: '/academy', label: 'Back to Academy', icon: Home, on: () => false },
   {
     to: '/learn',
-    label: 'Academy',
+    label: 'Lessons',
     icon: GraduationCap,
     on: (p: string) => /^\/(learn|listen|journey)/.test(p),
   },

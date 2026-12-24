@@ -12,9 +12,11 @@ export interface Member {
   settled: string[];
   /** What the member said in the Studio session. */
   session: { have?: string; want?: string; committed?: boolean };
+  /** Ids of the Academy experiences the member has finished. */
+  learned: string[];
 }
 
-const INITIAL: Member = { role: 'Connector', credits: 148, links: 0, settled: [], session: {} };
+const INITIAL: Member = { role: 'Connector', credits: 148, links: 0, settled: [], session: {}, learned: [] };
 
 export const member = createStore<Member>(INITIAL, 'bluevoice.show.v1');
 export const useMember = () => useStore(member);
@@ -31,6 +33,10 @@ export function settle(id: string, credits = 0) {
 
 export function saveSession(patch: Member['session']) {
   member.set((m) => ({ ...m, session: { ...m.session, ...patch }, links: m.links + 1 }));
+}
+
+export function markLearned(id: string) {
+  member.set((m) => (m.learned.includes(id) ? m : { ...m, learned: [...m.learned, id], links: m.links + 1 }));
 }
 
 export const resetMember = () => member.set(INITIAL);

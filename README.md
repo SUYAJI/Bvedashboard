@@ -6,7 +6,9 @@ It opens on a boot sequence that brings up your agent, your perspective, your ne
 
 The Studio is a live session of The Orchestrator Podcast. Four studio cameras are cut by a script, the room talks in the chat, and the hosts ask three things along the way: what you have, what would help, and whether you are in for the next 90 days. Your Blueprint DNA role decides how the question is put to you and which answers are offered. What you say is read out, the room replies, and it is saved to your perspective and waiting on Home when the session ends.
 
-The older Portland simulation is still here as the Simulator: a deterministic model of the same network where pairings, projects and a weekly tick change a shared world.
+The Academy teaches the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
+
+The older Portland simulation sits behind the Academy as the Simulator: a deterministic model of the same network where pairings, projects and a weekly tick change a shared world.
 
 This is a prototype in development. Nothing talks to a server, and everyone but you is written. The How page lists what is staged against what a real build would run on.
 
@@ -30,7 +32,7 @@ npm run verify
 
 `npm run verify` runs everything below in order: `typecheck`, `lint`, `test`, `check` and `build`.
 
-`npm test` runs the Vitest suites. The main one plays the whole broadcast from the first second to after the end, once with nobody answering and once as a member who takes part, and checks every moment of it.
+`npm test` runs the Vitest suites. One covers the rules of the Academy experiences. The main one plays the whole broadcast from the first second to after the end, once with nobody answering and once as a member who takes part, and checks every moment of it.
 
 `npm run check` runs six checks on the model without a browser (Node 22 or later):
 
@@ -51,6 +53,7 @@ The show is organised by feature, and each area is its own chunk that loads when
 - `src/features/orb` : Blue's orb, a three.js scene loaded on demand with a CSS sphere underneath it
 - `src/features/home` : the live card, Blue's queue, the cohort field, the activity stream and the cycle
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns
+- `src/features/academy` : four guided experiences (Stone Soup, Find your role, Where a dollar goes, Split a surplus). Each keeps its rules in a plain TypeScript file beside its component, and each loads only when opened
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
 - `src/features/how` : the staged parts against a real build

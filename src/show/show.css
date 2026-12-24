@@ -213,6 +213,61 @@ html:has(.bv) {
   }
 }
 
+/* The three signals carry one colour each wherever they appear. */
+.is-have {
+  --signal: var(--voice);
+}
+.is-want {
+  --signal: var(--cyan);
+}
+.is-agree {
+  --signal: var(--agree);
+}
+.bv-badge,
+.bv-tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+}
+.bv-badge {
+  background: rgba(255, 183, 116, 0.16);
+  color: var(--voice);
+}
+.bv-tag {
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  color: var(--signal);
+}
+.bv-blue {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 18%),
+    radial-gradient(circle at 64% 70%, rgba(123, 224, 255, 0.8), rgba(123, 224, 255, 0) 45%),
+    radial-gradient(circle at 36% 42%, #3b6bff, #0d1c66 60%, #050a2a);
+  box-shadow: 0 0 1rem rgba(78, 128, 255, 0.5);
+}
+.bv-blue.is-large {
+  width: 3.6rem;
+  height: 3.6rem;
+  animation: listening-breathe 3.2s ease-in-out infinite;
+}
+@keyframes listening-breathe {
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 0 1.8rem rgba(78, 128, 255, 0.75);
+  }
+}
+
 /* Rail */
 .bv-rail {
   position: sticky;
