@@ -240,7 +240,8 @@ function promptAt(t: number, actions: Action[]): Prompt | null {
       question: COMMIT.question,
       left: Math.max(0, (COMMIT.until - t) / (COMMIT.until - COMMIT.at)),
       committed: actions.some((a) => a.kind === 'commit'),
-      open: t < COMMIT.until,
+      // Joining stays possible for as long as the card is up, so nobody is left looking at a dead button.
+      open: true,
     };
   }
   return null;

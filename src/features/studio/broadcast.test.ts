@@ -140,6 +140,12 @@ describe('playing the session as a member who takes part', () => {
     expect(view.prompt.options.reduce((sum, o) => sum + o.share, 0)).toBeCloseTo(1);
   });
 
+  it('still lets a member join after the count reaches 144', () => {
+    const late = viewAt(COMMIT.until + 2, [], ROLE);
+    expect(late.cohort).toBe(144);
+    expect(late.prompt).toMatchObject({ kind: 'commit', open: true, committed: false });
+  });
+
   it('counts signals and the commitment', () => {
     const actions: Action[] = [
       { kind: 'signal', at: 20, signal: 'agree' },

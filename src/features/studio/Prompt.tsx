@@ -149,8 +149,8 @@ export function Prompt({
               <Glyph name="agree" size={18} stroke={2} /> You are in.
             </p>
           ) : (
-            <button className="bv-btn is-agree" onClick={onCommit} disabled={!prompt.open}>
-              <Glyph name="agree" size={18} stroke={2} /> I’m in
+            <button className="bv-btn is-agree" onClick={onCommit}>
+              <Glyph name="agree" size={18} stroke={2} /> {cohort >= 144 ? 'I’m in too' : 'I’m in'}
             </button>
           )}
         </div>
