@@ -268,7 +268,7 @@ function Stages({ w, p }: { w: World; p: Project }) {
           return (
             <li key={ph.id} className="grid grid-cols-[28px_1fr] gap-3">
               <span
-                className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full font-display text-[0.85rem] font-semibold ${ph.status === 'done' ? 'bg-moss text-white' : ph.status === 'open' ? 'bg-gold-tint text-[#6b4a0e] ring-2 ring-gold' : 'bg-paper-2 text-ink-3'}`}
+                className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full font-display text-[0.85rem] font-semibold ${ph.status === 'done' ? 'bg-moss text-paper' : ph.status === 'open' ? 'bg-gold-tint text-[#f2c879] ring-2 ring-gold' : 'bg-paper-2 text-ink-3'}`}
               >
                 {i + 1}
               </span>
@@ -877,7 +877,7 @@ function Economics({ w, p }: { w: World; p: Project }) {
               <Spark
                 values={v.cashSeries.map((x) => Math.max(0, x))}
                 max={Math.max(1, ...v.cashSeries)}
-                tone="#3d4a46"
+                tone="#7fd6a6"
                 w={200}
                 h={26}
               />

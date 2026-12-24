@@ -41,6 +41,7 @@ function useLevel(): [Level, (l: Level) => void] {
 }
 
 const SECTIONS = [
+  { id: 'real', label: 'Built for real' },
   { id: 'what', label: 'What it is' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'entities', label: 'Entities' },
@@ -87,7 +88,7 @@ function Tech({
     <details
       key={level}
       open={level === 'technical'}
-      className="group mt-3 rounded-[10px] border border-rule bg-paper/60 open:bg-white"
+      className="group mt-3 rounded-[10px] border border-rule bg-paper/60 open:bg-card"
     >
       <summary className="cursor-pointer select-none px-4 py-2.5 font-display text-[0.9rem] font-medium text-ink-2 marker:text-ink-3 group-open:border-b group-open:border-rule">
         {title}
@@ -330,7 +331,7 @@ export function InsidePage() {
           <div
             role="radiogroup"
             aria-label="Level of detail"
-            className="inline-flex rounded-full border border-rule bg-white p-0.5"
+            className="inline-flex rounded-full border border-rule bg-card p-0.5"
           >
             {(['plain', 'technical'] as Level[]).map((l) => (
               <button
@@ -370,6 +371,83 @@ export function InsidePage() {
           ))}
         </ul>
       </nav>
+
+      {/* 0. The real build */}
+      <section id="real" className="mt-10 scroll-mt-28">
+        <h2>What runs here, and what a real build needs</h2>
+        <p className="mt-3 max-w-[68ch] text-ink-2">
+          This version runs entirely in your browser. Your Blueprint DNA, your asks and offers and every
+          agreement are stored on this device, and the neighbors Blue matches you with are simulated. Blue
+          does not use a language model here: every sentence is assembled from the model&rsquo;s own records,
+          which is why each one can be checked.
+        </p>
+        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {[
+            {
+              t: 'A profile you own',
+              now: 'A record in this browser that exports as a file.',
+              real: (
+                <>
+                  An agent-centric store such as{' '}
+                  <a className="text-blue underline" href="https://ad4m.dev" target="_blank" rel="noreferrer">
+                    AD4M
+                  </a>{' '}
+                  on{' '}
+                  <a
+                    className="text-blue underline"
+                    href="https://www.holochain.org"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Holochain
+                  </a>
+                  , so the profile lives on the person&rsquo;s own device and they grant each reader.
+                </>
+              ),
+            },
+            {
+              t: 'Asks, offers, agreements',
+              now: 'Postings scored on five factors, settled by a deterministic weekly step.',
+              real: (
+                <>
+                  The same intent, proposal, agreement and fulfilment chain in the{' '}
+                  <a
+                    className="text-blue underline"
+                    href="https://www.valueflo.ws"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    ValueFlows
+                  </a>{' '}
+                  vocabulary, for example through{' '}
+                  <a className="text-blue underline" href="https://hrea.io" target="_blank" rel="noreferrer">
+                    hREA
+                  </a>
+                  , shared between real pods of 3 to 12 and cohorts up to 144.
+                </>
+              ),
+            },
+            {
+              t: 'Blue',
+              now: 'Rule-based answers and proposals read from your Blueprint DNA and what your pod permits.',
+              real: 'A language model given only that same permitted context, still limited to proposing. An agreement would need the person, as it does here.',
+            },
+            {
+              t: 'The interactive episode',
+              now: 'A scripted session read by the browser\u2019s speech engine, pausing for one decision.',
+              real: 'Recorded conversations with a timestamped transcript, pausing at questions whose answers update each listener\u2019s profile and open a live collaboration session.',
+            },
+          ].map((c) => (
+            <div key={c.t} className="panel p-5">
+              <h3>{c.t}</h3>
+              <div className="eyebrow mt-3">Here</div>
+              <p className="mt-1 text-[0.95rem] text-ink-2">{c.now}</p>
+              <div className="eyebrow mt-3 !text-blue">Real build</div>
+              <p className="mt-1 text-[0.95rem] text-ink-2">{c.real}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* 1. What it is */}
       <section id="what" className="mt-10 scroll-mt-28">

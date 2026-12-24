@@ -94,7 +94,7 @@ export function Demo({ embedded = false }: { embedded?: boolean }) {
         k.choice === 'panel' && k.inst === 'all' && k.reserve === w.policy.reserveFloor
           ? 'The panel’s draft'
           : `${CHOICES.find((c) => c.id === k.choice)?.label ?? k.choice}${k.reserve !== w.policy.reserveFloor ? `, ${Math.round(k.reserve * 100)}% reserve` : ''}${k.inst !== 'all' ? `, ${INSTITUTIONS.find((i) => i.id === k.inst)!.label.toLowerCase()}` : ''}`;
-      next[keyOf(k)] = runFuture(w, specFor(w, k, name, '#1e5bd6'), HORIZON);
+      next[keyOf(k)] = runFuture(w, specFor(w, k, name, '#7de3f4'), HORIZON);
       setResults({ ...next });
       await yieldFrame();
     }
@@ -505,11 +505,11 @@ function Tracks({ res, other }: { res: FutureResult; other: FutureResult }) {
               {t.weeks.map((wk, i) => {
                 const bg =
                   wk.stage === 'building'
-                    ? 'repeating-linear-gradient(135deg,#e4e8e6 0 2px,#fff 2px 4px)'
+                    ? 'repeating-linear-gradient(135deg,#11261c 0 2px,#11161f 2px 4px)'
                     : wk.stage === 'paused'
-                      ? '#ebebe8'
+                      ? '#161c27'
                       : wk.stage === 'complete'
-                        ? '#d9dad6'
+                        ? '#252d3a'
                         : `rgba(30,91,214,${0.15 + 0.85 * wk.fraction})`;
                 return (
                   <i

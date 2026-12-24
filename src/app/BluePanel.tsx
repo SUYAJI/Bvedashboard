@@ -12,6 +12,8 @@ import {
 import type { Explanation } from '../sim/explain.ts';
 import { ExplanationView } from './Explain.tsx';
 import { BlueOrb } from '../stage/BlueOrb.tsx';
+import { blueprintOf, proposalsFor, nudgesOf } from './blueprint.ts';
+import { useProgress } from './progress.ts';
 
 export function useBlueContext(): BlueContext {
   const loc = useLocation();
@@ -40,6 +42,8 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
   const [explained, setExplained] = useState<Explanation | null>(null);
   const [thinking, setThinking] = useState(false);
   const prompts = bluePrompts(world, ctx);
+  const bp = blueprintOf(world, nudgesOf(useProgress()));
+  const pairings = bp ? proposalsFor(world).length : 0;
 
   useEffect(() => {
     setReply(null);
@@ -67,11 +71,18 @@ export function BluePanel({ onNavigate }: { onNavigate?: () => void }) {
         <div>
           <div className="font-display text-[1.05rem] font-semibold leading-tight">Blue</div>
           <div className="text-[0.84rem] leading-snug text-ink-3">
-            Explains from the simulation&rsquo;s own records
+            {bp
+              ? `Reading your Blueprint DNA: ${bp.roles.join(', ')}`
+              : 'Explains from the simulation\u2019s own records'}
           </div>
         </div>
       </div>
       <p className="mt-4 text-[0.98rem] leading-relaxed">{blueGreeting(world)}</p>
+      {pairings > 0 && !reply && !explained && (
+        <Link to="/match" className="btn-primary mt-4 self-start" onClick={onNavigate}>
+          {pairings === 1 ? 'One pairing for you' : `${pairings} pairings for you`}
+        </Link>
+      )}
       {noteText && !reply && !explained && (
         <p className="mt-3 border-l-2 border-blue/60 pl-3 text-[0.92rem] leading-snug text-ink-2">
           {noteText}

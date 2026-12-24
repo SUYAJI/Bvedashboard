@@ -24,7 +24,7 @@ import { Section, Empty, money, Orb } from '../app/ui.tsx';
 import { Vessel } from './Economy.tsx';
 import { preset, cleanLines, PRESETS, type Lines } from '../sim/drafts.ts';
 
-const COLORS = ['#121416', '#1e5bd6', '#8a6a3c', '#4e5578', '#3d4a46'];
+const COLORS = ['#f4f6fa', '#7de3f4', '#f2c879', '#b9a8ff', '#7fd6a6'];
 const KIND_LABEL: Record<string, string> = {
   build: 'Finish a stage',
   materials: 'Buy materials',
@@ -310,7 +310,7 @@ function Decision({
                     step={10}
                     value={v}
                     onChange={(e) => setLine(p.id, Number(e.target.value))}
-                    className="mt-2 w-full accent-[#3d4a46]"
+                    className="mt-2 w-full accent-[#7fd6a6]"
                     aria-label={`Allocation to ${p.purpose}`}
                   />
                 </li>
@@ -684,24 +684,24 @@ function Results({
 }
 
 function cellColor(cell?: { stage: string; fraction: number }) {
-  if (!cell) return '#f4f6f5';
-  if (cell.stage === 'building') return '#efe8dc';
-  if (cell.stage === 'complete') return '#c9d2cf';
+  if (!cell) return '#0e1219';
+  if (cell.stage === 'building') return '#2b2313';
+  if (cell.stage === 'complete') return '#2a3340';
   if (cell.stage === 'paused' || cell.fraction === 0) return '#b98cc2';
-  if (cell.fraction >= 0.9) return '#3d4a46';
+  if (cell.fraction >= 0.9) return '#7fd6a6';
   if (cell.fraction >= 0.5) return '#9cba95';
   return '#d9b062';
 }
 
 function TrackLegend() {
   const items: Array<[string, string]> = [
-    ['#efe8dc', 'Being built'],
-    ['#3d4a46', 'Running fully'],
+    ['#2b2313', 'Being built'],
+    ['#7fd6a6', 'Running fully'],
     ['#9cba95', 'Running, short of something'],
     ['#d9b062', 'Barely running'],
     ['#b98cc2', 'Stopped'],
-    ['#c9d2cf', 'Finished its goal'],
-    ['#f4f6f5', 'Does not exist yet'],
+    ['#2a3340', 'Finished its goal'],
+    ['#0e1219', 'Does not exist yet'],
   ];
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[0.82rem] text-ink-2">

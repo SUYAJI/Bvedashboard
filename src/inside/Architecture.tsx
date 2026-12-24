@@ -3,12 +3,12 @@
 // run it forward; explanations and pages only read.
 import { srcUrl } from './sources.ts';
 
-const INK = '#121416';
-const INK2 = '#4a4f54';
-const RULE = '#d9dad6';
-const BLUE = '#1e5bd6';
-const TINT = '#e3ebfb';
-const PAPER = '#f7f7f5';
+const INK = '#f4f6fa';
+const INK2 = '#c3cbd8';
+const RULE = '#252d3a';
+const BLUE = '#7de3f4';
+const TINT = '#10272e';
+const PAPER = '#0b0e14';
 
 function Box({
   x,
@@ -29,8 +29,8 @@ function Box({
   tone?: 'plain' | 'blue' | 'soft' | 'state';
   href?: string;
 }) {
-  const fill = tone === 'blue' ? BLUE : tone === 'soft' ? TINT : tone === 'state' ? PAPER : '#fff';
-  const color = tone === 'blue' ? '#fff' : INK;
+  const fill = tone === 'blue' ? BLUE : tone === 'soft' ? TINT : tone === 'state' ? PAPER : '#11161f';
+  const color = tone === 'blue' ? '#11161f' : INK;
   const body = (
     <g>
       <rect
@@ -107,7 +107,7 @@ function Arrow({
           fontSize={11.5}
           fill={INK2}
           textAnchor="middle"
-          stroke="#fff"
+          stroke="#11161f"
           strokeWidth={4}
           paintOrder="stroke"
         >

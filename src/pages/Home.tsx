@@ -17,6 +17,11 @@ import { PlacePlan } from '../app/PlacePlan.tsx';
 import { Atlas } from '../app/Atlas.tsx';
 import { Section, Empty, pct, Stat, Orb, StageChip, TrustBadge, money } from '../app/ui.tsx';
 import { ShowcasePage } from './Showcase.tsx';
+import { blueprintOf, proposalsFor, nudgesOf } from '../app/blueprint.ts';
+import { RoleCells } from '../app/Dna.tsx';
+import { BlueOrb } from '../stage/BlueOrb.tsx';
+import { useProgress } from '../app/progress.ts';
+import { personName } from '../sim/match.ts';
 
 export function HomePage() {
   const { me } = usePlayer();
@@ -132,7 +137,7 @@ function FundCallout() {
   return (
     <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[var(--radius-panel)] border border-moss/30 bg-moss-tint/50 p-4">
       <Glyph cat="money" size={18} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[200px] flex-1">
         <div className="font-display font-semibold">
           Cooperation Fund, round {r.n}:{' '}
           {left <= 1 ? 'decides at the end of this week' : `decides in ${left} weeks`}
@@ -194,15 +199,8 @@ function Dashboard() {
       <MigrationNotice />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <div className="font-display text-[0.95rem] text-ink-2">
-            Week {world.week + 1}, {weekLabel(world.week)}, {hood.name} ·{' '}
-            <Link to="/welcome" className="text-blue underline">
-              the introduction
-            </Link>{' '}
-            ·{' '}
-            <Link to="/inside" className="text-blue underline">
-              inside the model
-            </Link>
+          <div className="text-[0.8rem] font-medium uppercase tracking-[0.1em] text-ink-3">
+            Week {world.week + 1} &middot; {weekLabel(world.week)} &middot; {hood.name}
           </div>
           <h1>
             {firstWeek ? `Welcome, ${me!.name.split(' ')[0]}.` : `Your week, ${me!.name.split(' ')[0]}.`}
@@ -229,18 +227,8 @@ function Dashboard() {
           </div>
         </div>
       </div>
+      <BlueLead world={world} firstWeek={firstWeek} />
       <FundCallout />
-
-      {firstWeek && (
-        <div className="mt-6 flex items-start gap-3 rounded-[var(--radius-panel)] bg-blue-tint/50 p-4">
-          <Orb size={30} />
-          <p className="text-[0.98rem]">
-            Here is where you fit, best first, each with its reason. Join a crew or give something, then
-            advance a week. Places fill in on their plans as the work is done. If you need something, ask on
-            the exchange: the people your settings allow will answer.
-          </p>
-        </div>
-      )}
 
       {inbox.length > 0 && (
         <Section title="Waiting for your answer">
@@ -371,6 +359,62 @@ function Dashboard() {
       )}
 
       <ThisWeek w={world} />
+    </div>
+  );
+}
+
+function BlueLead({ world, firstWeek }: { world: World; firstWeek: boolean }) {
+  const progress = useProgress();
+  const bp = blueprintOf(world, nudgesOf(progress));
+  const found = proposalsFor(world);
+  const top = found[0];
+  const them = top && world.postings.find((p) => p.id === top.match.targetId);
+  const heard = Object.values(progress.chapters).some((c) => c.heard.length > 0);
+  if (!bp) return null;
+  return (
+    <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="lead-card">
+        <div className="blue-says !min-h-0">
+          <BlueOrb size={48} speaking={!!top} />
+          <p className="!text-ink">
+            {top && them
+              ? `I have ${found.length === 1 ? 'one pairing' : `${found.length} pairings`} for you. The closest is ${personName(world, them.ownerId)}, a ${Math.round(top.match.score * 100)}% fit: “${them.title}”.`
+              : firstWeek
+                ? 'Nobody fits what you have and want yet. Places below can use your hours today, and I will look again each week.'
+                : 'No new pairings this week. Your places and the people you work with are below.'}
+          </p>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          {top ? (
+            <Link to="/match" className="btn-primary">
+              See the match
+            </Link>
+          ) : (
+            <Link to="/exchange" className="btn-primary">
+              Add an ask or an offer
+            </Link>
+          )}
+          <Link to="/listen" className="btn-secondary">
+            {heard ? 'Continue the episode' : 'Listen to episode 1'}
+          </Link>
+        </div>
+      </div>
+      <Link to="/you" className="lead-card block no-underline hover:border-blue/60">
+        <div className="flex items-baseline justify-between">
+          <span className="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-blue">
+            Blueprint DNA
+          </span>
+          <span className="text-[0.82rem] text-ink-3">
+            Credits <b className="num text-ink">{bp.credits}</b>
+          </span>
+        </div>
+        <div className="mt-3">
+          <RoleCells roles={bp.roles} />
+        </div>
+        <div className="mt-3 truncate text-[0.86rem] text-ink-3">
+          {bp.have.length} offered &middot; {bp.want.length} asked for &middot; {bp.podName} pod
+        </div>
+      </Link>
     </div>
   );
 }

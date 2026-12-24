@@ -156,10 +156,10 @@ export function LessonPage() {
 // ---- 1. The scarcest input ---------------------------------------------------------
 
 const INPUTS = [
-  { key: 'cooks', label: 'Cooks', unit: 'hours', need: 12, start: 9, color: '#4a4f54' },
-  { key: 'hosts', label: 'Hosts and clean-up', unit: 'hours', need: 8, start: 7, color: '#4a4f54' },
-  { key: 'produce', label: 'Fresh produce', unit: 'boxes', need: 24, start: 10, color: '#b07a12' },
-  { key: 'staples', label: 'Dry staples', unit: 'sacks', need: 3, start: 3, color: '#b07a12' },
+  { key: 'cooks', label: 'Cooks', unit: 'hours', need: 12, start: 9, color: '#c3cbd8' },
+  { key: 'hosts', label: 'Hosts and clean-up', unit: 'hours', need: 8, start: 7, color: '#c3cbd8' },
+  { key: 'produce', label: 'Fresh produce', unit: 'boxes', need: 24, start: 10, color: '#f2c879' },
+  { key: 'staples', label: 'Dry staples', unit: 'sacks', need: 3, start: 3, color: '#f2c879' },
 ] as const;
 type InKey = (typeof INPUTS)[number]['key'];
 
@@ -215,7 +215,7 @@ function Scarcest() {
                 <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-paper-2">
                   <div
                     className="h-full rounded-full transition-all"
-                    style={{ width: `${r * 100}%`, background: isMin ? '#4e5578' : i.color }}
+                    style={{ width: `${r * 100}%`, background: isMin ? '#b9a8ff' : i.color }}
                   />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[0.86rem] text-ink-3">
@@ -408,13 +408,13 @@ function Ring6() {
             role="img"
             aria-label="Six neighbors in a ring with their credit balances"
           >
-            <circle cx="200" cy="170" r="130" fill="none" stroke="#dbe5fb" strokeWidth="14" />
+            <circle cx="200" cy="170" r="130" fill="none" stroke="#143039" strokeWidth="14" />
             {moving &&
               (() => {
                 const [x1, y1] = pos(moving.a);
                 const [x2, y2] = pos(moving.b);
                 return (
-                  <circle key={moving.key} r="7" fill="none" stroke="#1e5bd6" strokeWidth="3">
+                  <circle key={moving.key} r="7" fill="none" stroke="#7de3f4" strokeWidth="3">
                     <animateMotion dur="0.7s" fill="freeze" path={`M${x1},${y1} Q200,170 ${x2},${y2}`} />
                   </circle>
                 );
@@ -442,8 +442,8 @@ function Ring6() {
                     cx={x}
                     cy={y}
                     r="30"
-                    fill={sel ? '#dbe5fb' : '#fff'}
-                    stroke={b < 0 ? '#7b8187' : '#1e5bd6'}
+                    fill={sel ? '#143039' : '#11161f'}
+                    stroke={b < 0 ? '#8f99ab' : '#7de3f4'}
                     strokeWidth={sel ? 4 : 2.5}
                     strokeDasharray={b < 0 ? '4 3' : undefined}
                   />
@@ -454,7 +454,7 @@ function Ring6() {
                     fontSize="12.5"
                     fontFamily="Bricolage Grotesque, sans-serif"
                     fontWeight="600"
-                    fill="#121416"
+                    fill="#f4f6fa"
                   >
                     {n}
                   </text>
@@ -465,7 +465,7 @@ function Ring6() {
                     fontSize="15"
                     fontFamily="Bricolage Grotesque, sans-serif"
                     fontWeight="700"
-                    fill={b < 0 ? '#4a4f54' : '#1e5bd6'}
+                    fill={b < 0 ? '#c3cbd8' : '#7de3f4'}
                   >
                     {b > 0 ? `+${b}` : b}
                   </text>
@@ -478,7 +478,7 @@ function Ring6() {
               textAnchor="middle"
               fontSize="12"
               fontFamily="Bricolage Grotesque, sans-serif"
-              fill="#7b8187"
+              fill="#8f99ab"
             >
               total across the ring
             </text>
@@ -489,7 +489,7 @@ function Ring6() {
               fontSize="20"
               fontFamily="Bricolage Grotesque, sans-serif"
               fontWeight="700"
-              fill="#121416"
+              fill="#f4f6fa"
             >
               {Math.round((total - commons) * 10) / 10 === 0 && commons === 0
                 ? '0'
@@ -502,7 +502,7 @@ function Ring6() {
                 textAnchor="middle"
                 fontSize="11"
                 fontFamily="Bricolage Grotesque, sans-serif"
-                fill="#7b8187"
+                fill="#8f99ab"
               >
                 commons {commons}; everything together: {Math.round(total * 10) / 10}
               </text>
@@ -667,7 +667,7 @@ function Pooling() {
             style={{ opacity: i < shown ? 1 : 0.15 }}
           >
             <div
-              className="rounded-sm bg-[#9b5b4a]"
+              className="rounded-sm bg-[#f1a08a]"
               style={{ height: `${x.spoiled * 3}px` }}
               title={`Week ${i + 1}: ${x.spoiled} spoiled`}
             />
@@ -685,7 +685,7 @@ function Pooling() {
           eaten <b className="num">{sum(data, 'eaten')}</b>
         </span>
         <span>
-          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#9b5b4a]" />
+          <i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-[#f1a08a]" />
           spoiled <b className="num">{sum(data, 'spoiled')}</b>
         </span>
       </div>
@@ -915,7 +915,7 @@ function FundRoundLesson() {
           {FR_MEMBERS.map((m, i) => (
             <span
               key={m.name}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-[0.8rem] font-semibold ${votes[i] === 'yours' ? 'bg-blue text-white' : 'bg-paper-2 text-ink-2'}`}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full font-display text-[0.8rem] font-semibold ${votes[i] === 'yours' ? 'bg-blue text-paper' : 'bg-paper-2 text-ink-2'}`}
               title={`${m.name}: ${votes[i] === 'yours' ? 'prefers yours' : 'prefers the panel’s'}`}
             >
               {m.name}
@@ -1104,7 +1104,7 @@ function FadingCreditsLesson() {
             x2="390"
             y1={160 - (A.demurrageFloor / max) * 140}
             y2={160 - (A.demurrageFloor / max) * 140}
-            stroke="#7b8187"
+            stroke="#8f99ab"
             strokeDasharray="4 3"
           />
           <text
@@ -1112,7 +1112,7 @@ function FadingCreditsLesson() {
             y={156 - (A.demurrageFloor / max) * 140}
             fontSize="10"
             textAnchor="end"
-            fill="#7b8187"
+            fill="#8f99ab"
           >
             {A.demurrageFloor}
           </text>
@@ -1124,10 +1124,10 @@ function FadingCreditsLesson() {
                 width="30"
                 height={(b / max) * 140}
                 rx="3"
-                fill={FC_SAVERS.has(i) ? '#4e5578' : '#1e5bd6'}
+                fill={FC_SAVERS.has(i) ? '#b9a8ff' : '#7de3f4'}
                 opacity={0.85}
               />
-              <text x={45 + i * 45} y="176" fontSize="10.5" textAnchor="middle" fill="#121416">
+              <text x={45 + i * 45} y="176" fontSize="10.5" textAnchor="middle" fill="#f4f6fa">
                 {FC_PEOPLE[i]}
               </text>
               <text
@@ -1135,7 +1135,7 @@ function FadingCreditsLesson() {
                 y={154 - (b / max) * 140}
                 fontSize="10"
                 textAnchor="middle"
-                fill="#4a4f54"
+                fill="#c3cbd8"
               >
                 {Math.round(b)}
               </text>

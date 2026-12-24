@@ -20,12 +20,12 @@ export function compareForChapter(world: World, presetId: string, label: string,
   const draft = r ? preset(presetId, r.proposals, f.spendable, panel, members) : {};
   const a = runFuture(
     world,
-    { id: 'panel', label: 'The panel’s draft', kind: 'panel', color: '#121416' },
+    { id: 'panel', label: 'The panel’s draft', kind: 'panel', color: '#f4f6fa' },
     weeks,
   );
   const b = runFuture(
     world,
-    { id: 'yours', label: `Your choice (${label.toLowerCase()})`, kind: 'draft', draft, color: '#1e5bd6' },
+    { id: 'yours', label: `Your choice (${label.toLowerCase()})`, kind: 'draft', draft, color: '#7de3f4' },
     weeks,
   );
   const out = { a, b, explanation: explainFutureComparison(world, b, a) };

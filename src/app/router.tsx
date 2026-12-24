@@ -10,6 +10,7 @@ import { ExchangePage } from '../pages/Exchange.tsx';
 import { LearnPage, ModelPage } from '../pages/Learn.tsx';
 import { YouPage } from '../pages/You.tsx';
 import { PersonPage } from '../pages/Person.tsx';
+import { MatchPage } from '../pages/Match.tsx';
 
 const PortlandPage = lazy(() => import('../pages/Portland.tsx').then((m) => ({ default: m.PortlandPage })));
 const EconomyLayout = lazy(() => import('../pages/Economy.tsx').then((m) => ({ default: m.EconomyLayout })));
@@ -103,6 +104,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: 'exchange', element: <ExchangePage /> },
+      { path: 'match', element: <MatchPage /> },
       { path: 'learn', element: <LearnPage /> },
       { path: 'learn/model', element: <ModelPage /> },
       {

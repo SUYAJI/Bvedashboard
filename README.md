@@ -2,7 +2,9 @@
 
 A working model of a cooperative community network, set in a version of Portland, Oregon.
 
-People say what they have and what they need. Blue, the guide, scores every possible match between them and every way someone could help on a community project, and shows the reasons for each score. When people commit, the shared state changes: projects gather what they need, open, and start producing things you can count. Each week the neighborhood responds to what's moving.
+You start with Blue, the guide. Eight short cards ask what you have, what you want, where you live and when you are free, and the answers become your Blueprint DNA: one of nine roles with a second and third behind it, your offers, and your asks. Blue then proposes pairings with simulated neighbors one at a time, each with the five factors behind its score, and nothing happens until you agree. When people commit, the shared state changes: projects gather what they need, open, and start producing things you can count. Each week the neighborhood responds to what's moving.
+
+Everything runs in the browser. Your Blueprint DNA is stored on your device and exports as a file, the neighbors are invented, and Blue assembles every answer from the model's own records instead of a language model. The "How it works" page says what a real build would use for each part.
 
 [Live demo](https://bve-dash.vercel.app)
 

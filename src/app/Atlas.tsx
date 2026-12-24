@@ -8,13 +8,13 @@ import { voronoi, inset, roundedPath, smoothLine } from './geo.ts';
 import { actorName } from './ui.tsx';
 
 export const RAMPS: Record<IndicatorKey, [string, string]> = {
-  coop: ['#e9ecef', '#1e5bd6'],
-  food: ['#efe9df', '#6b5230'],
-  housing: ['#e6e8ee', '#3a4262'],
-  repair: ['#efe9df', '#6b5230'],
-  care: ['#e6e8ee', '#3a4262'],
-  participation: ['#e9ecef', '#1e5bd6'],
-  trust: ['#e3ebfb', '#10399a'],
+  coop: ['#161c27', '#7de3f4'],
+  food: ['#2b2313', '#f2c879'],
+  housing: ['#1f1c36', '#b9a8ff'],
+  repair: ['#2b2313', '#f2c879'],
+  care: ['#1f1c36', '#b9a8ff'],
+  participation: ['#161c27', '#7de3f4'],
+  trust: ['#10272e', '#b5f1fa'],
 };
 
 /** The value range each color ramp spans. Trust and cooperation never reach the extremes, so their ramps are stretched to show the differences that do exist. */
@@ -150,7 +150,7 @@ function Glyph({ kind, x, y, s = 1 }: { kind: Space['kind']; x: number; y: numbe
   const t = `translate(${x} ${y}) scale(${s})`;
   const st = {
     fill: 'none',
-    stroke: '#121416',
+    stroke: '#f4f6fa',
     strokeWidth: 0.32,
     strokeLinejoin: 'round' as const,
     strokeLinecap: 'round' as const,
@@ -224,19 +224,19 @@ export const ECON_LAYER_INFO: Record<
   hoursGiven: {
     label: 'Hours given',
     unit: 'hours this week',
-    ramp: ['#e9ecef', '#2b3136'],
+    ramp: ['#161c27', '#c3cbd8'],
     help: 'Hours that people living here gave at places this week, wherever the place is. Measured.',
   },
   credits: {
     label: 'Credits held',
     unit: 'credits',
-    ramp: ['#e3ebfb', '#10399a'],
+    ramp: ['#10272e', '#b5f1fa'],
     help: 'Community Credits held by people living here, net of any credit line used. Measured.',
   },
   fundIn: {
     label: 'Fund money in',
     unit: 'simulated dollars so far',
-    ramp: ['#efe9df', '#6b5230'],
+    ramp: ['#2b2313', '#f2c879'],
     help: 'Cooperation Fund allocations to places located here, all rounds so far. Measured.',
   },
 };
@@ -353,7 +353,7 @@ export function Atlas({
       >
         <defs>
           <pattern id="atlas-dots" width="2.5" height="2.5" patternUnits="userSpaceOnUse">
-            <circle cx="1.25" cy="1.25" r="0.18" fill="#c4cfcb" />
+            <circle cx="1.25" cy="1.25" r="0.18" fill="#2a3340" />
           </pattern>
         </defs>
         <rect width="100" height="100" fill="url(#atlas-dots)" />
@@ -362,8 +362,8 @@ export function Atlas({
             CITY_OUTLINE.map(([x, y]) => [x, y]),
             3,
           )}
-          fill="#f6f8f7"
-          stroke="#d9dad6"
+          fill="#0e1219"
+          stroke="#252d3a"
           strokeWidth="0.3"
         />
         {w.neighborhoods.map((n) => {
@@ -390,19 +390,19 @@ export function Atlas({
               <path
                 d={roundedPath(inset(poly, 0.965), 2.2)}
                 fill={layerColor(w, layer, v, max)}
-                stroke={sel ? '#121416' : '#ffffff'}
+                stroke={sel ? '#f4f6fa' : '#11161f'}
                 strokeWidth={sel ? 0.7 : 0.5}
               />
             </g>
           );
         })}
         {/* Water on top of land */}
-        <path d={smoothLine(COLUMBIA)} fill="none" stroke="#bcd3e1" strokeWidth="5" strokeLinecap="round" />
-        <path d={smoothLine(SLOUGH)} fill="none" stroke="#bcd3e1" strokeWidth="0.7" strokeLinecap="round" />
+        <path d={smoothLine(COLUMBIA)} fill="none" stroke="#15304a" strokeWidth="5" strokeLinecap="round" />
+        <path d={smoothLine(SLOUGH)} fill="none" stroke="#15304a" strokeWidth="0.7" strokeLinecap="round" />
         <path
           d={smoothLine(RIVER)}
           fill="none"
-          stroke="#bcd3e1"
+          stroke="#15304a"
           strokeWidth="3.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -410,7 +410,7 @@ export function Atlas({
         <path
           d={smoothLine(RIVER)}
           fill="none"
-          stroke="#9dbccf"
+          stroke="#1e4566"
           strokeWidth="0.25"
           strokeDasharray="0.8 1.4"
         />
@@ -448,7 +448,7 @@ export function Atlas({
           const dy = f.to[1] - f.from[1];
           const len = Math.hypot(dx, dy) || 1;
           const c: [number, number] = [mx - (dy / len) * len * 0.18, my + (dx / len) * len * 0.18];
-          const color = f.kind === 'hours' ? '#4a4f54' : f.kind === 'money' ? '#3d4a46' : '#8a6a3c';
+          const color = f.kind === 'hours' ? '#c3cbd8' : f.kind === 'money' ? '#7fd6a6' : '#f2c879';
           const width = Math.min(1.1, 0.18 + Math.log10(1 + f.qty) * 0.32);
           return (
             <path
@@ -479,8 +479,8 @@ export function Atlas({
               fontSize={compact ? 2.3 : 2.5}
               fontFamily="Bricolage Grotesque, sans-serif"
               fontWeight="650"
-              fill="#121416"
-              stroke="#f6f8f7"
+              fill="#f4f6fa"
+              stroke="#0e1219"
               strokeWidth="0.8"
               paintOrder="stroke"
               strokeLinejoin="round"
@@ -498,14 +498,14 @@ export function Atlas({
           const stage = p?.stage;
           const ring =
             stage === 'operating'
-              ? '#3d4a46'
+              ? '#7fd6a6'
               : stage === 'paused'
-                ? '#4e5578'
+                ? '#b9a8ff'
                 : stage === 'building'
-                  ? '#8a6a3c'
+                  ? '#f2c879'
                   : stage === 'complete'
-                    ? '#7b8187'
-                    : '#9aa7a4';
+                    ? '#8f99ab'
+                    : '#5b6676';
           const prog = p && stage === 'building' ? buildProgress(p) : 1;
           const r = 1.9;
           const circ = 2 * Math.PI * (r + 0.55);
@@ -532,12 +532,12 @@ export function Atlas({
                   cy={s.y}
                   r={r + 2.2}
                   fill="none"
-                  stroke="#1e5bd6"
+                  stroke="#7de3f4"
                   strokeWidth="0.3"
                   strokeDasharray="0.6 0.6"
                 />
               )}
-              <circle cx={s.x} cy={s.y} r={r} fill="#ffffff" stroke="#121416" strokeWidth="0.25" />
+              <circle cx={s.x} cy={s.y} r={r} fill="#11161f" stroke="#f4f6fa" strokeWidth="0.25" />
               {p && (
                 <circle
                   cx={s.x}
@@ -611,13 +611,13 @@ export function AtlasLegend({ layer, w }: { layer: MapLayer; w?: World }) {
         </span>
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <i className="inline-block h-3 w-3 rounded-full border-2 border-gold bg-white" /> building
+        <i className="inline-block h-3 w-3 rounded-full border-2 border-gold bg-card" /> building
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <i className="inline-block h-3 w-3 rounded-full border-2 border-moss bg-white" /> running
+        <i className="inline-block h-3 w-3 rounded-full border-2 border-moss bg-card" /> running
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <i className="inline-block h-3 w-3 rounded-full border-2 border-plum bg-white" /> paused
+        <i className="inline-block h-3 w-3 rounded-full border-2 border-plum bg-card" /> paused
       </span>
       <span className="inline-flex items-center gap-1.5">
         <i className="inline-block h-[2px] w-4 bg-gold" /> things moved

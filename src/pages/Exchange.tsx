@@ -147,7 +147,7 @@ export function ExchangePage() {
           {mine.length > 0 && (
             <div className="grid gap-3 md:grid-cols-2">
               {mine.map((p) => (
-                <div key={p.id} className="relative">
+                <div key={p.id} className="relative [&>article]:pb-11">
                   <PostingCard world={world} posting={p} compact showOwner={false} />
                   {p.status === 'open' && (
                     <button

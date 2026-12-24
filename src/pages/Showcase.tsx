@@ -120,18 +120,21 @@ export function ShowcasePage() {
           overlay={
             !started ? (
               <div className="stage-title">
-                <div className="eyebrow-night">Blue Voice · a prerecorded scenario</div>
+                <div className="eyebrow-night">Blue Voice · a cooperation network, simulated</div>
                 <h1>
                   Portland, <span>week by week.</span>
                 </h1>
                 <p>
-                  Over {WEEKS} weeks, a fictional Portland grows to {people} neighbors and{' '}
-                  {lastWorld.projects.length} shared places. Watch how it unfolds or try your own funding
-                  decision.
+                  Tell Blue what you have and what you want, and get matched with neighbors in a fictional
+                  Portland. Or watch {WEEKS} weeks unfold as it grows to {people} neighbors and{' '}
+                  {lastWorld.projects.length} shared places.
                 </p>
                 <div className="stage-ctas">
+                  <Link to="/arrive" className="btn-light btn-blue">
+                    Make my Blueprint DNA
+                  </Link>
                   <button
-                    className="btn-light"
+                    className="btn-light btn-outline"
                     onClick={() => {
                       setStarted(true);
                       document.querySelector<HTMLButtonElement>('.stage-hero .stage-play')?.click();

@@ -414,7 +414,7 @@ function NetworkView({ w }: { w: World }) {
   }, [net, w]);
   const hoverNode = hover ? net.nodes.find((n) => n.id === hover) : null;
   const hoverEdges = hover ? net.edges.filter((e) => e.source === hover || e.target === hover) : [];
-  const color = { commit: '#3d4a46', exchange: '#8a6a3c', vouch: '#1e5bd6', event: '#9aa7a4' } as const;
+  const color = { commit: '#7fd6a6', exchange: '#f2c879', vouch: '#7de3f4', event: '#5b6676' } as const;
   return (
     <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)]">
       <div className="panel p-2 sm:p-4">
@@ -424,7 +424,7 @@ function NetworkView({ w }: { w: World }) {
           role="img"
           aria-label="Who is connected to whom through work, exchanges, vouches and events"
         >
-          <path d={smoothLine(RIVER)} fill="none" stroke="#dbe5ea" strokeWidth="3" strokeLinecap="round" />
+          <path d={smoothLine(RIVER)} fill="none" stroke="#14222e" strokeWidth="3" strokeLinecap="round" />
           {net.edges.map((e) => {
             const a = pos.get(e.source);
             const b = pos.get(e.target);
@@ -437,7 +437,7 @@ function NetworkView({ w }: { w: World }) {
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={lit ? '#121416' : color[e.kind]}
+                stroke={lit ? '#f4f6fa' : color[e.kind]}
                 strokeOpacity={hover ? (lit ? 0.9 : 0.08) : 0.3}
                 strokeWidth={Math.min(1, 0.18 + e.weight * 0.1)}
               />
@@ -455,12 +455,12 @@ function NetworkView({ w }: { w: World }) {
                     : 0.7 + Math.min(1.3, n.degree * 0.08);
             const fill =
               n.kind === 'you'
-                ? '#1e5bd6'
+                ? '#7de3f4'
                 : n.kind === 'project'
-                  ? '#3d4a46'
+                  ? '#7fd6a6'
                   : n.kind === 'org'
-                    ? '#121416'
-                    : '#ffffff';
+                    ? '#f4f6fa'
+                    : '#11161f';
             return (
               <g
                 key={n.id}
@@ -478,7 +478,7 @@ function NetworkView({ w }: { w: World }) {
                     width={r * 2}
                     height={r * 2}
                     fill={fill}
-                    stroke="#fff"
+                    stroke="#11161f"
                     strokeWidth="0.4"
                   />
                 ) : (
@@ -487,7 +487,7 @@ function NetworkView({ w }: { w: World }) {
                     cy={p.y}
                     r={r}
                     fill={fill}
-                    stroke="#121416"
+                    stroke="#f4f6fa"
                     strokeWidth={n.kind === 'you' ? 0 : 0.3}
                   />
                 )}
@@ -499,8 +499,8 @@ function NetworkView({ w }: { w: World }) {
                     fontSize={n.kind === 'you' ? 2.3 : 1.9}
                     fontFamily="Bricolage Grotesque, sans-serif"
                     fontWeight="600"
-                    fill={n.kind === 'you' ? '#1e5bd6' : '#121416'}
-                    stroke="#ffffff"
+                    fill={n.kind === 'you' ? '#7de3f4' : '#f4f6fa'}
+                    stroke="#11161f"
                     strokeWidth="0.8"
                     paintOrder="stroke"
                     strokeLinejoin="round"

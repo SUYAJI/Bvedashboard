@@ -19,6 +19,7 @@ import {
 import { ExplanationView } from '../app/Explain.tsx';
 import { Orb, Avatar, Empty } from '../app/ui.tsx';
 import { useProgress, chapterProgress, setChapter } from '../app/progress.ts';
+import { roleForAnswer } from '../app/blueprint.ts';
 import { compareForChapter } from '../app/journeyRuns.ts';
 
 const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -477,7 +478,16 @@ function MomentView({
         {opt && <p className="mt-2.5 text-[0.95rem] text-ink-2">{opt.reply}</p>}
         {opt && (
           <p className="mt-1 text-[0.8rem] text-ink-3">
-            There is no correct answer. Your choice is set up as a draft in the futures lab.
+            There is no correct answer. Your choice is set up as a draft in the futures lab
+            {roleForAnswer(opt.id) ? (
+              <>
+                , and it leans your Blueprint DNA toward{' '}
+                <Link to="/you" className="text-blue underline">
+                  {roleForAnswer(opt.id)}
+                </Link>
+              </>
+            ) : null}
+            .
           </p>
         )}
       </div>

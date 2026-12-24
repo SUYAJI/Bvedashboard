@@ -99,7 +99,7 @@ export const ITEMS: Record<ItemKey, ItemDef> = {
   },
   plants: {
     key: 'plants',
-    label: 'Native plant starts',
+    label: 'Native plants',
     unit: 'starts',
     one: 'start',
     value: 4,

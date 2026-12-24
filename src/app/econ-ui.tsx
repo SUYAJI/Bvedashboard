@@ -53,7 +53,7 @@ export function BasisTag({ k }: { k: Basis }) {
   const cls = {
     measured: 'border-ink/25 text-ink-2',
     assumed: 'border-dashed border-ink/40 text-ink-2',
-    estimated: 'border-gold/60 text-[#7a5410]',
+    estimated: 'border-gold/60 text-[#f2c879]',
     indicator: 'border-plum/40 text-plum',
   }[k];
   return (
@@ -185,13 +185,13 @@ export function LineChart({
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#ebebe8" />
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#161c27" />
             <text
               x={pad.l - 6}
               y={y(t) + 4}
               textAnchor="end"
               fontSize="11"
-              fill="#7b8187"
+              fill="#8f99ab"
               fontFamily="Bricolage Grotesque, sans-serif"
             >
               {format(t)}
@@ -207,7 +207,7 @@ export function LineChart({
                 y={H - 6}
                 textAnchor="middle"
                 fontSize="11"
-                fill="#7b8187"
+                fill="#8f99ab"
                 fontFamily="Bricolage Grotesque, sans-serif"
               >
                 {xLabel(xv)}
@@ -233,7 +233,7 @@ export function LineChart({
               x2={x(hover)}
               y1={pad.t}
               y2={H - pad.b}
-              stroke="#121416"
+              stroke="#f4f6fa"
               strokeOpacity="0.25"
             />
             {series.map((s) => (
@@ -242,7 +242,7 @@ export function LineChart({
                 cx={x(hover)}
                 cy={y(s.values[hover] ?? 0)}
                 r="3.5"
-                fill="#fff"
+                fill="#11161f"
                 stroke={s.color}
                 strokeWidth="2"
               />
@@ -270,7 +270,7 @@ export function Ring({
   value,
   max,
   size = 64,
-  color = '#1e5bd6',
+  color = '#7de3f4',
   label,
 }: {
   value: number;
@@ -284,7 +284,7 @@ export function Ring({
   const f = Math.max(0, Math.min(1, max ? value / max : 0));
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ebebe8" strokeWidth="6" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#161c27" strokeWidth="6" />
       <circle
         cx={size / 2}
         cy={size / 2}

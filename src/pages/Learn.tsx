@@ -211,7 +211,7 @@ function LessonMark({ i }: { i: number }) {
             width="9"
             height={h}
             rx="2"
-            fill={k === 2 ? '#4e5578' : '#c9d2cf'}
+            fill={k === 2 ? '#b9a8ff' : '#2a3340'}
           />
         ))}
       {i === 1 &&
@@ -222,17 +222,17 @@ function LessonMark({ i }: { i: number }) {
             cy={14 + Math.sin((k / 6) * Math.PI * 2) * 11}
             r="3.4"
             fill="none"
-            stroke="#1e5bd6"
+            stroke="#7de3f4"
             strokeWidth="1.8"
           />
         ))}
       {i === 2 && (
         <>
           {[0, 1, 2, 3, 4].map((k) => (
-            <rect key={k} x={2 + k * 7} y={4} width="5" height="5" rx="1" fill="#b07a12" />
+            <rect key={k} x={2 + k * 7} y={4} width="5" height="5" rx="1" fill="#f2c879" />
           ))}
-          <path d="M18 11 L28 20" stroke="#7b8187" />
-          <rect x="22" y="18" width="16" height="9" rx="2" fill="none" stroke="#121416" strokeWidth="1.5" />
+          <path d="M18 11 L28 20" stroke="#8f99ab" />
+          <rect x="22" y="18" width="16" height="9" rx="2" fill="none" stroke="#f4f6fa" strokeWidth="1.5" />
         </>
       )}
       {i === 3 && (
@@ -245,10 +245,10 @@ function LessonMark({ i }: { i: number }) {
               width="8"
               height="14"
               rx="2"
-              fill={k < 2 ? '#3d4a46' : '#c9d2cf'}
+              fill={k < 2 ? '#7fd6a6' : '#2a3340'}
             />
           ))}
-          <line x1="2" x2="54" y1="24" y2="24" stroke="#121416" strokeDasharray="3 2" />
+          <line x1="2" x2="54" y1="24" y2="24" stroke="#f4f6fa" strokeDasharray="3 2" />
         </>
       )}
       {i === 4 &&
@@ -260,14 +260,14 @@ function LessonMark({ i }: { i: number }) {
             width="7"
             height={Math.min(h, 14)}
             rx="1.5"
-            fill={k === 3 ? '#4e5578' : '#1e5bd6'}
+            fill={k === 3 ? '#b9a8ff' : '#7de3f4'}
           />
         ))}
       {i === 5 && (
         <>
-          <rect x="4" y="12" width="12" height="3" rx="1.5" fill="#4a4f54" />
-          <circle cx="28" cy="14" r="5" fill="#3d4a46" />
-          <rect x="40" y="9" width="10" height="10" rx="2" fill="#b07a12" />
+          <rect x="4" y="12" width="12" height="3" rx="1.5" fill="#c3cbd8" />
+          <circle cx="28" cy="14" r="5" fill="#7fd6a6" />
+          <rect x="40" y="9" width="10" height="10" rx="2" fill="#f2c879" />
         </>
       )}
     </svg>

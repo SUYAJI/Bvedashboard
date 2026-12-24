@@ -161,7 +161,7 @@ export function Circulation({
               fontSize="11.5"
               fontFamily="Bricolage Grotesque, sans-serif"
               fontWeight="600"
-              fill="#7b8187"
+              fill="#8f99ab"
               letterSpacing="0.04em"
             >
               {c.toUpperCase()}
@@ -220,10 +220,10 @@ export function Circulation({
                   rx={2}
                   fill={
                     n.id.startsWith('end:spoiled')
-                      ? '#9b5b4a'
+                      ? '#f1a08a'
                       : n.id.startsWith('end:outside')
-                        ? '#7b8187'
-                        : '#121416'
+                        ? '#8f99ab'
+                        : '#f4f6fa'
                   }
                 />
                 <text
@@ -232,19 +232,19 @@ export function Circulation({
                   textAnchor={left ? 'end' : 'start'}
                   fontSize="12.5"
                   fontFamily="Bricolage Grotesque, sans-serif"
-                  fill="#121416"
-                  stroke="#fff"
+                  fill="#f4f6fa"
+                  stroke="#11161f"
                   strokeWidth="3"
                   paintOrder="stroke"
                   strokeLinejoin="round"
                 >
                   {label.length > 26 ? label.slice(0, 25).trimEnd() + '…' : label}
                   {n.h >= 22 ? (
-                    <tspan x={tx} dy="13" fill="#7b8187" fontSize="11">
+                    <tspan x={tx} dy="13" fill="#8f99ab" fontSize="11">
                       {fmt(n.value)}
                     </tspan>
                   ) : (
-                    <tspan fill="#7b8187" fontSize="11">
+                    <tspan fill="#8f99ab" fontSize="11">
                       {' '}
                       {fmt(n.value)}
                     </tspan>

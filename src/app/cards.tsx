@@ -323,7 +323,7 @@ export function PostingCard({
         <p className="mt-1.5 text-[0.95rem] italic text-ink-2">&ldquo;{posting.detail}&rdquo;</p>
       )}
       {match?.gate && (
-        <p className="mt-2 rounded-[var(--radius-obj)] bg-gold-tint/60 px-3 py-2 text-[0.88rem] text-[#6b4a0e]">
+        <p className="mt-2 rounded-[var(--radius-obj)] bg-gold-tint/60 px-3 py-2 text-[0.88rem] text-[#f2c879]">
           {match.gate}{' '}
           <Link to="/you#trust" className="underline">
             How trust works

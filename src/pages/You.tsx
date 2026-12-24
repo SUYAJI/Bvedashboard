@@ -22,6 +22,9 @@ import {
 } from '../app/ui.tsx';
 import { Glyph } from '../app/econ-ui.tsx';
 import { bal } from '../sim/accounts.ts';
+import { blueprintOf, exportBlueprint, nudgesOf } from '../app/blueprint.ts';
+import { DnaCard } from '../app/Dna.tsx';
+import { readProgress } from '../app/progress.ts';
 
 const FIELDS: Array<{ key: keyof Permissions; label: string; effect: Record<Visibility, string> }> = [
   {
@@ -90,12 +93,22 @@ function reachCounts(w: World) {
   return out;
 }
 
+function download(world: World, bp: NonNullable<ReturnType<typeof blueprintOf>>) {
+  const blob = new Blob([JSON.stringify(exportBlueprint(world, bp), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'blueprint-dna.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Exported', { description: 'blueprint-dna.json holds your whole profile.' });
+}
+
 export function YouPage() {
   const { world, me, player } = usePlayer();
   if (!me || !player)
     return (
-      <Empty title="You have not arrived yet." to="/arrive" cta="Arrive">
-        Your blueprint lives here once you have.
+      <Empty title="You have no Blueprint DNA yet." to="/arrive" cta="Make my Blueprint DNA">
+        Eight short cards with Blue. It is stored in this browser and exports as a file.
       </Empty>
     );
   const circ = circulation(world, me.id);
@@ -109,21 +122,34 @@ export function YouPage() {
   const reach = reachCounts(world);
   const pod = world.pods.find((p) => p.id === me.podId)!;
   const home = me.housedAt ? world.projects.find((p) => p.id === me.housedAt) : undefined;
+  const bp = blueprintOf(world, nudgesOf(readProgress()));
 
   return (
     <div className="max-w-[900px]">
-      <div className="flex items-start gap-4">
-        <Avatar w={world} id={me.id} size={60} link={false} />
-        <div>
-          <div className="font-display text-[0.95rem] text-ink-2">Your blueprint</div>
-          <h1>{me.name}</h1>
-          <p className="mt-1 text-[1.02rem] text-ink-2">
-            {hoodName(world, me.neighborhoodId)}, {pod.name}. Free{' '}
-            {me.schedule.map((s) => SCHEDULE_LABEL[s].toLowerCase()).join(' and ')}.
-            {player.archetype ? ` Blueprint role: ${player.archetype}.` : ''}
-            {home ? ` You live at ${home.name}.` : ''}
-          </p>
-        </div>
+      <div className="max-w-[560px]">
+        {bp && (
+          <DnaCard
+            bp={bp}
+            footer={
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button className="btn-secondary" onClick={() => download(world, bp)}>
+                  Export as a file
+                </button>
+                <Link to="/match" className="btn-quiet">
+                  See Blue&rsquo;s matches
+                </Link>
+              </div>
+            }
+          />
+        )}
+        <p className="mt-4 text-[0.95rem] text-ink-2">
+          {hoodName(world, me.neighborhoodId)}, {pod.name}.
+          {player.archetype && !bp?.roles.includes(player.archetype as never)
+            ? ` From the gifts game: ${player.archetype}.`
+            : ''}
+          {home ? ` You live at ${home.name}.` : ''} This profile is stored in this browser. The file you
+          export is the whole of it.
+        </p>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-4">
         <Stat

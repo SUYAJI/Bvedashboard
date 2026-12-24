@@ -128,8 +128,8 @@ export function actorLink(w: World, id: Id): string | null {
   return null;
 }
 
-const AV_TONES = ['#e4e8e6', '#efe8dc', '#e4e6ef', '#dbe5fb', '#ebebe8', '#e8e0d4'];
-const AV_INK = ['#355b31', '#7a5410', '#5a3363', '#173f94', '#3c4a48', '#5c4a33'];
+const AV_TONES = ['#11261c', '#2b2313', '#1f1c36', '#143039', '#161c27', '#2a2620'];
+const AV_INK = ['#7fd6a6', '#f2c879', '#d9a8e6', '#b5f1fa', '#7fd6a6', '#f2c879'];
 function hash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
@@ -167,7 +167,7 @@ export function Avatar({
         width: size,
         height: size,
         background: isYou ? 'var(--color-blue)' : tone.bg,
-        color: isYou ? '#fff' : tone.ink,
+        color: isYou ? '#11161f' : tone.ink,
         fontSize: Math.max(10, size * 0.38),
         boxShadow: '0 0 0 2px var(--color-paper)',
       }}
@@ -292,7 +292,7 @@ export function Spark({
   values,
   w = 120,
   h = 28,
-  tone = '#3d4a46',
+  tone = '#7fd6a6',
   max = 1,
 }: {
   values: number[];

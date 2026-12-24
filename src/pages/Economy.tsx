@@ -360,7 +360,7 @@ export function ViabilityRow({ v, w, detailed = false }: { v: Viability; w: Worl
           <Spark
             values={v.cashSeries.map((x) => Math.max(0, x))}
             max={Math.max(1, ...v.cashSeries)}
-            tone="#3d4a46"
+            tone="#7fd6a6"
             w={140}
             h={24}
           />
@@ -525,25 +525,25 @@ export function Vessel({
         </clipPath>
       </defs>
       <g clipPath="url(#vessel-clip)">
-        <rect x="0" y={level} width={W} height={H} fill="#e4e8e6" />
+        <rect x="0" y={level} width={W} height={H} fill="#11261c" />
         {spend > 0 && (
-          <rect x="0" y={level} width={W} height={Math.max(0, after - level)} fill="#3d4a46" opacity="0.25" />
+          <rect x="0" y={level} width={W} height={Math.max(0, after - level)} fill="#7fd6a6" opacity="0.25" />
         )}
-        <rect x="0" y={after} width={W} height={H} fill="#3d4a46" opacity="0.55" />
+        <rect x="0" y={after} width={W} height={H} fill="#7fd6a6" opacity="0.55" />
       </g>
       <path
         d={`M20,10 L20,${H - 18} Q20,${H - 4} 34,${H - 4} L116,${H - 4} Q130,${H - 4} 130,${H - 18} L130,10`}
         fill="none"
-        stroke="#121416"
+        stroke="#f4f6fa"
         strokeWidth="2"
       />
-      <line x1="16" x2="134" y1={y(floor)} y2={y(floor)} stroke="#121416" strokeDasharray="4 3" />
+      <line x1="16" x2="134" y1={y(floor)} y2={y(floor)} stroke="#f4f6fa" strokeDasharray="4 3" />
       <text
         x="136"
         y={y(floor) + 4}
         fontSize="10"
         fontFamily="Bricolage Grotesque, sans-serif"
-        fill="#4a4f54"
+        fill="#c3cbd8"
       >
         floor
       </text>
@@ -554,7 +554,7 @@ export function Vessel({
         fontSize="15"
         fontWeight="700"
         fontFamily="Bricolage Grotesque, sans-serif"
-        fill="#121416"
+        fill="#f4f6fa"
       >
         {money(balance)}
       </text>
@@ -565,7 +565,7 @@ export function Vessel({
           textAnchor="middle"
           fontSize="10.5"
           fontFamily="Bricolage Grotesque, sans-serif"
-          fill="#121416"
+          fill="#f4f6fa"
         >
           {money(spend)} in this draft
         </text>
@@ -577,7 +577,7 @@ export function Vessel({
           textAnchor="middle"
           fontSize="10.5"
           fontFamily="Bricolage Grotesque, sans-serif"
-          fill="#4a4f54"
+          fill="#c3cbd8"
         >
           {money(pool)} set aside to match pledges
         </text>
@@ -688,7 +688,7 @@ export function FundPage() {
             <div className="mt-4">
               <LineChart
                 xs={w.history.slice(-24).map((h) => h.week)}
-                series={[{ id: 'fund', label: 'Fund balance', color: '#3d4a46', values: balanceSeries }]}
+                series={[{ id: 'fund', label: 'Fund balance', color: '#7fd6a6', values: balanceSeries }]}
                 height={150}
                 format={(v) => `$${Math.round(v)}`}
               />
@@ -981,13 +981,11 @@ export function CreditsPage() {
   const offers = w.projects.flatMap((p) => offersAt(w, p).map((o) => ({ p, o })));
   const hist = useMemo(() => {
     const bins = [-10, 0, 5, 10, 20, 40, 80, Infinity];
-    const counts = bins
-      .slice(0, -1)
-      .map((lo, i) => ({
-        lo,
-        hi: bins[i + 1],
-        n: sum.balances.filter((b) => b >= lo && b < bins[i + 1]).length,
-      }));
+    const counts = bins.slice(0, -1).map((lo, i) => ({
+      lo,
+      hi: bins[i + 1],
+      n: sum.balances.filter((b) => b >= lo && b < bins[i + 1]).length,
+    }));
     return counts;
   }, [sum.balances]);
   const maxBin = Math.max(1, ...hist.map((h) => h.n));
@@ -1093,7 +1091,7 @@ export function CreditsPage() {
           <LineChart
             xs={weeks.map((x) => x.week)}
             series={[
-              { id: 'issued', label: 'Issued', color: '#1e5bd6', values: weeks.map((x) => x.issued) },
+              { id: 'issued', label: 'Issued', color: '#7de3f4', values: weeks.map((x) => x.issued) },
               {
                 id: 'recycled',
                 label: 'Recycled by places',
@@ -1103,13 +1101,13 @@ export function CreditsPage() {
               {
                 id: 'used',
                 label: 'Used (extras, swaps, gifts)',
-                color: '#3d4a46',
+                color: '#7fd6a6',
                 values: weeks.map((x) => x.redeemed + x.swaps + x.gifts),
               },
               {
                 id: 'faded',
                 label: 'Faded back',
-                color: '#7b8187',
+                color: '#8f99ab',
                 values: weeks.map((x) => x.faded),
                 dashed: true,
               },
@@ -1118,10 +1116,10 @@ export function CreditsPage() {
           />
           <div className="mt-2 flex flex-wrap gap-4 text-[0.85rem] text-ink-2">
             {[
-              ['#1e5bd6', 'Issued'],
+              ['#7de3f4', 'Issued'],
               ['#6f9be8', 'Recycled by places'],
-              ['#3d4a46', 'Used'],
-              ['#7b8187', 'Faded back'],
+              ['#7fd6a6', 'Used'],
+              ['#8f99ab', 'Faded back'],
             ].map(([c, l]) => (
               <span key={l} className="inline-flex items-center gap-1.5">
                 <i className="inline-block h-[3px] w-4 rounded" style={{ background: c }} /> {l}
@@ -1195,7 +1193,7 @@ export function CreditsPage() {
                   className="w-full rounded-t-sm"
                   style={{
                     height: `${(h.n / maxBin) * 100}px`,
-                    background: h.lo < 0 ? '#c9d2cf' : '#1e5bd6',
+                    background: h.lo < 0 ? '#2a3340' : '#7de3f4',
                     opacity: h.lo < 0 ? 1 : 0.35 + 0.65 * (h.lo / 80),
                   }}
                 />
@@ -1347,7 +1345,7 @@ export function PlacesEconomyPage() {
               key={v.p.id}
               value={v.utilization}
               max={maxCap}
-              color={v.utilization >= 0.9 ? '#3d4a46' : v.utilization >= 0.5 ? '#8a6a3c' : '#4e5578'}
+              color={v.utilization >= 0.9 ? '#7fd6a6' : v.utilization >= 0.5 ? '#f2c879' : '#b9a8ff'}
               label={v.p.name}
               right={`${Math.round(v.utilization * 100)}%${v.p.output.at(-1)?.bottleneck ? `, short of ${v.p.output.at(-1)!.bottleneck!.toLowerCase()}` : ''}`}
             />
@@ -1374,7 +1372,7 @@ export function PlacesEconomyPage() {
                 key={v.p.id}
                 value={v.fundIn}
                 max={Math.max(...views.map((x) => x.fundIn))}
-                color="#3d4a46"
+                color="#7fd6a6"
                 label={v.p.name}
                 right={money(v.fundIn)}
               />

@@ -5,23 +5,66 @@ import { useSim, getState, dispatchMany } from '../sim/store.ts';
 import type { Action } from '../sim/types.ts';
 import { BluePanel } from './BluePanel.tsx';
 import { Splash, useSplash } from './Splash.tsx';
-import { Orb } from './ui.tsx';
+import { Home, GraduationCap, ArrowLeftRight, Map as MapIcon, User } from 'lucide-react';
 import { BlueOrb } from '../stage/BlueOrb.tsx';
 import { weekLabel } from '../sim/calendar.ts';
 
 const NAV = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/portland', label: 'Portland' },
-  { to: '/places', label: 'Places' },
-  { to: '/economy', label: 'Economy' },
-  { to: '/exchange', label: 'Exchange' },
-  { to: '/learn', label: 'Learn' },
-  { to: '/inside', label: 'Inside' },
-  { to: '/you', label: 'You' },
+  { to: '/', label: 'Home', icon: Home, on: (p: string) => p === '/' },
+  {
+    to: '/learn',
+    label: 'Academy',
+    icon: GraduationCap,
+    on: (p: string) => /^\/(learn|listen|journey)/.test(p),
+  },
+  {
+    to: '/exchange',
+    label: 'Marketplace',
+    icon: ArrowLeftRight,
+    on: (p: string) => /^\/(exchange|places|people|match)/.test(p),
+  },
+  { to: '/portland', label: 'Explore', icon: MapIcon, on: (p: string) => /^\/(portland|economy)/.test(p) },
+  { to: '/you', label: 'Me', icon: User, on: (p: string) => /^\/(you|inside|arrive)/.test(p) },
 ];
-/** The bottom bar on phones has room for six; "You" moves to the header there. */
-// The bottom bar holds six: Inside is reached from Home, Learn and the header on phones.
-const MOBILE_NAV = NAV.filter((n) => n.to !== '/you' && n.to !== '/inside');
+// The five tabs are the 2023 CACOON MVP's: Home, Academy, Marketplace, Explore, Me.
+const SUBNAV: Array<{
+  on: (p: string) => boolean;
+  links: Array<{ to: string; label: string; end?: boolean; player?: boolean }>;
+}> = [
+  {
+    on: NAV[1].on,
+    links: [
+      { to: '/learn', label: 'Lessons and games', end: true },
+      { to: '/listen', label: 'Episode' },
+      { to: '/journey', label: 'Guided round' },
+      { to: '/learn/model', label: 'The model' },
+    ],
+  },
+  {
+    on: NAV[2].on,
+    links: [
+      { to: '/match', label: 'Blue\u2019s matches', player: true },
+      { to: '/exchange', label: 'Asks and offers' },
+      { to: '/places', label: 'Places' },
+    ],
+  },
+  {
+    on: NAV[3].on,
+    links: [
+      { to: '/portland', label: 'Portland' },
+      { to: '/economy', label: 'Economy' },
+    ],
+  },
+  {
+    on: NAV[4].on,
+    links: [
+      { to: '/you', label: 'Blueprint DNA' },
+      { to: '/inside', label: 'How it works' },
+    ],
+  },
+];
+// Pages where Blue already leads the page, so the side panel would repeat it.
+const BLUE_LED = /^\/($|arrive|match|listen|journey|welcome|portland|inside)/;
 
 export function Shell() {
   const { world } = useSim();
@@ -66,120 +109,162 @@ export function Shell() {
     [location.pathname, navigate],
   );
 
-  return (
-    <div className={`min-h-dvh ${stage ? 'shell-night' : ''}`}>
-      {show && <Splash onDone={dismiss} />}
-      <header
-        className={`sticky top-0 z-40 border-b backdrop-blur ${stage ? 'border-white/10 bg-[#0b0e14]/80' : 'border-rule bg-paper/92'}`}
+  const path = location.pathname;
+  const sub = SUBNAV.find((x) => x.on(path));
+  const sideBlue = !bleed && !BLUE_LED.test(path);
+  const weekCtl = world.player && (
+    <div className="flex overflow-hidden rounded-full border border-rule">
+      <button
+        className="flex-1 whitespace-nowrap px-3.5 py-2 text-[0.9rem] font-semibold hover:bg-paper-2"
+        onClick={() => advance(1)}
+        title="Let a week pass"
       >
-        <div className="mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-2 md:px-6">
-          <NavLink
-            to="/"
-            className="flex items-center gap-2 whitespace-nowrap font-display text-[1.12rem] font-bold tracking-tight"
-          >
-            {stage ? <BlueOrb size={22} /> : <Orb size={22} live={false} />}
-            Blue Voice
-          </NavLink>
-          <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 md:flex">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end} className="nav-link relative">
+        Next week
+      </button>
+      <button
+        className="border-l border-rule px-3 py-2 text-[0.9rem] font-semibold hover:bg-paper-2"
+        onClick={() => advance(4)}
+        title="Let four weeks pass"
+        aria-label="Advance four weeks"
+      >
+        +4
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh">
+      {show && <Splash onDone={dismiss} />}
+
+      {/* Desktop rail */}
+      <aside className="rail fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-rule bg-paper px-4 py-6 lg:flex">
+        <NavLink to="/" className="wordmark px-2 text-[1.35rem] font-semibold tracking-tight">
+          Blue Voice
+        </NavLink>
+        <button className="blue-pill mt-6" onClick={() => setBlueOpen(true)} aria-haspopup="dialog">
+          <BlueOrb size={34} />
+          <span className="text-left leading-tight">
+            <span className="block text-[0.95rem] font-semibold text-ink">Blue</span>
+            <span className="block text-[0.78rem] text-ink-3">Ask about anything here</span>
+          </span>
+        </button>
+        <nav aria-label="Main" className="mt-6 flex flex-col gap-1">
+          {NAV.map((n) => {
+            const active = n.on(path);
+            return (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                aria-current={active ? 'page' : undefined}
+                className={`rail-link ${active ? 'is-on' : ''}`}
+              >
+                <n.icon size={18} strokeWidth={1.75} aria-hidden />
                 {n.label}
                 {n.to === '/' && inbox > 0 && (
-                  <span
-                    className="absolute -right-0.5 top-0.5 h-2 w-2 rounded-full bg-blue"
-                    aria-label={`${inbox} waiting`}
-                  />
+                  <span className="ml-auto h-2 w-2 rounded-full bg-blue" aria-label={`${inbox} waiting`} />
                 )}
               </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
-            {world.player && (
-              <span className="hidden font-display text-[0.95rem] text-ink-2 sm:inline">
+            );
+          })}
+        </nav>
+        <div className="mt-auto flex flex-col gap-3">
+          {world.player ? (
+            <>
+              <div className="px-2 text-[0.85rem] text-ink-3">
                 Week {world.week + 1} &middot; {weekLabel(world.week)}
-              </span>
-            )}
-            <NavLink to="/you" className="nav-link md:hidden" aria-label="You">
-              You
+              </div>
+              {weekCtl}
+            </>
+          ) : (
+            <NavLink to="/arrive" className="btn-primary">
+              Start with Blue
             </NavLink>
-            {stage && (
-              <>
-                <button
-                  className="stage-blue-btn flex whitespace-nowrap"
-                  onClick={() => setBlueOpen(true)}
-                  aria-haspopup="dialog"
-                  aria-label="Ask Blue"
-                >
-                  <BlueOrb size={22} /> <span className="hidden sm:max-md:inline lg:inline">Ask Blue</span>
-                </button>
-                <NavLink to="/arrive" className="stage-arrive hidden whitespace-nowrap lg:inline-flex">
-                  Arrive in Portland
-                </NavLink>
-              </>
-            )}
-            <div
-              className={`flex overflow-hidden rounded-full border border-ink/30 ${world.player ? '' : 'hidden'}`}
+          )}
+          <p className="px-2 text-[0.75rem] leading-snug text-ink-3">
+            Portland here is a simulation. Every neighbor is invented.
+          </p>
+        </div>
+      </aside>
+
+      {/* Phone and tablet header */}
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-rule bg-paper/90 px-4 py-2.5 backdrop-blur lg:hidden">
+        <NavLink to="/" className="wordmark text-[1.15rem] font-semibold tracking-tight">
+          Blue Voice
+        </NavLink>
+        <div className="ml-auto flex items-center gap-2">
+          {world.player ? (
+            <button
+              className="rounded-full border border-rule px-3 py-1.5 text-[0.85rem] font-semibold"
+              onClick={() => advance(1)}
+              title="Let a week pass"
             >
-              <button
-                className="px-3.5 py-2 font-display text-[0.92rem] font-semibold hover:bg-paper-2 disabled:opacity-40"
-                onClick={() => advance(1)}
-                disabled={!world.player}
-                title={world.player ? 'Let a week pass' : 'Arrive first'}
-              >
-                Next week
-              </button>
-              <button
-                className="border-l border-ink/30 px-3 py-2 font-display text-[0.92rem] font-semibold hover:bg-paper-2 disabled:opacity-40"
-                onClick={() => advance(4)}
-                disabled={!world.player}
-                title="Let four weeks pass"
-                aria-label="Advance four weeks"
-              >
-                +4
-              </button>
-            </div>
-          </div>
+              Week {world.week + 1} &rarr;
+            </button>
+          ) : (
+            path !== '/arrive' && (
+              <NavLink to="/arrive" className="btn-primary !min-h-[36px] !px-3.5 !py-1.5 !text-[0.85rem]">
+                Start
+              </NavLink>
+            )
+          )}
+          <button
+            className="flex h-10 w-10 items-center justify-center rounded-full"
+            onClick={() => setBlueOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Ask Blue"
+          >
+            <BlueOrb size={30} />
+          </button>
         </div>
       </header>
 
-      {bleed ? (
-        <main id="main-content" className="min-w-0 pb-24 md:pb-0">
-          <Outlet />
-        </main>
-      ) : (
-        <div
-          className={`mx-auto grid max-w-[1440px] grid-cols-1 gap-10 px-4 py-6 md:px-6 lg:py-9 ${stage ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}
-        >
-          {!stage && (
-            <div className="hidden lg:block">
-              <div className="sticky top-[76px] max-h-[calc(100dvh-96px)] overflow-y-auto pb-6 pr-1">
-                <BluePanel />
-              </div>
-            </div>
-          )}
-          <main id="main-content" className="min-w-0 pb-28 lg:pb-12">
+      <div className="lg:pl-[232px]">
+        {sub && !bleed && path !== '/arrive' && (
+          <nav
+            aria-label="Section"
+            className="subnav sticky top-[57px] z-30 flex gap-1 overflow-x-auto border-b border-rule bg-paper/90 px-4 py-2 backdrop-blur lg:top-0 lg:px-10"
+          >
+            {sub.links
+              .filter((l) => !l.player || world.player)
+              .map((l) => (
+                <NavLink key={l.to} to={l.to} end={l.end} className="nav-link whitespace-nowrap">
+                  {l.label}
+                </NavLink>
+              ))}
+          </nav>
+        )}
+        {bleed ? (
+          <main id="main-content" className="min-w-0 pb-24 lg:pb-0">
             <Outlet />
           </main>
-        </div>
-      )}
+        ) : (
+          <div
+            className={`mx-auto grid max-w-[1320px] grid-cols-1 gap-10 px-4 py-6 md:px-8 lg:px-10 lg:py-9 ${sideBlue ? 'xl:grid-cols-[minmax(0,1fr)_288px]' : ''}`}
+          >
+            <main id="main-content" className="min-w-0 pb-28 lg:pb-12">
+              <Outlet />
+            </main>
+            {sideBlue && (
+              <div className="hidden xl:block">
+                <div className="sticky top-[72px] max-h-[calc(100dvh-96px)] overflow-y-auto rounded-[var(--radius-panel)] border border-rule bg-card p-5">
+                  <BluePanel />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
-      <button
-        className={`fixed bottom-[70px] right-4 z-40 items-center gap-2 rounded-full bg-card py-1.5 pl-1.5 pr-3.5 font-display text-[0.95rem] font-semibold shadow-lg ring-1 ring-rule lg:hidden ${stage ? 'hidden' : 'flex'}`}
-        onClick={() => setBlueOpen(true)}
-        aria-haspopup="dialog"
-      >
-        <Orb size={28} /> Ask Blue
-      </button>
       {blueOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Blue"
-          className={`fixed inset-0 z-50 flex items-end bg-ink/40 lg:items-stretch lg:justify-end ${stage ? '' : 'lg:hidden'}`}
+          className="fixed inset-0 z-50 flex items-end bg-black/60 lg:items-stretch lg:justify-end"
           onClick={() => setBlueOpen(false)}
         >
           <div
-            className="blue-sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-[20px] bg-paper p-5 pb-8 lg:max-h-none lg:w-[380px] lg:rounded-none lg:pt-6"
+            className="blue-sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-[20px] border-rule bg-card p-5 pb-8 lg:max-h-none lg:w-[400px] lg:rounded-none lg:border-l lg:pt-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex justify-end">
@@ -191,31 +276,34 @@ export function Shell() {
           </div>
         </div>
       )}
+
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
-        {MOBILE_NAV.map((n) => (
-          <NavLink
-            key={n.to}
-            to={n.to}
-            end={n.end}
-            className={({ isActive }) =>
-              `relative py-3 text-center font-display text-[0.8rem] ${isActive ? 'font-semibold text-ink' : 'text-ink-3'}`
-            }
-          >
-            {n.label}
-            {n.to === '/' && inbox > 0 && (
-              <span className="absolute right-[22%] top-2 h-2 w-2 rounded-full bg-blue" />
-            )}
-          </NavLink>
-        ))}
+        {NAV.map((n) => {
+          const active = n.on(path);
+          return (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex flex-col items-center gap-1 py-2.5 text-[0.72rem] ${active ? 'font-semibold text-blue' : 'text-ink-3'}`}
+            >
+              <n.icon size={20} strokeWidth={1.75} aria-hidden />
+              {n.label}
+              {n.to === '/' && inbox > 0 && (
+                <span className="absolute right-[28%] top-2 h-2 w-2 rounded-full bg-blue" />
+              )}
+            </NavLink>
+          );
+        })}
       </nav>
       <Toaster
         position="top-center"
         toastOptions={{
           className: 'font-body',
-          style: { background: '#fff', color: '#121416', border: '1px solid #d9dad6' },
+          style: { background: '#161c27', color: '#f4f6fa', border: '1px solid #252d3a' },
         }}
       />
     </div>

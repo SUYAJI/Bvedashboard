@@ -1,6 +1,6 @@
 {
   "name": "blue-voice",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
