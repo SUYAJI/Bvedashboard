@@ -31,7 +31,17 @@ const ICONS = {
       <path d="M15.5 10.5l5-3v9l-5-3" />
     </>
   ),
-  interact: <path d="M13 3l-7 10.5h5.500L10.500 21l7.500-11h-5.500z" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  pause: <path d="M8.5 6v12M15.5 6v12" strokeWidth="3" />,
+  float: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <rect x="12" y="11.5" width="6" height="4.5" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  expand: <path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" />,
+  shrink: <path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5" />,
+  interact: <path d="M13 3l-7 10.5h5.5L10.5 21l7.5-11h-5.5z" />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof ICONS;

@@ -1,16 +1,13 @@
-// The way into the Academy episode: the session that is live right now, playing silently. The
-// player's controls are Media Chrome components, so play, picture-in-picture and full screen
-// come with keyboard support and labels.
+// The way into the Academy episode: the session that is live right now, playing silently.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MediaController, MediaFullscreenButton, MediaPipButton, MediaPlayButton } from 'media-chrome/react';
-import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { viewersAt } from '../studio/broadcast.ts';
 import { CAMERAS } from '../studio/cameras.ts';
 import { SHOW } from '../studio/episode.ts';
+import { LivePlayer } from './LivePlayer.tsx';
+import './live.css';
 
 export function LiveCard() {
-  const reduced = useReducedMotion();
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -20,30 +17,16 @@ export function LiveCard() {
 
   return (
     <section className="hl" aria-labelledby="hl-title">
-      <MediaController className="hl-player" noHotkeys>
-        <video
-          slot="media"
-          src={CAMERAS.two.clip}
-          poster={CAMERAS.two.still}
-          muted
-          loop
-          playsInline
-          autoPlay={!reduced}
-          preload="metadata"
-          aria-label={`${SHOW.series}, live from ${SHOW.place}`}
-        />
-        <div slot="top-chrome" className="hl-top" {...{ noautohide: '' }}>
-          <p className="hl-live cc-glass-thin">
-            <i aria-hidden="true" />
-            Live now · {viewersAt(tick * 2.5)} watching
-          </p>
-          <div className="hl-controls cc-glass-thin">
-            <MediaPlayButton />
-            <MediaPipButton />
-            <MediaFullscreenButton />
-          </div>
-        </div>
-      </MediaController>
+      <LivePlayer
+        src={CAMERAS.two.clip}
+        poster={CAMERAS.two.still}
+        label={`${SHOW.series}, live from ${SHOW.place}`}
+      >
+        <p className="hl-live cc-glass-thin">
+          <i aria-hidden="true" />
+          Live now<span>· {viewersAt(tick * 2.5)} watching</span>
+        </p>
+      </LivePlayer>
       <div className="hl-bar cc-glass">
         <div>
           <p>{SHOW.series} · Academy, episode 4</p>

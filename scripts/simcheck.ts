@@ -2,7 +2,7 @@
 // Checks determinism, conservation of stock, and that actions cause what they claim.
 import { generateWorld } from '../src/sim/world/generate.ts';
 import { applyAction } from '../src/sim/engine.ts';
-import { matchesFor, boardMatches, stockOf, freeHoursFor } from '../src/sim/match.ts';
+import { matchesFor, stockOf, freeHoursFor } from '../src/sim/match.ts';
 import { network, circulation } from '../src/sim/metrics.ts';
 import { blueAnswer, blueGreeting } from '../src/sim/blue.ts';
 import { openPhase, buildProgress, zoneViews } from '../src/sim/projects.ts';

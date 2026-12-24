@@ -66,7 +66,7 @@ export default function Blue() {
   const [pending, setPending] = useState<TopicId | 'unknown' | null>(null);
   const [typing, setTyping] = useState(true);
   const [draft, setDraft] = useState('');
-  const log = useRef<HTMLOListElement>(null);
+  const log = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
 
   useEffect(() => {
@@ -160,38 +160,40 @@ export default function Blue() {
 
         <section className="blue-talk cc-glass-day" aria-label="Conversation with Blue">
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region has to be reachable by keyboard */}
-          <ol className="blue-log" ref={log} role="log" aria-live="polite" tabIndex={0}>
-            {messages.map((m) =>
-              m.from === 'you' ? (
-                <li key={m.id} className="is-you">
-                  <p>{m.text}</p>
-                </li>
-              ) : (
-                <li key={m.id} className="is-blue">
+          <div className="blue-log" ref={log} role="log" aria-live="polite" tabIndex={0}>
+            <ol>
+              {messages.map((m) =>
+                m.from === 'you' ? (
+                  <li key={m.id} className="is-you">
+                    <p>{m.text}</p>
+                  </li>
+                ) : (
+                  <li key={m.id} className="is-blue">
+                    <span className="blue-dot" aria-hidden="true" />
+                    <div>
+                      {m.id === lastId && typing ? (
+                        <Typed text={m.reply!.text} onDone={stopTyping} />
+                      ) : (
+                        <p className="blue-text">{m.reply!.text}</p>
+                      )}
+                      {m.reply!.card && !(m.id === lastId && typing) && <Card kind={m.reply!.card} />}
+                    </div>
+                  </li>
+                ),
+              )}
+              {pending && (
+                <li className="is-blue is-thinking">
                   <span className="blue-dot" aria-hidden="true" />
-                  <div>
-                    {m.id === lastId && typing ? (
-                      <Typed text={m.reply!.text} onDone={stopTyping} />
-                    ) : (
-                      <p className="blue-text">{m.reply!.text}</p>
-                    )}
-                    {m.reply!.card && !(m.id === lastId && typing) && <Card kind={m.reply!.card} />}
-                  </div>
+                  <p className="blue-dots">
+                    <span className="cc-sr">Blue is thinking</span>
+                    <i />
+                    <i />
+                    <i />
+                  </p>
                 </li>
-              ),
-            )}
-            {pending && (
-              <li className="is-blue is-thinking">
-                <span className="blue-dot" aria-hidden="true" />
-                <p className="blue-dots">
-                  <span className="cc-sr">Blue is thinking</span>
-                  <i />
-                  <i />
-                  <i />
-                </p>
-              </li>
-            )}
-          </ol>
+              )}
+            </ol>
+          </div>
 
           <div className="blue-asks">
             {TOPICS.map((topic) => (

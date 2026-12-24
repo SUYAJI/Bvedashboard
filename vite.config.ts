@@ -1,7 +1,6 @@
 import { Compiler } from 'inkjs/full';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
-import tailwindcss from '@tailwindcss/vite';
 
 /** Compiles .ink story files at build time, so only the small ink runtime ships to the browser. */
 function ink(): Plugin {
@@ -16,24 +15,11 @@ function ink(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), ink()],
+  plugins: [react(), ink()],
   build: {
-    target: 'esnext',
-    outDir: 'dist',
-    chunkSizeWarningLimit: 600,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (
-            /[\\/]node_modules[\\/](recharts|d3-[a-z-]+|victory-vendor|internmap|delaunator|robust-predicates|react-smooth|recharts-scale|fast-equals|decimal\.js-light|eventemitter3|lodash)[\\/]/.test(
-              id,
-            )
-          )
-            return 'vendor-charts';
-          return undefined;
-        },
-      },
-    },
+    target: 'es2022',
+    // Lists which files each screen loads, for the size budgets in .size-limit.js.
+    manifest: true,
   },
   server: {
     port: 3000,

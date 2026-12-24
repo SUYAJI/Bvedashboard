@@ -1,0 +1,147 @@
+/* The live session on Home. */
+
+.hl {
+  grid-area: live;
+  position: relative;
+  min-height: 540px;
+  border-radius: 48px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  box-shadow: 0 34px 80px rgb(46 32 10 / 0.34);
+  background: #0a1030;
+}
+
+.hl-player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hl-player video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.hl-top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 22px 0;
+}
+
+.hl-live {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 13px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.hl-live span {
+  margin-left: -0.25em;
+}
+
+.hl-live i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cc-apricot);
+}
+
+.hl-controls {
+  flex: none;
+  display: flex;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hl-controls button {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.hl-controls button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.hl-controls button:focus-visible {
+  outline-offset: -3px;
+}
+
+.hl-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-radius: 34px;
+  padding: 20px 22px 20px 28px;
+}
+
+.hl-bar p {
+  font-size: 0.9375rem;
+  color: var(--cc-soft);
+}
+
+.hl-bar h2 {
+  margin-top: 3px;
+  font-size: clamp(1.375rem, 1rem + 0.9vw, 1.8125rem);
+  font-weight: 500;
+}
+
+.hl-bar .cc-pill {
+  padding: 0 1.875rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 1180px) {
+  .hl {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hl-top {
+    padding: 16px 16px 0;
+  }
+
+  .hl-live {
+    padding: 8px 13px 8px 11px;
+    font-size: 0.875rem;
+  }
+
+  .hl-controls button {
+    padding: 9px;
+  }
+
+  .hl {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    border-radius: 32px;
+  }
+
+  .hl-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: 24px;
+    padding: 16px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hl-live span {
+    display: none;
+  }
+}

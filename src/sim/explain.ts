@@ -20,7 +20,7 @@ import { viability, HEALTH_LABEL, creditSummary } from './econview.ts';
 import { expectedNet, conditionFactor, runs } from './economy.ts';
 import { bal, FUND } from './accounts.ts';
 import { currentRound, fundAvailable, panelDraft, draftTotal } from './fund.ts';
-import { A, ASSUMPTIONS } from './assumptions.ts';
+import { ASSUMPTIONS } from './assumptions.ts';
 import { harvestFactor, monthName, seasonName, weekLabel } from './calendar.ts';
 import { stockOf, freeHoursFor } from './match.ts';
 import { STOREHOUSE_ID } from './world/portland.ts';

@@ -6,6 +6,7 @@ import { Glyph } from '../../ui/glyphs.tsx';
 import { ROLES, type RoleId } from '../blueprint/roles.ts';
 import { type Prompt as PromptView } from './broadcast.ts';
 import { ANSWER_REWARD, type AskId } from './episode.ts';
+import './prompt.css';
 
 interface PromptProps {
   prompt: PromptView | null;

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { answerPost, useMember } from '../../show/member.ts';
 import { initials, PEOPLE } from '../../show/people.ts';
 import { POST_WORDS, POSTS, type PostKind } from './data.ts';
+import './stream.css';
 
 const EVERY = 6500;
 const SHOWN = 4;

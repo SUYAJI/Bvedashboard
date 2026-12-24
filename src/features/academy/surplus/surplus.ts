@@ -39,7 +39,7 @@ export function move(a: Allocation, id: Group['id'], by: 1 | -1): Allocation {
   return { ...a, [id]: next };
 }
 
-export const dollars = (a: Allocation, id: Group['id']) => a[id] * SHARE_VALUE;
+const dollars = (a: Allocation, id: Group['id']) => a[id] * SHARE_VALUE;
 
 export function outcome(a: Allocation) {
   return GROUPS.map((g) => ({

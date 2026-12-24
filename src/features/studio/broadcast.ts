@@ -283,11 +283,3 @@ export function viewAt(t: number, actions: Action[], role: RoleId): View {
 }
 
 export const speakerName = (who: Speaker) => PEOPLE[SPEAKERS[who].person].name;
-
-/** The clock on the stage: how long the show has been live. */
-export function liveClock(t: number): string {
-  const total = Math.floor(SHOW.joinedAt + t);
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}

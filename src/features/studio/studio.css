@@ -1,5 +1,6 @@
 /* The Academy episode. Footage fills the screen; the top bar, the episode panel, the room and
    Blue are glass over it. Below 900px the picture becomes a band at the top and the panels stack. */
+
 .ep {
   position: relative;
   min-height: 100dvh;
@@ -9,96 +10,6 @@
   isolation: isolate;
 }
 
-/* ---------- the picture ---------- */
-.ep-stage {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  background: #0a1030;
-}
-
-.ep-stage video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition:
-    opacity 0.5s ease,
-    filter 0.6s ease,
-    transform 0.6s ease;
-}
-
-.ep-stage video.is-on {
-  opacity: 1;
-}
-
-.ep-stage.is-soft video {
-  filter: blur(26px) saturate(1.2) brightness(0.62);
-  transform: scale(1.08);
-}
-
-.ep-stage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(8 12 34 / 0.42) 0%,
-    rgb(8 12 34 / 0) 26%,
-    rgb(8 12 34 / 0) 60%,
-    rgb(8 12 34 / 0.4) 100%
-  );
-}
-
-.ep-floats {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ep-float {
-  position: absolute;
-  bottom: 30%;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgb(10 16 44 / 0.5);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--cc-hairline);
-  color: var(--cc-agree);
-  opacity: 0;
-  animation: ep-rise 2.6s ease-out forwards;
-}
-
-.ep-float.is-have {
-  color: var(--cc-have);
-}
-
-.ep-float.is-want {
-  color: var(--cc-want);
-}
-
-@keyframes ep-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.7);
-  }
-  18% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-36vh) scale(0.9);
-  }
-}
-
-/* ---------- layout ---------- */
 .ep-body {
   flex: 1;
   display: grid;
@@ -205,7 +116,6 @@
   padding: 0;
 }
 
-/* ---------- Blue ---------- */
 .ep-blue {
   align-self: stretch;
   display: flex;
@@ -235,382 +145,15 @@
   margin: -6px 0 -6px -6px;
 }
 
-.bp {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-
-.bp h2 {
-  font-size: 1.75rem;
-  line-height: 1.18;
-}
-
-.bp-timer {
-  align-self: stretch;
-  height: 3px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
-  overflow: hidden;
-}
-
-.bp-timer i {
-  display: block;
-  height: 100%;
-  background: var(--cc-sky);
-  transform-origin: left;
-  transition: transform 0.3s linear;
-}
-
-.bp-answers {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bp-answer {
-  min-height: 44px;
-  padding: 12px 18px;
-  border: 1.5px solid rgb(255 255 255 / 0.42);
-  border-radius: 22px;
-  background: transparent;
-  color: #ffffff;
-  font: 500 1rem/1.3 var(--cc-text);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.18s;
-}
-
-.bp-answer:hover {
-  background: rgb(255 255 255 / 0.1);
-}
-
-.cc .bp-answer:focus-visible {
-  border-radius: 22px;
-}
-
-.bp-earned {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9375rem;
-  color: var(--cc-apricot);
-}
-
-.bp-note,
-.bp-topics {
-  font-size: 0.9375rem;
-  color: var(--cc-soft);
-}
-
-.bp-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.bp-topics li {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.1);
-  color: #ffffff;
-}
-
-.bp-quote {
-  font: 400 1.5rem/1.22 var(--cc-display);
-}
-
-.bp-tag {
-  display: inline-block;
-  margin-right: 0.6em;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--cc-agree);
-  color: var(--cc-ink);
-  font: 600 0.8125rem/1.5 var(--cc-text);
-  font-style: normal;
-  vertical-align: 0.2em;
-}
-
-.bp-tag.is-have {
-  background: var(--cc-have);
-}
-
-.bp-tag.is-want {
-  background: var(--cc-want);
-}
-
-.bp-facts {
-  align-self: stretch;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--cc-hairline);
-}
-
-.bp-facts dt {
-  font-size: 0.8125rem;
-  color: var(--cc-soft);
-}
-
-.bp-facts dd {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.bp-poll {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.bp-poll button {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 11px 16px;
-  border: 1.5px solid rgb(255 255 255 / 0.3);
-  border-radius: 16px;
-  background: transparent;
-  color: #ffffff;
-  font: 500 0.9375rem/1.3 var(--cc-text);
-  text-align: left;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.bp-poll button:disabled {
-  cursor: default;
-}
-
-.bp-poll button[aria-pressed='true'] {
-  border-color: var(--cc-sky);
-}
-
-.bp-poll i {
-  position: absolute;
-  inset: 0;
-  background: rgb(109 218 247 / 0.24);
-  transform-origin: left;
-  transition: transform 0.4s ease;
-}
-
-.bp-poll span,
-.bp-poll b {
-  position: relative;
-}
-
-.cc .bp-poll button:focus-visible {
-  border-radius: 16px;
-}
-
-.bp-cohort {
-  font-size: 1.125rem;
-  color: var(--cc-soft);
-}
-
-.bp-cohort b {
-  margin-right: 0.15em;
-  font: 300 4.5rem/0.9 var(--cc-display);
-  color: #ffffff;
-}
-
-.bp-kept {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 1.0625rem;
-}
-
-.bp-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* ---------- tonight's bucket ---------- */
 .ep-bucket {
   margin-top: auto;
   padding-top: 22px;
   border-top: 1px solid var(--cc-hairline);
 }
 
-/* ---------- the room (Interact) ---------- */
-.room {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: min(46dvh, 430px);
-  border-radius: 32px;
-  padding: 20px 22px;
-}
-
-.room > header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  color: var(--cc-soft);
-  font-size: 0.9375rem;
-}
-
-.room h2 {
-  font-size: 1.375rem;
-  font-weight: 500;
-  color: #ffffff;
-}
-
-.room-list {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
-}
-
-.cc .room-list:focus-visible {
-  border-radius: 12px;
-}
-
-.room-line {
-  display: flex;
-  gap: 10px;
-  font-size: 0.9375rem;
-  line-height: 1.35;
-}
-
-.room-face {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: hsl(var(--hue, 220) 46% 46%);
-  font-size: 0.6875rem;
-  font-weight: 700;
-}
-
-.room-line.is-blue .room-face {
-  background: radial-gradient(circle at 50% 50%, #ffffff 0 8%, #7fe3ff 26%, #2e7dff 56%, #161bd0 90%);
-}
-
-.room-line.is-you .room-face {
-  background: #ffffff;
-}
-
-.room-line b {
-  margin-right: 0.5em;
-  font-weight: 600;
-}
-
-.room-line.is-blue b {
-  color: var(--cc-sky);
-}
-
-.room-line span {
-  color: #ffffff;
-}
-
-.room-badge {
-  margin-right: 0.6em;
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--cc-hairline);
-  font-size: 0.75rem;
-  font-style: normal;
-  color: var(--cc-soft);
-}
-
-.room-signals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.room-signals .cc-pill {
-  padding: 0 0.875rem;
-}
-
-.room-signals .is-have svg {
-  color: var(--cc-have);
-}
-
-.room-signals .is-want svg {
-  color: var(--cc-want);
-}
-
-.room-signals .is-agree svg {
-  color: var(--cc-agree);
-}
-
-.room-form {
-  display: flex;
-  gap: 8px;
-}
-
-.room-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1.5px solid rgb(255 255 255 / 0.42);
-  border-radius: 999px;
-  background: rgb(8 12 34 / 0.4);
-  color: #ffffff;
-  font: 400 1rem var(--cc-text);
-}
-
-.room-form input::placeholder {
-  color: var(--cc-soft);
-}
-
-.room-form .cc-pill {
-  width: 44px;
-  padding: 0;
-}
-
-/* ---------- transcript (Listen) ---------- */
-.tr {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 0 6px 6px;
-}
-
-.tr li {
-  display: grid;
-  gap: 2px;
-  font: 400 1.125rem/1.3 var(--cc-display);
-  color: rgb(255 255 255 / 0.62);
-  text-wrap: pretty;
-}
-
-.tr li b {
-  font: 600 0.875rem var(--cc-text);
-  color: var(--cc-sky);
-}
-
-.tr li.is-now {
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
-  line-height: 1.18;
-  color: #ffffff;
-}
-
-/* ---------- larger screens ---------- */
 /* The glass is sized for a laptop. On wide desktop screens it is scaled up as a whole so the
    panels keep their weight against the picture. */
+
 @media (min-width: 1800px) {
   .ep > .cc-top,
   .ep-body {
@@ -625,7 +168,6 @@
   }
 }
 
-/* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .ep-body {
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -633,17 +175,6 @@
 }
 
 @media (max-width: 900px) {
-  .ep-stage {
-    position: sticky;
-    top: 0;
-    z-index: 0;
-    inset: auto;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: 44dvh;
-    order: 1;
-  }
-
   .ep > .cc-top {
     order: 0;
     background: var(--cc-navy);
@@ -666,22 +197,13 @@
   .ep-blue {
     min-height: 0;
   }
-
-  .ep-float {
-    bottom: 12%;
-  }
 }
 
 @media (max-width: 480px) {
   .ep-lower,
-  .ep-blue,
-  .room {
+  .ep-blue {
     border-radius: 26px;
     padding: 20px;
-  }
-
-  .bp-facts {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .ep-modes {
@@ -698,12 +220,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ep-stage video,
-  .bp-timer i,
-  .bp-poll i {
-    transition: none;
-  }
-
   .ep-live i {
     animation: none;
   }

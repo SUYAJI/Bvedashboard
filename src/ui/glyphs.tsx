@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 const c = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
-export const GLYPHS: Record<string, string> = {
+const GLYPHS: Record<string, string> = {
   // The nine Blueprint DNA roles
   Builder: 'M3.5 20.5h17M6 20.5V11l6-5.5 6 5.5v9.5M10 20.5v-5h4v5',
   Developer: 'M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15',

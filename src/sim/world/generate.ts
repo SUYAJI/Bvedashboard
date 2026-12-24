@@ -5,7 +5,6 @@
 import type {
   World,
   Person,
-  Posting,
   Project,
   Requirement,
   Phase,
@@ -19,7 +18,6 @@ import type {
   Stock,
   Pod,
   Vouch,
-  Commitment,
   Visibility,
 } from '../types.ts';
 import { makeRng, type Rng } from '../rng.ts';

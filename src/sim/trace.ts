@@ -4,13 +4,13 @@
 // Nothing here re-implements the model. traceWeek clones a world, runs the real
 // weekly tick once, and reads back what engine.ts and economy.ts recorded. The
 // `check` fields recompute each displayed formula from the displayed inputs so
-// the page (and scripts/insidecheck.ts) can show that formula and engine agree.
+// scripts/tracecheck.ts can show that formula and engine agree.
 
 import type { World, Project, Id, ItemKey, Entry } from './types.ts';
 import { A } from './assumptions.ts';
 import { advanceInPlace } from './engine.ts';
 import { availability, outdoorFactor, heatingFactor, weekLabel } from './calendar.ts';
-import { cashOf, conditionFactor, arrearsBlocked, upkeepNow } from './economy.ts';
+import { cashOf, upkeepNow } from './economy.ts';
 import { bal } from './accounts.ts';
 import { ITEMS } from './items.ts';
 import { hoodIndicators } from './indicators.ts';

@@ -1,8 +1,6 @@
 /* The show's identity. Blue is the Orchestrator and everything the network does: cobalt, ice and
    cyan on a deep ground. Voice is people: tungsten amber, and the red of a live light. Agreement,
    the moment the two meet, is mint. */
-@import '@fontsource-variable/bricolage-grotesque/wdth.css';
-
 html:has(.bv) {
   font-size: clamp(15px, 0.42vw + 9.5px, 20px);
 }
@@ -17,15 +15,14 @@ html:has(.bv) {
   --ink: #f3f6fc;
   --ink-2: #bcc6dc;
   --ink-3: #8a97b4;
-  --blue: #6d97ff;
   --blue-hi: #adc6ff;
   --blue-deep: #2f5bff;
   --cyan: #7be0ff;
   --voice: #ffb774;
   --live: #ff5d47;
   --agree: #7fe3b4;
-  --display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --body: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Brandon Grotesque', 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --rail: 5.25rem;
   --r-panel: 1.25rem;
   --r-item: 0.75rem;
@@ -68,7 +65,6 @@ html:has(.bv) {
 :where(.bv) h2,
 :where(.bv) h3 {
   font-family: var(--display);
-  font-stretch: 88%;
   font-weight: 640;
   letter-spacing: -0.015em;
   line-height: 1.05;
@@ -104,7 +100,6 @@ html:has(.bv) {
 }
 .bv-num {
   font-family: var(--display);
-  font-stretch: 82%;
   font-variant-numeric: tabular-nums;
   font-weight: 620;
 }
@@ -177,38 +172,6 @@ html:has(.bv) {
   transform: scale(0.98);
 }
 
-.bv-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.55rem 0.2rem 0.45rem;
-  border-radius: 0.4rem;
-  background: var(--live);
-  color: #1c0500;
-  font-family: var(--body);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-.bv-live::before {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: #1c0500;
-  animation: bv-blink 1.6s ease-in-out infinite;
-}
-@keyframes bv-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-@keyframes bv-blink {
-  50% {
-    opacity: 0.25;
-  }
-}
-
 /* The three signals carry one colour each wherever they appear. */
 .is-have {
   --signal: var(--voice);
@@ -219,7 +182,6 @@ html:has(.bv) {
 .is-agree {
   --signal: var(--agree);
 }
-.bv-badge,
 .bv-tag {
   display: inline-block;
   margin-right: 0.4rem;
@@ -230,10 +192,6 @@ html:has(.bv) {
   font-style: normal;
   font-weight: 600;
   vertical-align: 0.1em;
-}
-.bv-badge {
-  background: rgba(255, 183, 116, 0.16);
-  color: var(--voice);
 }
 .bv-tag {
   background: color-mix(in srgb, var(--signal) 18%, transparent);
@@ -249,58 +207,6 @@ html:has(.bv) {
     radial-gradient(circle at 64% 70%, rgba(123, 224, 255, 0.8), rgba(123, 224, 255, 0) 45%),
     radial-gradient(circle at 36% 42%, #3b6bff, #0d1c66 60%, #050a2a);
   box-shadow: 0 0 1rem rgba(78, 128, 255, 0.5);
-}
-.bv-blue.is-large {
-  width: 3.6rem;
-  height: 3.6rem;
-  animation: listening-breathe 3.2s ease-in-out infinite;
-}
-@keyframes listening-breathe {
-  50% {
-    transform: scale(1.06);
-    box-shadow: 0 0 1.8rem rgba(78, 128, 255, 0.75);
-  }
-}
-
-/* The line a member types into: the Studio's chat and the conversation with Blue. */
-.bv-form {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.6rem 0.9rem 0.8rem;
-}
-.bv-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: rgba(3, 5, 12, 0.5);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.95rem;
-}
-.bv-form input::placeholder {
-  color: var(--ink-3);
-}
-.bv-send {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--blue-hi);
-  color: #06102e;
-}
-.bv-form .bv-send {
-  background: var(--blue-hi);
-  color: #06102e;
-}
-.bv-form .bv-send:disabled {
-  background: var(--glass-2);
-  color: var(--ink-3);
-  cursor: default;
 }
 
 /* Rail */
@@ -329,9 +235,6 @@ html:has(.bv) {
   font-size: 0.68rem;
   font-weight: 600;
   text-decoration: none;
-}
-.bv-mark .bvorb {
-  --orb: 3.4rem;
 }
 .bv-mark:hover,
 .bv-mark[aria-current='page'] {
@@ -518,9 +421,6 @@ html:has(.bv) {
     order: -1;
     margin: 0;
     padding: 0.2rem 0.5rem;
-  }
-  .bv-mark .bvorb {
-    --orb: 2.2rem;
   }
   .bv-nav {
     flex-direction: row;

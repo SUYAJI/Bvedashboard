@@ -1,0 +1,113 @@
+/* What the people around the member are doing. */
+
+.hs {
+  grid-area: stream;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 40px;
+  padding: 24px 26px;
+  min-width: 0;
+}
+
+.hs > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.hs h2 {
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.hs-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hs-filter .cc-pill {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border-color: transparent;
+  font-size: 0.875rem;
+}
+
+.hs ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hs li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hs li p {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  color: #3a3c44;
+}
+
+.hs-kind {
+  margin-right: 0.6em;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--cc-have);
+  color: var(--cc-ink);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.hs-kind.is-request {
+  background: var(--cc-want);
+}
+
+.hs-kind.is-event {
+  background: var(--cc-sky);
+}
+
+.hs-text {
+  display: block;
+  font: 500 1.0625rem/1.25 var(--cc-display);
+  color: var(--cc-ink);
+}
+
+.hs li .cc-pill {
+  min-height: 40px;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+}
+
+.hs-met {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #3a3c44;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .hs {
+    border-radius: 30px;
+    padding: 22px 20px;
+  }
+
+  .hs li {
+    flex-wrap: wrap;
+  }
+
+  .hs li p {
+    flex-basis: calc(100% - 44px);
+  }
+
+  .hs li .cc-pill,
+  .hs-met {
+    margin-left: 44px;
+  }
+}

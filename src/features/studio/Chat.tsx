@@ -5,6 +5,7 @@ import { initials, PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import type { ChatLine } from './broadcast.ts';
 import type { Signal } from './episode.ts';
+import './chat.css';
 
 const SIGNAL_LABEL = { have: 'Have', want: 'Want', agree: 'Agree' } as const;
 const SIGNAL_IDS: Signal[] = ['have', 'want', 'agree'];

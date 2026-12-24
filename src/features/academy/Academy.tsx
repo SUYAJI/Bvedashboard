@@ -1,5 +1,5 @@
-// The Academy: short guided experiences that each teach one part of how the network works, and
-// the full Portland model for anyone who wants to run the whole thing.
+// The Academy: tonight's live session, and short guided experiences that each teach one part of how
+// the network works.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
@@ -146,18 +146,6 @@ export default function Academy() {
             );
           })}
         </ol>
-
-        <Link to="/sim" className="al-model cc-glass-thin">
-          <span>
-            <span className="al-kind">The deep end · Simulator</span>
-            <b>Run all of Portland, week by week</b>
-            <span>
-              96 people, 12 neighborhoods and 11 projects in one model. Make your own Blueprint DNA, accept or
-              pass on matches, and replay what would have happened without you.
-            </span>
-          </span>
-          <span className="cc-pill is-on">Open the model</span>
-        </Link>
       </main>
     </div>
   );

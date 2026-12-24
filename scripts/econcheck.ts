@@ -276,7 +276,7 @@ ok(issuedOverHours === 0, 'credits issued each week never exceed hours actually 
   let prosper = 0;
   let struggle = 0;
   let notAll = 0;
-  let different = new Set<string>();
+  const different = new Set<string>();
   for (const seed of [2018, 7, 99, 4242, 1234]) {
     let w = generateWorld(seed);
     for (let i = 0; i < 24; i++) w = applyAction(w, week);

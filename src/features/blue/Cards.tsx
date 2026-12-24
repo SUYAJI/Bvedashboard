@@ -7,6 +7,7 @@ import { initials, PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { NEIGHBOURHOODS } from '../adam/agent.ts';
 import { ECOSYSTEM, INTRODUCTIONS, PERMIT_LABEL, ideasFor, type CardKind, type Permit } from './script.ts';
+import './cards.css';
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 

@@ -32,7 +32,7 @@ export function floorOf(w: World, cat: AccountCategory, id: Id, creditLine: numb
 export function groupOf(
   w: World,
   id: Id,
-  cat: AccountCategory | 'goods' | 'hours',
+  _cat: AccountCategory | 'goods' | 'hours',
   kind?: EntryKind | string,
 ): string {
   if (id === EXT) {

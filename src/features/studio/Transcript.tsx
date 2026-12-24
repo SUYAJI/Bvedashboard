@@ -2,6 +2,7 @@
 // still behind it.
 import { PEOPLE } from '../../show/people.ts';
 import { SPEAKERS, type Speaker } from './episode.ts';
+import './transcript.css';
 
 const SHOWN = 5;
 

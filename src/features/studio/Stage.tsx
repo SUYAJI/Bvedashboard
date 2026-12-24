@@ -7,6 +7,7 @@ import { Glyph } from '../../ui/glyphs.tsx';
 import { CAMERAS, CAMERA_IDS } from './cameras.ts';
 import { type Camera, type Signal } from './episode.ts';
 import type { View } from './broadcast.ts';
+import './stage.css';
 
 interface StageProps {
   camera: Camera;

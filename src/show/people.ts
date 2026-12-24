@@ -56,9 +56,6 @@ export const PEOPLE = {
 
 export type PersonId = keyof typeof PEOPLE;
 
-/** The member's own pod: the 144 pattern's middle ring, eight people in Montavilla. */
-export const POD: PersonId[] = ['imani', 'dario', 'hana', 'priya', 'tomas', 'june', 'marcus'];
-
 export const initials = (name: string) =>
   name
     .split(' ')

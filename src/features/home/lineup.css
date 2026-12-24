@@ -1,0 +1,46 @@
+/* Where the cycle stands, along the foot of Home. */
+
+.hu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 32px;
+  border-radius: 28px;
+  padding: 16px 28px;
+  font-size: 0.9375rem;
+}
+
+.hu h2 {
+  font: 400 1.0625rem var(--cc-text);
+}
+
+.hu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}
+
+.hu li {
+  display: grid;
+}
+
+.hu li span {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+}
+
+.hu b {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hu {
+    animation: hm-settle 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) backwards;
+    animation-delay: calc(0.25s + var(--turn, 0) * 0.07s);
+  }
+
+  .hu {
+    --turn: 6;
+  }
+}

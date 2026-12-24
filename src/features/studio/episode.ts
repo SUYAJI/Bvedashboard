@@ -10,7 +10,7 @@ export type Speaker = 'mara' | 'theo';
 export type Camera = 'wide' | 'two' | 'mara' | 'theo';
 export type Signal = 'have' | 'want' | 'agree';
 export type AskId = 'have' | 'want';
-export type SegmentId = 'stone' | 'have' | 'kitchen' | 'want' | 'agree';
+type SegmentId = 'stone' | 'have' | 'kitchen' | 'want' | 'agree';
 
 export interface Segment {
   id: SegmentId;
@@ -30,7 +30,7 @@ export interface SayCue {
   ifAnswered?: { ask: AskId; text: string };
 }
 
-export interface ChatCue {
+interface ChatCue {
   kind: 'chat';
   at: number;
   from: PersonId | 'blue';
@@ -40,7 +40,7 @@ export interface ChatCue {
   when?: { ask: AskId; answered: boolean };
 }
 
-export interface BurstCue {
+interface BurstCue {
   kind: 'burst';
   at: number;
   signal: Signal;
@@ -80,8 +80,7 @@ export const SHOW = {
   series: 'The Orchestrator Podcast',
   title: 'Stone Soup: what is already in the room?',
   place: 'Blue Voice Studios, Portland',
-  /** How long the show had been live when the member joined. */
-  joinedAt: 14 * 60 + 20,
+  /** Seconds from joining to the end. */
   length: 240,
 } as const;
 

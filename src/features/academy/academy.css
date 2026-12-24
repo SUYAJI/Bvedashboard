@@ -93,7 +93,6 @@
 }
 .lesson-learned {
   font-family: var(--display);
-  font-stretch: 88%;
   font-size: clamp(1.2rem, 1rem + 0.8vw, 1.7rem);
   font-weight: 600;
   line-height: 1.2;
@@ -333,7 +332,6 @@
 }
 .dna-core b {
   font-family: var(--display);
-  font-stretch: 84%;
   font-size: 1.05rem;
   font-weight: 640;
   line-height: 1.05;
@@ -360,7 +358,6 @@
   padding: 0;
   margin-bottom: 0.9rem;
   font-family: var(--display);
-  font-stretch: 88%;
   font-size: clamp(1.3rem, 1rem + 1vw, 2rem);
   font-weight: 620;
   line-height: 1.12;
@@ -391,7 +388,6 @@
 }
 .dna-result h2 {
   font-size: clamp(2.2rem, 1.4rem + 3vw, 4.2rem);
-  font-stretch: 80%;
   color: var(--cyan);
 }
 .dna-result p {

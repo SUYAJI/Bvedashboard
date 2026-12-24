@@ -33,7 +33,6 @@
 .how-table tbody th {
   width: 11rem;
   font-family: var(--display);
-  font-stretch: 88%;
   font-size: 1.1rem;
   font-weight: 620;
 }
@@ -46,6 +45,7 @@
 }
 .how-table a {
   color: var(--cyan);
+  text-decoration: underline;
   white-space: nowrap;
 }
 @media (max-width: 47.5rem) {

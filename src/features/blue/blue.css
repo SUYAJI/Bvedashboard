@@ -1,5 +1,6 @@
 /* Talking with Blue: the sphere and what Blue has kept on the left, the conversation on a sheet of
    light glass on the right. */
+
 .bl {
   position: relative;
   min-height: 100dvh;
@@ -18,7 +19,6 @@
   min-height: 0;
 }
 
-/* ---------- Blue ---------- */
 .blue-side {
   display: flex;
   flex-direction: column;
@@ -68,7 +68,6 @@
   font-size: 0.9375rem;
 }
 
-/* ---------- the conversation ---------- */
 .blue-talk {
   display: flex;
   flex-direction: column;
@@ -82,13 +81,16 @@
 .blue-log {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   padding-right: 6px;
+}
+
+.blue-log ol {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .cc .blue-log:focus-visible {
@@ -217,158 +219,6 @@
   padding: 0;
 }
 
-/* ---------- what Blue shows with an answer ---------- */
-.bc {
-  max-width: 44rem;
-  margin-top: 14px;
-  padding: 18px 20px;
-  border-radius: 24px;
-  background: rgb(255 255 255 / 0.66);
-  border: 1px solid rgb(21 22 28 / 0.1);
-  font-size: 0.9375rem;
-}
-
-.bc-chart {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px;
-  gap: 24px;
-  align-items: end;
-}
-
-.bc-chart figure {
-  display: grid;
-  gap: 8px;
-}
-
-.bc-chart rect {
-  fill: rgb(26 31 219 / 0.28);
-}
-
-.bc-chart rect.is-now {
-  fill: var(--cc-blue);
-}
-
-.bc-chart text {
-  fill: #5f6168;
-  font: 500 9px var(--cc-text);
-  text-anchor: middle;
-}
-
-.bc-chart figure:last-child text {
-  fill: var(--cc-ink);
-  font: 500 20px var(--cc-display);
-}
-
-.bc-ring {
-  fill: none;
-  stroke: rgb(21 22 28 / 0.12);
-  stroke-width: 8;
-}
-
-.bc-ring.is-on {
-  stroke: var(--cc-blue);
-  stroke-linecap: round;
-}
-
-.bc-chart figcaption {
-  color: #3a3c44;
-}
-
-.bc-chart b {
-  font: 500 1.25rem var(--cc-display);
-  color: var(--cc-ink);
-}
-
-.bc-report {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 20px;
-}
-
-.bc-report dt {
-  font-size: 0.8125rem;
-  color: #3a3c44;
-}
-
-.bc-report dd {
-  font: 400 1.75rem/1.1 var(--cc-display);
-}
-
-.bc-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.bc-list li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.bc-list p {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-  color: #3a3c44;
-}
-
-.bc-list b {
-  font: 500 1.125rem/1.2 var(--cc-display);
-  color: var(--cc-ink);
-}
-
-.bc-when {
-  flex: none;
-  width: 5rem;
-  font-weight: 600;
-  color: #3a3c44;
-}
-
-.bc-list .cc-pill {
-  min-height: 40px;
-  padding: 0 0.9rem;
-  font-size: 0.875rem;
-}
-
-.bc-done {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.bc-switch {
-  flex: none;
-  width: 52px;
-  height: 30px;
-  padding: 3px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(21 22 28 / 0.28);
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.bc-switch i {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ffffff;
-  transition: transform 0.2s;
-}
-
-.bc-switch[aria-checked='true'] {
-  background: var(--cc-blue);
-}
-
-.bc-switch[aria-checked='true'] i {
-  transform: translateX(22px);
-}
-
 @media (min-width: 1800px) {
   .bl > .cc-top,
   .bl > .cc-live,
@@ -424,25 +274,11 @@
   .blue-text {
     font-size: 1.25rem;
   }
-
-  .bc-chart,
-  .bc-report {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .bc-list li {
-    flex-wrap: wrap;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .blue-caret,
   .blue-dots i {
     animation: none;
-  }
-
-  .bc-switch,
-  .bc-switch i {
-    transition: none;
   }
 }

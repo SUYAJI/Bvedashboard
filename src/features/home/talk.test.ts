@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import story from './blue.ink';
-import { Talk, type Beat } from './talk.ts';
+import { homeTalk, type Beat, type Talk } from './talk.ts';
 
 const pick = (talk: Talk, beat: Beat, label: string) => {
   const index = beat.choices.indexOf(label);
@@ -10,21 +9,21 @@ const pick = (talk: Talk, beat: Beat, label: string) => {
 
 describe('Blue’s conversation on the home screen', () => {
   it('opens with the match in the pod and where its agreement stands', () => {
-    const beat = new Talk(story).next();
+    const beat = homeTalk().next();
     expect(beat.lines[0]).toContain('Imani');
     expect(beat.tags).toMatchObject({ who: 'imani', flow: 'Offer' });
     expect(beat.choices).toEqual(['Offer Saturday', 'Not this week', 'Why me?']);
   });
 
   it('answers a question once and comes back to the same decision', () => {
-    const talk = new Talk(story, { role: 'Builder' });
+    const talk = homeTalk({ role: 'Builder' });
     const why = pick(talk, talk.next(), 'Why me?');
     expect(why.lines.join(' ')).toContain('Builder');
     expect(why.choices).toEqual(['Offer Saturday', 'Not this week']);
   });
 
   it('signs, settles and pays as the member works through what is waiting', () => {
-    const talk = new Talk(story);
+    const talk = homeTalk();
     const settled: string[] = [];
     let credits = 0;
     let beat = talk.next();
@@ -41,14 +40,14 @@ describe('Blue’s conversation on the home screen', () => {
   });
 
   it('skips what is already settled and leads with what was said in the session', () => {
-    const talk = new Talk(story, { done_match: true, done_shift: true, said: 'A cargo bike.' });
+    const talk = homeTalk({ done_match: true, done_shift: true, said: 'A cargo bike.' });
     const beat = talk.next();
     expect(beat.lines[0]).toContain('A cargo bike.');
     expect(pick(talk, pick(talk, beat, 'Open it to your pod'), 'What is next?').tags.who).toBe('hana');
   });
 
   it('tells the member what it has noticed, with the figures it was given', () => {
-    const talk = new Talk(story, {
+    const talk = homeTalk({
       done_match: true,
       done_shift: true,
       done_cosign: true,

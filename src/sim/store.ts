@@ -150,11 +150,11 @@ export const PASSIVE = new Set([
   'withdraw-posting',
 ]);
 
-export function counterfactual(): World | null {
-  if (!state.world.player) return null;
+export function counterfactual(from = state): World | null {
+  if (!from.world.player) return null;
   return replay(
-    state.seed,
-    state.actions.filter((a) => PASSIVE.has(a.type)),
+    from.seed,
+    from.actions.filter((a) => PASSIVE.has(a.type)),
   );
 }
 
@@ -226,5 +226,5 @@ export function useCounterfactual(): World | null {
     () => state,
     () => state,
   );
-  return useMemo(() => counterfactual(), [s.version]);
+  return useMemo(() => counterfactual(s), [s]);
 }

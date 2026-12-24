@@ -1,6 +1,7 @@
 // Runs Blue's ink story one beat at a time. A beat is what Blue says until the member has to
 // choose, with the tags from those lines gathered into one record.
 import { Story } from 'inkjs';
+import story from './blue.ink';
 
 export interface Beat {
   lines: string[];
@@ -38,3 +39,6 @@ export class Talk {
     return this.next();
   }
 }
+
+/** Blue's conversation on the home screen, started from what is known about the member. */
+export const homeTalk = (vars: TalkVars = {}) => new Talk(story, vars);

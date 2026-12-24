@@ -2,6 +2,7 @@
 import { NEIGHBOURHOODS } from '../adam/agent.ts';
 import { useMember } from '../../show/member.ts';
 import { CYCLE, GATHERINGS } from './data.ts';
+import './lineup.css';
 
 export function Lineup() {
   const me = useMember();
