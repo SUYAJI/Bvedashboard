@@ -25,7 +25,7 @@ const TEXT: Record<Tone, Colour> = { white: [255, 255, 255], ink: [21, 22, 28] }
 const VEIL: Record<Tone, Colour> = { white: [24, 19, 11], ink: [255, 250, 240] };
 
 /** WCAG AA asks 4.5 to 1. The rest allows for detail finer than a cell. */
-const CONTRAST = 5.2;
+const CONTRAST = 5.7;
 const ACROSS = 96;
 
 /** Where object-position puts the photograph. Matches .cc-photo in identity.css. */

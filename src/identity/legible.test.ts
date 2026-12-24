@@ -19,7 +19,7 @@ describe('words on a photograph', () => {
       ] as const) {
         const veil = veilFor(grey(value), tone);
         expect(contrast(veiled(grey(value), tone, veil), text)).toBeGreaterThanOrEqual(4.5);
-        if (veil > 0) expect(contrast(veiled(grey(value), tone, veil - 0.01), text)).toBeLessThan(5.2);
+        if (veil > 0) expect(contrast(veiled(grey(value), tone, veil - 0.01), text)).toBeLessThan(5.7);
       }
     }
   });

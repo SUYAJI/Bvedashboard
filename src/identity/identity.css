@@ -302,16 +302,32 @@
 }
 
 .cc-on-photo::before {
+  --veil-x: 130px;
+  --veil-y: 64px;
   content: '';
   position: absolute;
-  inset: -52px -72px;
+  inset: calc(-1 * var(--veil-y)) calc(-1 * var(--veil-x));
   z-index: -1;
   background: rgb(var(--veil-colour, 24 19 11) / var(--veil, 0.72));
-  /* Softens fine detail as well as evening out the light, and only as much as the veil is needed. */
-  backdrop-filter: blur(calc(var(--veil, 0.72) * 9px));
+  backdrop-filter: blur(calc(var(--veil, 0.72) * 3px));
+  /* Full strength behind the words, then two easing steps down to nothing, so it has no edge. */
   mask-image:
-    linear-gradient(90deg, transparent, #000 72px calc(100% - 72px), transparent),
-    linear-gradient(180deg, transparent, #000 52px calc(100% - 52px), transparent);
+    linear-gradient(
+      90deg,
+      transparent,
+      rgb(0 0 0 / 0.35) calc(0.4 * var(--veil-x)),
+      #000 var(--veil-x) calc(100% - var(--veil-x)),
+      rgb(0 0 0 / 0.35) calc(100% - 0.4 * var(--veil-x)),
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      transparent,
+      rgb(0 0 0 / 0.35) calc(0.4 * var(--veil-y)),
+      #000 var(--veil-y) calc(100% - var(--veil-y)),
+      rgb(0 0 0 / 0.35) calc(100% - 0.4 * var(--veil-y)),
+      transparent
+    );
   mask-composite: intersect;
 }
 
