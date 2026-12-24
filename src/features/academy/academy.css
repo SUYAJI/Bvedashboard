@@ -63,7 +63,7 @@
 .academy-card h2 {
   font-size: clamp(1.3rem, 1rem + 0.9vw, 1.9rem);
 }
-.academy-card .bv-mono {
+.academy-card .bv-note {
   color: var(--tone);
 }
 .academy-meta {
@@ -627,10 +627,9 @@
   opacity: 1;
 }
 .dollar-meters dt {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.76rem;
   color: var(--ink-3);
 }
 .dollar-meters dd {

@@ -70,7 +70,7 @@ export function BlueQueue({ onSettled }: { onSettled: () => void }) {
         <Orb energy={signing ? 1 : done ? 0.6 : 0.32} className="blue-orb" />
         <div>
           <h2 id="blue-title">Blue</h2>
-          <p className="bv-mono" aria-live="polite">
+          <p className="bv-note" aria-live="polite">
             {waiting.length ? `${waiting.length} waiting for you` : 'Nothing waiting'}
           </p>
         </div>
@@ -102,7 +102,7 @@ export function BlueQueue({ onSettled }: { onSettled: () => void }) {
               <p>
                 <Glyph name="agree" size={18} stroke={2} />
                 {card.result}
-                <span className="bv-mono">{receipt(card.id)}</span>
+                <span className="bv-note">{receipt(card.id)}</span>
               </p>
               <button className="bv-btn is-quiet" onClick={() => setShowing(waiting[0]?.id ?? null)}>
                 {waiting.length ? 'Next' : 'Done'} <Glyph name="arrow" size={16} />

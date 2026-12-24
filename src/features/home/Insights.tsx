@@ -17,7 +17,7 @@ export function Insights() {
   ];
   return (
     <section className="insights" aria-labelledby="insights-title">
-      <h2 id="insights-title" className="bv-mono">
+      <h2 id="insights-title" className="bv-note">
         Blue noticed
       </h2>
       <ul>

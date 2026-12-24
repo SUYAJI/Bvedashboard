@@ -26,7 +26,6 @@ html:has(.bv) {
   --agree: #7fe3b4;
   --display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --body: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --rail: 5.25rem;
   --r-panel: 1.25rem;
   --r-item: 0.75rem;
@@ -97,11 +96,10 @@ html:has(.bv) {
   border-radius: 0.4rem;
 }
 
-.bv-mono {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.bv-note {
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.8rem;
   color: var(--ink-3);
 }
 .bv-num {
@@ -130,10 +128,9 @@ html:has(.bv) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.82rem;
   color: var(--ink-3);
 }
 
@@ -188,10 +185,9 @@ html:has(.bv) {
   border-radius: 0.4rem;
   background: var(--live);
   color: #1c0500;
-  font-family: var(--mono);
-  font-size: 0.68rem;
+  font-family: var(--body);
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
 }
 .bv-live::before {
   content: '';
@@ -229,12 +225,10 @@ html:has(.bv) {
   margin-right: 0.4rem;
   padding: 0.05rem 0.4rem;
   border-radius: 0.3rem;
-  font-family: var(--mono);
-  font-size: 0.6rem;
+  font-family: var(--body);
+  font-size: 0.76rem;
   font-style: normal;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   vertical-align: 0.1em;
 }
 .bv-badge {

@@ -62,7 +62,7 @@ export function LessonRoute() {
   if (!id || !(id in LESSONS)) return <Navigate to="/academy" replace />;
   const Player = PLAYERS[id as LessonId];
   return (
-    <Suspense fallback={<p className="bv-mono">Loading</p>}>
+    <Suspense fallback={<p className="bv-note">Loading</p>}>
       <Player />
     </Suspense>
   );
@@ -81,7 +81,7 @@ export default function Academy() {
     <>
       <TopBar title="Learn it by doing it" eyebrow="Orchestrator Academy" />
       <div className="academy">
-        <p className="academy-count bv-mono" aria-live="polite">
+        <p className="academy-count bv-note" aria-live="polite">
           {finished} of {LESSON_IDS.length} done
         </p>
         <ol className="academy-list">
@@ -99,7 +99,7 @@ export default function Academy() {
                   onBlur={() => setActive(null)}
                 >
                   <Footage id={id} playing={active === id} />
-                  <span className="bv-mono">
+                  <span className="bv-note">
                     {String(i + 1).padStart(2, '0')} · {lesson.principle}
                   </span>
                   <h2>{lesson.title}</h2>
@@ -122,7 +122,7 @@ export default function Academy() {
 
         <Link to="/sim" className="academy-model bv-panel">
           <div>
-            <span className="bv-mono">The deep end · Simulator</span>
+            <span className="bv-note">The deep end · Simulator</span>
             <h2>Run all of Portland, week by week</h2>
             <p>
               96 people, 12 neighborhoods and 11 projects in one model. Make your own Blueprint DNA, accept or

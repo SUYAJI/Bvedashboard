@@ -84,7 +84,7 @@ export const Chat = memo(function Chat({ lines, role, asking, signals, ended, on
     <section className="chat bv-panel" aria-label="Live chat">
       <header className="chat-head">
         <h2>The room</h2>
-        <span className="bv-mono">12 pods</span>
+        <span className="bv-note">12 pods</span>
       </header>
       <ol
         ref={list}

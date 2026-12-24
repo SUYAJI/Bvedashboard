@@ -11,7 +11,7 @@ export function Cycle() {
     <section className="cycle bv-panel" aria-labelledby="cycle-title">
       <header>
         <h2 id="cycle-title">This cycle</h2>
-        <span className="bv-mono">
+        <span className="bv-note">
           Day {CYCLE.day} of {CYCLE.length}
         </span>
       </header>
@@ -49,7 +49,7 @@ export function Cycle() {
       <ul className="cycle-next">
         {GATHERINGS.map((g) => (
           <li key={g.kind}>
-            <span className="bv-mono">{g.kind}</span>
+            <span className="bv-note">{g.kind}</span>
             <b>{g.what}</b>
             <span>
               {g.when} · {g.where}

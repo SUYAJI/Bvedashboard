@@ -60,7 +60,8 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 0.3rem;
-  font-family: var(--mono);
+  font-family: var(--body);
+  font-weight: 560;
   font-size: 0.78rem;
 }
 .boot-log li {
@@ -119,10 +120,9 @@
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.76rem;
   color: var(--ink-3);
 }
 .boot-lights li {

@@ -139,7 +139,7 @@ export function Prompt({
         {prompt.open && <Timer left={prompt.left} />}
         <div className="prompt-cohort">
           <b className="bv-num">{cohort}</b>
-          <span className="bv-mono">of 144</span>
+          <span className="bv-note">of 144</span>
         </div>
         <div>
           <p className="bv-eyebrow">The first Portland cohort</p>

@@ -156,7 +156,7 @@ function Week() {
     <ul className="bc-list">
       {rows.map((row) => (
         <li key={row.what}>
-          <span className="bv-mono">{row.when}</span>
+          <span className="bv-note">{row.when}</span>
           <p>
             <b>{row.what}</b>
           </p>

@@ -28,7 +28,7 @@ export function Activity() {
     <section className="activity bv-panel" aria-labelledby="activity-title">
       <header>
         <h2 id="activity-title">Around you</h2>
-        <span className="bv-mono">Live</span>
+        <span className="bv-note">Live</span>
       </header>
       <ol role="log" aria-live="off">
         {lines.map((line, i) => (

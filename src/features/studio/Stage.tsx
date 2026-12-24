@@ -116,12 +116,12 @@ export const Stage = memo(function Stage({
 
       <div className="onair-top">
         {ended ? (
-          <span className="onair-off bv-mono">Session ended</span>
+          <span className="onair-off bv-note">Session ended</span>
         ) : (
           <span className="bv-live">Live</span>
         )}
-        <span className="onair-clock bv-mono">{clock}</span>
-        <span className="onair-cam bv-mono">{CAMERAS[camera].label}</span>
+        <span className="onair-clock bv-note">{clock}</span>
+        <span className="onair-cam bv-note">{CAMERAS[camera].label}</span>
         <span className="onair-viewers">
           <Glyph name="you" size={14} />
           <b className="bv-num">{viewers}</b>
@@ -163,7 +163,7 @@ export const Stage = memo(function Stage({
       >
         <Glyph name={running ? 'pause' : 'play'} size={18} stroke={2} />
       </button>
-      {!running && !ended && <p className="onair-paused bv-mono">Paused · behind live</p>}
+      {!running && !ended && <p className="onair-paused bv-note">Paused · behind live</p>}
     </figure>
   );
 });

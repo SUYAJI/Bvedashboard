@@ -1,5 +1,5 @@
-// Sound for the show: a quiet generated bed and soft tones on events. There are no audio files.
-// It is off until the member turns it on, and one switch turns it all off.
+// Sound for the show: short soft tones when something is signed or sent, and nothing in between.
+// There are no audio files and no background sound. It is off until the member turns it on.
 const KEY = 'bluevoice.sound';
 let on = false;
 try {
@@ -10,7 +10,6 @@ try {
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let bed: GainNode | null = null;
 let echo: DelayNode | null = null;
 const listeners = new Set<() => void>();
 
@@ -26,36 +25,6 @@ function build() {
   master = ctx.createGain();
   master.gain.value = on ? 1 : 0;
   master.connect(ctx.destination);
-
-  // The bed: three low partials through a slow filter, so it breathes without a tune.
-  bed = ctx.createGain();
-  bed.gain.value = 0;
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 520;
-  lp.Q.value = 0.4;
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  lfo.frequency.value = 0.07;
-  lfoGain.gain.value = 180;
-  lfo.connect(lfoGain).connect(lp.frequency);
-  lfo.start();
-  for (const [f, type, g] of [
-    [110, 'sine', 0.5],
-    [164.81, 'sine', 0.28],
-    [220.6, 'triangle', 0.12],
-    [329.2, 'sine', 0.06],
-  ] as Array<[number, OscillatorType, number]>) {
-    const o = ctx.createOscillator();
-    const og = ctx.createGain();
-    o.type = type;
-    o.frequency.value = f;
-    og.gain.value = g;
-    o.connect(og).connect(lp);
-    o.start();
-  }
-  lp.connect(bed).connect(master);
-  bed.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 4);
 
   echo = ctx.createDelay(1);
   echo.delayTime.value = 0.36;
@@ -75,7 +44,7 @@ export const sound = {
     listeners.add(l);
     return () => void listeners.delete(l);
   },
-  /** Call from a tap. Starts the bed the first time. */
+  /** Call from a tap, so the browser allows sound. */
   start() {
     build();
     if (ctx?.state === 'suspended') void ctx.resume();

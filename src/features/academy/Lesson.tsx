@@ -54,7 +54,7 @@ export function Lesson({ id, step, done, caption, action, onReplay, children }: 
         <section className="lesson-end bv-panel" aria-live="polite">
           <p className="lesson-learned">{info.learned}</p>
           <p className="lesson-real">
-            <span className="bv-mono">For real</span>
+            <span className="bv-note">For real</span>
             {info.real}
           </p>
           <div className="lesson-actions">

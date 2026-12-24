@@ -94,7 +94,7 @@ export default function Soup() {
             )}
           </svg>
           <p className="soup-feeds">
-            <span className="bv-mono">Feeds</span>
+            <span className="bv-note">Feeds</span>
             <b className="bv-num">{feeds}</b>
           </p>
         </div>

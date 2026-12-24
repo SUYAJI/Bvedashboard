@@ -59,7 +59,7 @@ export default function Studio() {
                 className={i < segmentIndex || view.ended ? 'is-done' : i === segmentIndex ? 'is-now' : ''}
                 aria-current={i === segmentIndex && !view.ended ? 'step' : undefined}
               >
-                <span className="bv-mono">{String(i + 1).padStart(2, '0')}</span>
+                <span className="bv-note">{String(i + 1).padStart(2, '0')}</span>
                 <span className="studio-segment-title">{segment.title}</span>
               </li>
             ))}

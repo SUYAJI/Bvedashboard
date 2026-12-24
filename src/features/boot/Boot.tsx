@@ -44,7 +44,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
       <div className="boot-stage">
         <Orb energy={0.15 + progress * 0.85} className="boot-orb" />
         <h1 className="boot-mark">Blue Voice</h1>
-        <p className="bv-mono">A cooperation network · Portland, Oregon</p>
+        <p className="bv-note">A cooperation network · Portland, Oregon</p>
       </div>
 
       <div className="boot-console">

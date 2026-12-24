@@ -16,7 +16,7 @@
   --orb: clamp(11rem, 18vw, 19rem);
   margin: 1rem 0 0.5rem;
 }
-.blue-side > .bv-mono {
+.blue-side > .bv-note {
   color: var(--cyan);
 }
 .blue-reads {
@@ -179,7 +179,8 @@
 }
 .bc-chart text {
   fill: var(--ink-3);
-  font-family: var(--mono);
+  font-family: var(--body);
+  font-weight: 560;
   font-size: 7px;
   text-anchor: middle;
 }
@@ -217,10 +218,9 @@
   gap: 0.9rem 1rem;
 }
 .bc-report dt {
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.76rem;
   color: var(--ink-3);
 }
 .bc-report dd {
@@ -267,7 +267,7 @@
   padding: 0 0.9rem;
   font-size: 0.86rem;
 }
-.bc-list .bv-mono {
+.bc-list .bv-note {
   width: 4.6rem;
   color: var(--voice);
 }

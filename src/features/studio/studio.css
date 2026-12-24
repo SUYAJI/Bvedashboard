@@ -57,7 +57,7 @@
   align-items: center;
   gap: 0.65rem;
 }
-.onair-top .bv-mono {
+.onair-top .bv-note {
   color: rgba(243, 246, 252, 0.86);
 }
 .onair-off {
@@ -102,10 +102,9 @@
   line-height: 1.1;
 }
 .onair-name span {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.76rem;
   color: var(--voice);
 }
 @keyframes onair-name {
@@ -218,7 +217,7 @@
   border-color: var(--cyan);
   color: var(--ink);
 }
-.studio-segments li.is-now .bv-mono {
+.studio-segments li.is-now .bv-note {
   color: var(--cyan);
 }
 
@@ -336,10 +335,9 @@
   border: 1px solid var(--line);
 }
 .prompt-ddat dt {
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--body);
+  font-weight: 560;
+  font-size: 0.76rem;
   color: var(--ink-3);
 }
 .prompt-ddat dd {

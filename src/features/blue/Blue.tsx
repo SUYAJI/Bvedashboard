@@ -130,7 +130,7 @@ export default function Blue() {
       <div className="blue-page">
         <aside className="blue-side">
           <Orb energy={pending ? 1 : typing ? 0.75 : 0.3} className="blue-big" />
-          <p className="bv-mono" aria-live="polite">
+          <p className="bv-note" aria-live="polite">
             {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
           </p>
           <p className="blue-reads">
@@ -139,7 +139,7 @@ export default function Blue() {
           </p>
           {me.insights.length > 0 && (
             <section className="blue-kept" aria-labelledby="kept-title">
-              <h2 id="kept-title" className="bv-mono">
+              <h2 id="kept-title" className="bv-note">
                 Kept insights
               </h2>
               <ul>

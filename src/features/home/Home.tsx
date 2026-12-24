@@ -37,13 +37,13 @@ export default function Home() {
         <section className="cohort bv-panel" aria-labelledby="cohort-title">
           <header>
             <h2 id="cohort-title">Portland cohort</h2>
-            <span className="bv-mono">12 pods</span>
+            <span className="bv-note">12 pods</span>
           </header>
           <div className="cohort-field">
             <CohortField joined={joined} pulse={pulse} />
             <p className="cohort-count">
               <b className="bv-num">{joined}</b>
-              <span className="bv-mono">of {cohort.of}</span>
+              <span className="bv-note">of {cohort.of}</span>
             </p>
           </div>
         </section>

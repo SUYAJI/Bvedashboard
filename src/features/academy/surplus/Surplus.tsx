@@ -62,7 +62,7 @@ export default function Surplus() {
       <div className="surplus">
         {!open ? (
           <p className="surplus-closed">
-            <span className="bv-mono">Surplus, season one</span>
+            <span className="bv-note">Surplus, season one</span>
             <b className="bv-num">{money(SURPLUS)}</b>
           </p>
         ) : (
@@ -137,7 +137,7 @@ export default function Surplus() {
             ) : (
               <p className="surplus-left">
                 <b className="bv-num">{left}</b>
-                <span className="bv-mono">shares left to place</span>
+                <span className="bv-note">shares left to place</span>
               </p>
             )}
           </>

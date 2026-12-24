@@ -25,11 +25,9 @@
 .how-table thead th {
   border-top: 0;
   padding-top: 0;
-  font-family: var(--mono);
-  font-size: 0.7rem;
+  font-family: var(--body);
+  font-size: 0.76rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 .how-table tbody th {

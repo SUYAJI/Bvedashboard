@@ -37,8 +37,8 @@ function SoundSwitch() {
       className="bv-icon-btn"
       onClick={() => sound.set(!on)}
       aria-pressed={on}
-      aria-label="Ambient sound"
-      title={on ? 'Ambient sound is on' : 'Ambient sound is off'}
+      aria-label="Interface sounds"
+      title={on ? 'Interface sounds are on' : 'Interface sounds are off'}
     >
       <Glyph name={on ? 'sound' : 'mute'} size={20} />
     </button>
