@@ -80,6 +80,14 @@ function spentTokens(before: Network, drafts: Draft[]): Draft[] {
     }));
 }
 
+/** The address of everything a world has to say, said yet or not. */
+export function recordsOf(network: Network, world: World): Set<string> {
+  const didOf = (id: string) => agentOf(network, id)?.did;
+  return new Set(
+    [...describeWorld(world, didOf), ...datDrafts(world, didOf)].map((d) => rootFor(d.language, d.id)),
+  );
+}
+
 /**
  * Bring a network up to date with the world. Anything new is signed and added, anything that has
  * changed gets a new revision, and nothing already there is touched.
@@ -89,6 +97,8 @@ export async function extend(
   world: World,
   today: number,
   keyring: Keyring,
+  /** Records the member has just made by acting. They are said today, whatever day of the week it is. */
+  justMade?: (root: string) => boolean,
 ): Promise<Network> {
   const agents = await agentsOf(world, keyring, before?.agents);
   const dids = new Map(agents.map((a) => [a.id, a.did]));
@@ -97,8 +107,10 @@ export async function extend(
   if (before) drafts.push(...spentTokens(before, drafts));
 
   // The engine works a week ahead. Each record is said on its own day of that week, not before.
-  const dayFor = (draft: Draft) =>
-    draft.week === undefined ? today : dayOf(draft.week, rootFor(draft.language, draft.id));
+  const dayFor = (draft: Draft) => {
+    const root = rootFor(draft.language, draft.id);
+    return draft.week === undefined || justMade?.(root) ? today : dayOf(draft.week, root);
+  };
   const due = drafts.filter((draft) => dayFor(draft) <= today);
 
   const heads = new Map(before ? indexOf(before).heads : []);

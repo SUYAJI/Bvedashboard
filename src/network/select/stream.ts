@@ -26,6 +26,8 @@ export interface StreamPost {
   answer: Step | null;
   /** Why the member cannot answer it, in the engine's own words. */
   blocked?: string;
+  /** What to ask the trace for. */
+  trace: string;
 }
 
 /** A rule of the pod that keeps the member from taking up a post, in the engine's own words. */
@@ -79,6 +81,7 @@ export function selectStream(engine: Engine, most = 12): StreamPost[] {
       metBy: state === 'met' && other ? faceOf(engine, other).first : undefined,
       answer: state === 'open' && !blocked ? { type: 'answer', postingId: posting.id } : null,
       blocked,
+      trace: `post:${posting.id}`,
     });
   }
 
@@ -94,6 +97,7 @@ export function selectStream(engine: Engine, most = 12): StreamPost[] {
       state: g.mine ? 'mine' : 'open',
       answer: g.join,
       blocked: !g.mine && !g.join ? 'Every place is taken.' : undefined,
+      trace: `gathering:${g.id}`,
     }));
 
   const newest = (a: StreamPost, b: StreamPost) => b.day - a.day || (a.address < b.address ? -1 : 1);

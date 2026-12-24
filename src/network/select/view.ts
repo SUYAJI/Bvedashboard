@@ -62,6 +62,8 @@ function selectSaid(engine: Engine) {
   return {
     have: mine.find((p) => p.kind === 'offer')?.title,
     want: mine.find((p) => p.kind === 'need')?.title,
+    /** What to ask the trace for, about the newest thing they said. */
+    trace: mine[0] ? `post:${mine[0].id}` : null,
     /** The newest thing they said that nobody has taken up yet. */
     open: mine.find((p) => p.status === 'open')?.title,
     inCycle: world.player?.inCycle === true,

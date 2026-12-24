@@ -26,6 +26,8 @@ export interface BucketView {
   /** The most the member can still put in: their balance, or what the bucket still needs. */
   room: number;
   amounts: Array<{ credits: number; step: Step | null }>;
+  /** What to ask the trace for. */
+  trace: string;
 }
 
 /** The open bucket nearest the member: one they already backed, then the closest neighborhood's. */
@@ -63,6 +65,7 @@ export function selectBucket(engine: Engine): BucketView | null {
     funders: req.contributors.length,
     backed,
     room,
+    trace: `place:${project.id}`,
     amounts: AMOUNTS.map((credits) => ({
       credits,
       step: credits <= room ? { type: 'back', projectId: project.id, requirementId: req.id, credits } : null,

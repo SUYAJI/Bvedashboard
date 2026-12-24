@@ -2,6 +2,7 @@
 // what the member is looking at. The page asks; this answers with the view the screens show and
 // the save that rebuilds it.
 import { replay, step, type Engine, type Step } from './engine.ts';
+import { selectTrace, type Trace } from './select/trace.ts';
 import { selectView, type Asides, type View } from './select/view.ts';
 
 export interface Save {
@@ -15,10 +16,14 @@ export type Ask =
   /** Take steps in order. It stops at the first one the world refuses. */
   | { type: 'take'; id: number; steps: Step[]; asides: Asides }
   /** Look again: something the screen remembers has changed. */
-  | { type: 'look'; asides: Asides };
+  | { type: 'look'; asides: Asides }
+  /** What is under the surface of one card. */
+  | { type: 'trace'; id: number; subject: string };
 
 export type Tell =
-  { type: 'view'; id?: number; ok: boolean; view: View; save: Required<Save> } | { type: 'failed' };
+  | { type: 'view'; id?: number; ok: boolean; view: View; save: Required<Save> }
+  | { type: 'trace'; id: number; trace: Trace | null }
+  | { type: 'failed' };
 
 let engine: Engine | null = null;
 let line: Promise<void> = Promise.resolve();
@@ -52,6 +57,9 @@ async function answer(ask: Ask) {
   }
   if (!engine) return;
   if (ask.type === 'look') return show(ask.asides);
+  if (ask.type === 'trace') {
+    return tell({ type: 'trace', id: ask.id, trace: await selectTrace(engine, ask.subject) });
+  }
   let ok = true;
   for (const next of ask.steps) {
     const after = await step(engine, next);

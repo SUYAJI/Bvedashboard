@@ -26,6 +26,8 @@ export interface Waiting {
   no: { label: string; step: Step | null; said: string };
   /** Blue's answer to "Why me?", from how the match was scored. */
   why: string | null;
+  /** What to ask the trace for. */
+  trace: string;
 }
 
 const hours = (n: number) => (n === 1 ? 'one hour' : `${n} hours`);
@@ -62,6 +64,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     const other = faceOf(engine, theirs.ownerId);
     items.push({
       id: `fit-${mine.id}`,
+      trace: `post:${mine.id}`,
       title: 'From what you said',
       who: other,
       lines: [
@@ -103,6 +106,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     if (proposal.kind === 'exchange' && !(open(proposal.offerId) && open(proposal.needId))) continue;
     items.push({
       id: proposal.id,
+      trace: `proposal:${proposal.id}`,
       title: invited ? `${from.first} invited you` : `${from.first} has a proposal`,
       who: from,
       lines: invited
@@ -137,6 +141,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
   if (gathering?.join && event) {
     items.push({
       id: gathering.id,
+      trace: `gathering:${gathering.id}`,
       title: gathering.name,
       who: faceOf(engine, world.events.find((e) => e.id === gathering.id)!.hostId),
       lines: [
@@ -170,6 +175,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     const amount = Math.min(3, free, req.needed - req.committed);
     items.push({
       id: place.id,
+      trace: `place:${project.id}`,
       title: 'A place that fits you',
       who: faceOf(engine, project.id),
       lines: [
@@ -196,6 +202,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     const person = faceOf(engine, beside);
     items.push({
       id: `vouch-${beside}`,
+      trace: `vouch:${beside}`,
       title: `${person.first} worked beside you`,
       who: person,
       lines: [

@@ -1,6 +1,17 @@
 // How the engine's records are said on the network. Offers and needs become intents, promises
 // become commitments, and anything that moved becomes an event, in the Valueflows vocabulary.
-import type { Agreement, Commitment, Entry, Exchange, Id, Posting, Vouch, World } from '../sim/types.ts';
+import type {
+  Agreement,
+  Commitment,
+  CommunityEvent,
+  Entry,
+  Exchange,
+  Id,
+  Posting,
+  Proposal,
+  Vouch,
+  World,
+} from '../sim/types.ts';
 import { postingVisibility } from '../sim/visibility.ts';
 import {
   COHORT,
@@ -118,6 +129,87 @@ function agreement(didOf: DidOf, a: Agreement): Draft {
   };
 }
 
+/** A gathering, said by whoever hosts it as an offer of places to the whole cohort. */
+function gathering(world: World, didOf: DidOf, e: CommunityEvent): Draft {
+  const root = rootFor('intent', e.id);
+  const data: Intent = {
+    name: e.name,
+    note: e.detail,
+    action: 'use',
+    provider: didOf(e.hostId),
+    resourceClassifiedAs: ['gathering', e.kind, ...e.tags],
+    resourceQuantity: quantity(e.capacity, 'seats'),
+    availability: [e.schedule],
+    state: e.week < world.week ? 'fulfilled' : 'open',
+    finished: e.week < world.week,
+  };
+  return {
+    language: 'intent',
+    id: e.id,
+    author: e.hostId,
+    // Announced the week before it is held.
+    week: e.week - 1,
+    data,
+    spaces: [perspectiveOf(e.hostId), COHORT],
+    links: [[data.provider!, 'offers', root]],
+  };
+}
+
+/** One person's place at a gathering: their own promise to be there, which the cohort can read. */
+function attendance(didOf: DidOf, e: CommunityEvent, personId: Id): Draft {
+  const root = rootFor('commitment', `${e.id}-${personId}`);
+  const data: Pledge = {
+    action: 'use',
+    provider: didOf(personId)!,
+    receiver: didOf(e.hostId)!,
+    resourceQuantity: quantity(1, 'seats'),
+    resourceClassifiedAs: ['gathering', e.kind],
+    satisfies: [rootFor('intent', e.id)],
+    state: 'active',
+    finished: false,
+  };
+  return {
+    language: 'commitment',
+    id: `${e.id}-${personId}`,
+    author: personId,
+    data,
+    spaces: [perspectiveOf(personId), COHORT],
+    links: [
+      [data.provider, 'committed', root],
+      [root, 'satisfies', data.satisfies![0]],
+    ],
+  };
+}
+
+/** An invitation or a proposal from one member to another. Only the two of them hold it. */
+function proposal(world: World, didOf: DidOf, p: Proposal): Draft {
+  const root = rootFor('intent', p.id);
+  const offer = world.postings.find((posting) => posting.id === p.offerId);
+  const place = world.projects.find((project) => project.id === p.projectId);
+  const data = compact({
+    name: place
+      ? `An invitation to ${place.name}`
+      : `A proposal about ${offer?.title.toLowerCase() ?? 'an exchange'}`,
+    note: p.reason,
+    action: 'work' as Action,
+    receiver: place ? didOf(place.id) : undefined,
+    resourceClassifiedAs: [p.kind],
+    resourceQuantity: quantity(p.amount ?? 1, place ? 'hours/week' : 'exchange'),
+    proposedTo: didOf(p.toId)!,
+    state: p.status,
+    finished: p.status !== 'pending',
+  });
+  return {
+    language: 'intent',
+    id: p.id,
+    author: p.fromId,
+    week: p.week,
+    data,
+    spaces: [perspectiveOf(p.fromId), perspectiveOf(p.toId)],
+    links: [[didOf(p.fromId)!, 'proposes', root]],
+  };
+}
+
 /** Hours or things a member has promised a place. The place's crew can see it. */
 function pledge(didOf: DidOf, c: Commitment): Draft {
   const root = rootFor('commitment', c.id);
@@ -195,30 +287,37 @@ const moved = (world: World, didOf: DidOf, x: Exchange) =>
     note: x.note,
   });
 
-/** Credits moving between accounts. The whole cohort can read its own ledger. */
-function credited(world: World, didOf: DidOf, entries: Entry[]): Array<Draft | null> {
+/** Every credit entry in the journal with the id it is said under: its week and its place in that week. */
+export function creditIds(entries: Entry[]): Array<{ entry: Entry; id: string }> {
   const seen = new Map<number, number>();
   return entries
     .filter((entry) => entry.cat === 'credits')
     .map((entry) => {
       const nth = seen.get(entry.week) ?? 0;
       seen.set(entry.week, nth + 1);
-      return event(
-        world,
-        didOf,
-        `credit-${entry.week}-${nth}`,
-        entry.week,
-        entry.from,
-        entry.to,
-        {
-          action: 'transfer',
-          resourceClassifiedAs: ['community-credit', entry.kind],
-          resourceQuantity: quantity(entry.amount, 'credits'),
-          note: entry.memo,
-        },
-        [COHORT],
-      );
+      return { entry, id: `credit-${entry.week}-${nth}` };
     });
+}
+
+/** Credits moving between accounts. The whole cohort can read its own ledger. */
+function credited(world: World, didOf: DidOf, entries: Entry[]): Array<Draft | null> {
+  return creditIds(entries).map(({ entry, id }) => {
+    return event(
+      world,
+      didOf,
+      id,
+      entry.week,
+      entry.from,
+      entry.to,
+      {
+        action: 'transfer',
+        resourceClassifiedAs: ['community-credit', entry.kind],
+        resourceQuantity: quantity(entry.amount, 'credits'),
+        note: entry.memo,
+      },
+      [COHORT],
+    );
+  });
 }
 
 function vouch(world: World, didOf: DidOf, v: Vouch): Draft {
@@ -253,5 +352,10 @@ export function describeWorld(world: World, didOf: DidOf): Draft[] {
     ...world.ledger.map((x) => moved(world, didOf, x)),
     ...credited(world, didOf, world.journal),
     ...[...vouches.values()].map((v) => vouch(world, didOf, v)),
+    ...world.events.filter((e) => known(e.hostId)).map((e) => gathering(world, didOf, e)),
+    ...world.events
+      .filter((e) => known(e.hostId))
+      .flatMap((e) => e.attendees.filter(known).map((id) => attendance(didOf, e, id))),
+    ...world.proposals.filter((p) => known(p.fromId) && known(p.toId)).map((p) => proposal(world, didOf, p)),
   ].filter((draft): draft is Draft => draft !== null);
 }

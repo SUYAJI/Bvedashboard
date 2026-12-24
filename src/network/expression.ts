@@ -46,6 +46,7 @@ export type Predicate =
   | 'gave'
   | 'received'
   | 'vouches'
+  | 'proposes'
   | 'holds'
   | 'contains';
 

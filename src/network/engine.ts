@@ -7,7 +7,7 @@ import { generateWorld } from '../sim/world/generate.ts';
 import { MEMBER_NEIGHBORHOOD } from '../sim/world/roster.ts';
 import { CYCLE_LENGTH, firstDayOf, START_DAY, weekOf } from './cycle.ts';
 import { keyringFor } from './keys.ts';
-import { extend, type Network } from './network.ts';
+import { extend, recordsOf, type Network } from './network.ts';
 import { postFrom } from './say.ts';
 
 const DEFAULT_SEED = 2018;
@@ -109,7 +109,15 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
         : applyAction(world, next.type === 'say' ? postFrom(next.kind, next.text) : next);
     if (world === engine.world) return engine;
   }
-  const network = await extend(engine.network, world, today, keyringFor(engine.seed));
+  // What the member has just done is said now. What the week's turn produced waits for its own day.
+  const already = next.type === 'next-day' ? null : recordsOf(engine.network, engine.world);
+  const network = await extend(
+    engine.network,
+    world,
+    today,
+    keyringFor(engine.seed),
+    already ? (root) => !already.has(root) : undefined,
+  );
   return { ...engine, steps: [...engine.steps, next], today, world, network };
 }
 
