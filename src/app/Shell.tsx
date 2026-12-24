@@ -140,7 +140,6 @@ export function Shell() {
 
   return (
     <div className="min-h-dvh">
-
       {/* Desktop rail */}
       <aside className="rail fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-rule bg-paper px-4 py-6 lg:flex">
         <NavLink to="/" className="wordmark px-2 text-[1.35rem] font-semibold tracking-tight">

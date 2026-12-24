@@ -1,10 +1,13 @@
-// The first thing a member sees: Blue's orb while their agent, perspective, neighbourhood and Blue
-// come up one after another. It plays once per session and can be skipped at any point.
+// The first thing a member sees: Blue's sphere over the day's photograph while their agent,
+// perspective, neighbourhood and Blue come up one after another. It plays once per session and can be skipped at any point.
 import { useEffect, useState } from 'react';
 import { LAYERS } from '../adam/agent.ts';
-import { Orb } from '../orb/Orb.tsx';
+import { Ground } from '../../identity/Ground.tsx';
+import { Lockup } from '../../identity/Marks.tsx';
+import { Orb } from '../../identity/orb/Orb.tsx';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { BOOT_LENGTH, BOOT_STEPS } from './sequence.ts';
+import '../../identity/identity.css';
 import './boot.css';
 
 const LEAVE = 650;
@@ -40,14 +43,16 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const lit = new Set(shown.map((s) => s.layer));
 
   return (
-    <div className={`boot${leaving ? ' is-leaving' : ''}`} aria-busy={!finished}>
+    <div className={`cc boot${leaving ? ' is-leaving' : ''}`} aria-busy={!finished}>
+      <Ground soft />
       <div className="boot-stage">
-        <Orb energy={0.15 + progress * 0.85} className="boot-orb" />
-        <h1 className="boot-mark">Blue Voice</h1>
-        <p className="bv-note">A cooperation network · Portland, Oregon</p>
+        <Orb state={finished ? 'speaking' : 'thinking'} className="boot-orb" label="Blue" />
+        <h1 className="boot-mark">
+          <Lockup size={64} />
+        </h1>
+        <p>A cooperation network, presented by Blue Voice · Portland, Oregon</p>
       </div>
-
-      <div className="boot-console">
+      <div className="boot-console cc-glass">
         <ol className="boot-log" aria-hidden="true">
           {shown.map((step, i) => (
             <li key={step.label} className={i === shown.length - 1 && !finished ? 'is-current' : ''}>
@@ -56,13 +61,13 @@ export function Boot({ onDone }: { onDone: () => void }) {
             </li>
           ))}
         </ol>
-        <p className="bv-sr" role="status">
-          {current ? current.label : 'Starting Blue Voice'}
+        <p className="cc-sr" role="status">
+          {current ? current.label : 'Starting CACOON'}
         </p>
         <div
           className="boot-bar"
           role="progressbar"
-          aria-label="Starting Blue Voice"
+          aria-label="Starting CACOON"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
@@ -78,8 +83,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
           ))}
         </ul>
       </div>
-
-      <button className="bv-btn is-quiet boot-skip" onClick={() => setSkipped(true)}>
+      <button className="cc-pill boot-skip" onClick={() => setSkipped(true)}>
         Skip
       </button>
     </div>

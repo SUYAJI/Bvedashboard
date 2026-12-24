@@ -2,6 +2,7 @@
 // choices, and Blue carries on. The conversation itself is the ink story in blue.ink; this
 // component reveals it line by line and acts on its tags.
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { sound } from '../../lib/sound.ts';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
@@ -98,6 +99,9 @@ export function BlueTalk() {
       <header>
         <h2 id="hb-title">Blue</h2>
         <p aria-live="polite">{waiting ? `${waiting} waiting for you` : 'nothing waiting'}</p>
+        <Link to="/blue" className="hb-more">
+          Talk with Blue
+        </Link>
       </header>
 
       {topic && (

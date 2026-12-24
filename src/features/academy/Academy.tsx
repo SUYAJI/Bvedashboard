@@ -4,8 +4,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { useMember } from '../../show/member.ts';
-import { TopBar } from '../../show/TopBar.tsx';
+import { Ground } from '../../identity/Ground.tsx';
+import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
+import { LiveBar } from '../studio/LiveBar.tsx';
+import { CAMERAS } from '../studio/cameras.ts';
+import { SHOW } from '../studio/episode.ts';
 import { LESSONS, LESSON_IDS, type LessonId } from './lessons.ts';
 import dnaClip from './media/dna.mp4';
 import dnaStill from './media/dna.webp';
@@ -16,6 +20,7 @@ import soupStill from './media/soup.webp';
 import surplusClip from './media/surplus.mp4';
 import surplusStill from './media/surplus.webp';
 import './academy.css';
+import './academy-list.css';
 
 const PLAYERS: Record<LessonId, ReturnType<typeof lazy>> = {
   soup: lazy(() => import('./soup/Soup.tsx')),
@@ -44,7 +49,7 @@ function Footage({ id, playing }: { id: LessonId; playing: boolean }) {
   return (
     <video
       ref={video}
-      className="academy-footage"
+      className="al-footage"
       src={FOOTAGE[id].clip}
       poster={FOOTAGE[id].still}
       muted
@@ -74,17 +79,37 @@ export default function Academy() {
   const [active, setActive] = useState<LessonId | null>(null);
 
   useEffect(() => {
-    document.title = 'Academy · Blue Voice';
+    document.title = 'Academy · CACOON';
   }, []);
 
   return (
-    <>
-      <TopBar title="Learn it by doing it" eyebrow="Orchestrator Academy" />
-      <div className="academy">
-        <p className="academy-count bv-note" aria-live="polite">
-          {finished} of {LESSON_IDS.length} done
-        </p>
-        <ol className="academy-list">
+    <div className="cc cc-day al">
+      <Ground />
+      <TopBar tone="day" current="academy" />
+      <LiveBar tone="day" />
+      <main className="al-body" id="main-content">
+        <header className="al-head">
+          <h1>Learn it by doing it.</h1>
+          <p aria-live="polite">
+            Orchestrator Academy · {finished} of {LESSON_IDS.length} done
+          </p>
+        </header>
+
+        <Link to="/studio" className="al-live">
+          <img src={CAMERAS.two.still} alt="" />
+          <span className="al-live-bar cc-glass">
+            <span>
+              <span className="al-kind">
+                <i aria-hidden="true" />
+                Live now · {SHOW.series}, episode 4
+              </span>
+              <b>{SHOW.title}</b>
+            </span>
+            <span className="cc-pill is-action">Join</span>
+          </span>
+        </Link>
+
+        <ol className="al-list">
           {LESSON_IDS.map((id, i) => {
             const lesson = LESSONS[id];
             const done = me.learned.includes(id);
@@ -92,27 +117,29 @@ export default function Academy() {
               <li key={id}>
                 <Link
                   to={`/academy/${id}`}
-                  className={`academy-card bv-panel is-${id}${done ? ' is-done' : ''}`}
+                  className="al-card"
                   onPointerEnter={() => setActive(id)}
                   onPointerLeave={() => setActive(null)}
                   onFocus={() => setActive(id)}
                   onBlur={() => setActive(null)}
                 >
                   <Footage id={id} playing={active === id} />
-                  <span className="bv-note">
-                    {String(i + 1).padStart(2, '0')} · {lesson.principle}
-                  </span>
-                  <h2>{lesson.title}</h2>
-                  <span className="academy-meta">
-                    {done ? (
-                      <>
-                        <Glyph name="agree" size={16} stroke={2} /> Done
-                      </>
-                    ) : (
-                      <>
-                        {lesson.steps} steps <Glyph name="arrow" size={16} />
-                      </>
-                    )}
+                  <span className="al-text cc-glass-day">
+                    <span className="al-kind">
+                      {i + 1} · {lesson.principle}
+                    </span>
+                    <b>{lesson.title}</b>
+                    <span className="al-meta">
+                      {done ? (
+                        <>
+                          <Glyph name="agree" size={16} stroke={2} /> Done
+                        </>
+                      ) : (
+                        <>
+                          {lesson.steps} steps <Glyph name="arrow" size={16} />
+                        </>
+                      )}
+                    </span>
                   </span>
                 </Link>
               </li>
@@ -120,20 +147,18 @@ export default function Academy() {
           })}
         </ol>
 
-        <Link to="/sim" className="academy-model bv-panel">
-          <div>
-            <span className="bv-note">The deep end · Simulator</span>
-            <h2>Run all of Portland, week by week</h2>
-            <p>
+        <Link to="/sim" className="al-model cc-glass-thin">
+          <span>
+            <span className="al-kind">The deep end · Simulator</span>
+            <b>Run all of Portland, week by week</b>
+            <span>
               96 people, 12 neighborhoods and 11 projects in one model. Make your own Blueprint DNA, accept or
               pass on matches, and replay what would have happened without you.
-            </p>
-          </div>
-          <span className="bv-btn is-quiet">
-            Open the model <Glyph name="arrow" size={18} />
+            </span>
           </span>
+          <span className="cc-pill is-on">Open the model</span>
         </Link>
-      </div>
-    </>
+      </main>
+    </div>
   );
 }

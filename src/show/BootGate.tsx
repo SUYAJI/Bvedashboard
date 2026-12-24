@@ -1,7 +1,6 @@
 // Plays the boot sequence on the first visit of a browser session, then shows what it wraps.
 import { useCallback, useState, type ReactNode } from 'react';
 import { Boot } from '../features/boot/Boot.tsx';
-import './show.css';
 
 const BOOTED = 'bluevoice.booted';
 
@@ -25,9 +24,5 @@ export function BootGate({ children }: { children: ReactNode }) {
   }, []);
 
   if (booted) return children;
-  return (
-    <div className="bv">
-      <Boot onDone={finish} />
-    </div>
-  );
+  return <Boot onDone={finish} />;
 }

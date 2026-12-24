@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { togglePermit, useMember } from '../../show/member.ts';
-import { PEOPLE } from '../../show/people.ts';
-import { Avatar } from '../../ui/Avatar.tsx';
+import { initials, PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { NEIGHBOURHOODS } from '../adam/agent.ts';
 import { ECOSYSTEM, INTRODUCTIONS, PERMIT_LABEL, ideasFor, type CardKind, type Permit } from './script.ts';
@@ -42,7 +41,7 @@ function Chart() {
           })}
         </svg>
         <figcaption>
-          <b className="bv-num">{money(ECOSYSTEM.circulation)}</b> circulated locally this cycle
+          <b>{money(ECOSYSTEM.circulation)}</b> circulated locally this cycle
         </figcaption>
       </figure>
       <figure>
@@ -81,7 +80,7 @@ function Report() {
       {rows.map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>
-          <dd className="bv-num">{value}</dd>
+          <dd>{value}</dd>
         </div>
       ))}
     </dl>
@@ -104,7 +103,7 @@ function Ideas() {
               <Glyph name="agree" size={16} stroke={2} /> Flow opened
             </span>
           ) : (
-            <button className="bv-btn is-quiet" onClick={() => setProposed((p) => [...p, idea.id])}>
+            <button className="cc-pill" onClick={() => setProposed((p) => [...p, idea.id])}>
               Propose
             </button>
           )}
@@ -123,7 +122,9 @@ function People() {
         const person = PEOPLE[id];
         return (
           <li key={id}>
-            <Avatar person={person} size={2.6} />
+            <span className="cc-face" aria-hidden="true" style={{ ['--hue' as string]: person.hue }}>
+              {initials(person.name)}
+            </span>
             <p>
               <b>{person.name}</b>
               <span>
@@ -135,7 +136,7 @@ function People() {
                 <Glyph name="agree" size={16} stroke={2} /> Blue asked
               </span>
             ) : (
-              <button className="bv-btn is-quiet" onClick={() => setAsked((a) => [...a, id])}>
+              <button className="cc-pill" onClick={() => setAsked((a) => [...a, id])}>
                 Introduce me
               </button>
             )}
@@ -156,11 +157,11 @@ function Week() {
     <ul className="bc-list">
       {rows.map((row) => (
         <li key={row.what}>
-          <span className="bv-note">{row.when}</span>
+          <span className="bc-when">{row.when}</span>
           <p>
             <b>{row.what}</b>
           </p>
-          <Link className="bv-btn is-quiet" to={row.to}>
+          <Link className="cc-pill" to={row.to}>
             Go <Glyph name="arrow" size={16} />
           </Link>
         </li>

@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { saveInsight, useMember } from '../../show/member.ts';
-import { TopBar } from '../../show/TopBar.tsx';
+import { Ground } from '../../identity/Ground.tsx';
+import { Orb } from '../../identity/orb/Orb.tsx';
+import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { AGENT } from '../adam/agent.ts';
-import { Orb } from '../orb/Orb.tsx';
+import { LiveBar } from '../studio/LiveBar.tsx';
 import { Card } from './Cards.tsx';
 import { SAVED, TOPICS, UNKNOWN, greeting, reply, topicFor, type Reply, type TopicId } from './script.ts';
 import './blue.css';
@@ -46,7 +48,7 @@ function Typed({ text, onDone }: { text: string; onDone: () => void }) {
 
   return (
     <p className="blue-text">
-      <span className="bv-sr">{text}</span>
+      <span className="cc-sr">{text}</span>
       <span aria-hidden="true">
         {text.slice(0, length)}
         {!finished && <i className="blue-caret" />}
@@ -68,7 +70,7 @@ export default function Blue() {
   const opened = useRef(false);
 
   useEffect(() => {
-    document.title = 'Blue · Blue Voice';
+    document.title = 'Blue · CACOON';
   }, []);
 
   const ask = (text: string, topic: TopicId | 'unknown') => {
@@ -125,12 +127,19 @@ export default function Blue() {
   const lastId = messages[messages.length - 1].id;
 
   return (
-    <>
-      <TopBar title="Blue" eyebrow="Your orchestrator" />
-      <div className="blue-page">
+    <div className="cc cc-day bl">
+      <Ground soft />
+      <TopBar tone="day" current={null} />
+      <LiveBar tone="day" />
+      <main className="blue-page" id="main-content">
         <aside className="blue-side">
-          <Orb energy={pending ? 1 : typing ? 0.75 : 0.3} className="blue-big" />
-          <p className="bv-note" aria-live="polite">
+          <Orb
+            state={pending ? 'thinking' : typing ? 'speaking' : 'listening'}
+            ground="light"
+            className="blue-big"
+          />
+          <h1>Blue</h1>
+          <p className="blue-state" aria-live="polite">
             {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
           </p>
           <p className="blue-reads">
@@ -139,9 +148,7 @@ export default function Blue() {
           </p>
           {me.insights.length > 0 && (
             <section className="blue-kept" aria-labelledby="kept-title">
-              <h2 id="kept-title" className="bv-note">
-                Kept insights
-              </h2>
+              <h2 id="kept-title">Kept insights</h2>
               <ul>
                 {me.insights.map((text) => (
                   <li key={text}>{text}</li>
@@ -151,7 +158,7 @@ export default function Blue() {
           )}
         </aside>
 
-        <section className="blue-talk bv-panel" aria-label="Conversation with Blue">
+        <section className="blue-talk cc-glass-day" aria-label="Conversation with Blue">
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region has to be reachable by keyboard */}
           <ol className="blue-log" ref={log} role="log" aria-live="polite" tabIndex={0}>
             {messages.map((m) =>
@@ -161,7 +168,7 @@ export default function Blue() {
                 </li>
               ) : (
                 <li key={m.id} className="is-blue">
-                  <span className="bv-blue" aria-hidden="true" />
+                  <span className="blue-dot" aria-hidden="true" />
                   <div>
                     {m.id === lastId && typing ? (
                       <Typed text={m.reply!.text} onDone={stopTyping} />
@@ -175,9 +182,9 @@ export default function Blue() {
             )}
             {pending && (
               <li className="is-blue is-thinking">
-                <span className="bv-blue" aria-hidden="true" />
+                <span className="blue-dot" aria-hidden="true" />
                 <p className="blue-dots">
-                  <span className="bv-sr">Blue is thinking</span>
+                  <span className="cc-sr">Blue is thinking</span>
                   <i />
                   <i />
                   <i />
@@ -188,17 +195,22 @@ export default function Blue() {
 
           <div className="blue-asks">
             {TOPICS.map((topic) => (
-              <button key={topic.id} onClick={() => ask(topic.ask, topic.id)} disabled={busy}>
+              <button
+                key={topic.id}
+                className="cc-pill"
+                onClick={() => ask(topic.ask, topic.id)}
+                disabled={busy}
+              >
                 {topic.ask}
               </button>
             ))}
-            <button className="is-save" onClick={save} disabled={busy || !canSave}>
+            <button className="cc-pill is-save" onClick={save} disabled={busy || !canSave}>
               <Glyph name="have" size={16} /> Save that insight
             </button>
           </div>
 
-          <form className="bv-form" onSubmit={submit}>
-            <label className="bv-sr" htmlFor="blue-input">
+          <form className="blue-form" onSubmit={submit}>
+            <label className="cc-sr" htmlFor="blue-input">
               Ask Blue
             </label>
             <input
@@ -210,12 +222,12 @@ export default function Blue() {
               autoComplete="off"
               enterKeyHint="send"
             />
-            <button className="bv-send" aria-label="Send" disabled={!draft.trim() || busy}>
+            <button className="cc-pill is-voice" aria-label="Send" disabled={!draft.trim() || busy}>
               <Glyph name="send" size={18} />
             </button>
           </form>
         </section>
-      </div>
-    </>
+      </main>
+    </div>
   );
 }

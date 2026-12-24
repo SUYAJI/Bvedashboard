@@ -8,10 +8,10 @@ import './identity.css';
 
 const AREAS: Array<{ id: 'home' | 'academy'; label: string; to: string; icon: IconName }> = [
   { id: 'home', label: 'Home', to: '/', icon: 'home' },
-  { id: 'academy', label: 'Academy', to: '/studio', icon: 'academy' },
+  { id: 'academy', label: 'Academy', to: '/academy', icon: 'academy' },
 ];
 
-export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'home' | 'academy' }) {
+export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'home' | 'academy' | null }) {
   const { credits } = useMember();
   const glass = tone === 'day' ? 'cc-glass-thin' : 'cc-glass';
   return (

@@ -8,15 +8,6 @@
   background: #93887a;
 }
 
-.hm-ground {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgb(34 24 10 / 0.38) 0%, rgb(34 24 10 / 0.1) 34%, rgb(34 24 10 / 0.3) 100%),
-    url('./media/forest.webp') 50% 40% / cover no-repeat;
-}
-
 .hm-body {
   flex: 1;
   display: flex;
@@ -423,6 +414,7 @@
 /* ---------- larger and smaller screens ---------- */
 @media (min-width: 1800px) {
   .hm > .cc-top,
+  .hm > .cc-live,
   .hm-body {
     zoom: 1.25;
   }
@@ -430,6 +422,7 @@
 
 @media (min-width: 2300px) {
   .hm > .cc-top,
+  .hm > .cc-live,
   .hm-body {
     zoom: 1.6;
   }
@@ -525,4 +518,12 @@
   .hb-flow li {
     transition: none;
   }
+}
+
+.hb-more {
+  margin-left: auto;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cc-blue);
+  text-underline-offset: 3px;
 }

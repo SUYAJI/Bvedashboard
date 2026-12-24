@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { LAYERS } from '../features/adam/agent.ts';
-import { Orb } from '../features/orb/Orb.tsx';
+import { Orb } from '../identity/orb/Orb.tsx';
 import { sound } from '../lib/sound.ts';
 import { Glyph } from '../ui/glyphs.tsx';
 import './show.css';
@@ -38,7 +38,7 @@ export function Show() {
     <div className="bv">
       <nav className="bv-rail" aria-label="Blue Voice">
         <NavLink to="/blue" className="bv-mark">
-          <Orb label="" />
+          <Orb />
           Blue
         </NavLink>
         <div className="bv-nav">

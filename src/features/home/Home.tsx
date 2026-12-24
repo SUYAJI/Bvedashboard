@@ -4,9 +4,12 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
+import { daypart, GREETING } from '../../identity/daylight.ts';
+import { Ground } from '../../identity/Ground.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { Bucket } from '../fund/Bucket.tsx';
+import { LiveBar } from '../studio/LiveBar.tsx';
 import { BlueTalk } from './BlueTalk.tsx';
 import { CYCLE } from './data.ts';
 import { Lineup } from './Lineup.tsx';
@@ -15,11 +18,6 @@ import { Stream } from './Stream.tsx';
 import './home.css';
 
 gsap.registerPlugin(SplitText);
-
-function greeting() {
-  const hour = new Date().getHours();
-  return hour < 12 ? 'Good morning.' : hour < 18 ? 'Good afternoon.' : 'Good evening.';
-}
 
 const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
 
@@ -37,7 +35,7 @@ export default function Home() {
     const scope = gsap.context(() => {
       const words = new SplitText('.hm-greet h1', { type: 'words' });
       gsap.from(words.words, { yPercent: 60, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09 });
-      gsap.from('.hm-greet p, .hm-grid > *, .hu', {
+      gsap.from('.cc-live, .hm-greet p, .hm-grid > *, .hu', {
         y: 22,
         opacity: 0,
         duration: 0.8,
@@ -52,11 +50,12 @@ export default function Home() {
 
   return (
     <div className="cc cc-day hm" ref={root}>
-      <div className="hm-ground" aria-hidden="true" />
+      <Ground />
       <TopBar tone="day" current="home" />
+      <LiveBar tone="day" />
       <main className="hm-body" id="main-content">
         <div className="hm-greet">
-          <h1>{greeting()}</h1>
+          <h1>{GREETING[daypart(new Date().getHours())]}</h1>
           <p>
             {WEEKDAY.format(new Date())}, day {CYCLE.day} of {CYCLE.length} in Montavilla.
           </p>

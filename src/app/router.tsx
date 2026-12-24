@@ -26,7 +26,7 @@ const simHome = () => import('../pages/Home.tsx');
 
 export const router = createBrowserRouter([
   {
-    // Home and the Academy episode are on the new identity and fill the screen, outside the rail.
+    // Home, the Academy and Blue are on the new identity and fill the screen, outside the rail.
     path: '/',
     element: (
       <BootGate>
@@ -44,17 +44,17 @@ export const router = createBrowserRouter([
       (m) => m.default,
     ),
   },
+  { path: '/academy', element: page(academy, (m) => m.default) },
+  {
+    path: '/blue',
+    element: page(
+      () => import('../features/blue/Blue.tsx'),
+      (m) => m.default,
+    ),
+  },
   {
     element: <Show />,
     children: [
-      {
-        path: 'blue',
-        element: page(
-          () => import('../features/blue/Blue.tsx'),
-          (m) => m.default,
-        ),
-      },
-      { path: 'academy', element: page(academy, (m) => m.default) },
       { path: 'academy/:id', element: page(academy, (m) => m.LessonRoute) },
       {
         path: 'how',

@@ -287,3 +287,116 @@
     justify-content: center;
   }
 }
+
+/* ---------- the ground ---------- */
+.cc-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: #93887a;
+  background-position: 50% 40%;
+  background-size: cover;
+  background-image:
+    linear-gradient(180deg, rgb(34 24 10 / 0.38) 0%, rgb(34 24 10 / 0.1) 34%, rgb(34 24 10 / 0.3) 100%),
+    url('./media/morning.webp');
+}
+
+.cc-ground.is-afternoon {
+  background-image:
+    linear-gradient(180deg, rgb(34 24 10 / 0.34) 0%, rgb(34 24 10 / 0.08) 34%, rgb(34 24 10 / 0.3) 100%),
+    url('./media/afternoon.webp');
+}
+
+.cc-ground.is-evening {
+  background-color: #2a2622;
+  background-image:
+    linear-gradient(180deg, rgb(12 10 8 / 0.36) 0%, rgb(12 10 8 / 0.06) 34%, rgb(12 10 8 / 0.34) 100%),
+    url('./media/evening.webp');
+}
+
+/* Softened, for screens where the photograph should sit further back. */
+.cc-ground.is-soft {
+  filter: blur(18px) saturate(1.1);
+  transform: scale(1.06);
+}
+
+/* ---------- the live bar ---------- */
+.cc-live {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 40px 0;
+  padding: 6px 8px 6px 6px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  color: #ffffff;
+}
+
+.cc-live button {
+  flex: none;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.cc-live-now {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.cc-live-now i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cc-apricot);
+}
+
+.cc-live-now i.is-off {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.cc-live-said {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cc-live-said b {
+  margin-right: 0.5em;
+  font-weight: 600;
+}
+
+.cc-live a {
+  flex: none;
+  min-height: 40px;
+}
+
+@media (max-width: 900px) {
+  .cc-live {
+    margin: 0 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cc-live-now span {
+    display: none;
+  }
+}
+
+/* A person, as a disc with their initials. */
+.cc-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: hsl(var(--hue, 220) 46% 46%);
+  color: #ffffff;
+  font: 700 0.8125rem var(--cc-text);
+}

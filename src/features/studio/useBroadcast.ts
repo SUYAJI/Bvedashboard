@@ -1,78 +1,64 @@
-// Runs the broadcast in the page: a clock, the member's actions, and the view the engine derives
-// from the two. Opening the Studio with ?t=120 joins the session two minutes in.
-import { useCallback, useMemo, useState } from 'react';
+// The broadcast as a screen uses it: the shared session, the view the engine derives from it, and
+// the things the member can do.
+import { useCallback, useMemo } from 'react';
 import { sound } from '../../lib/sound.ts';
-import { useClock } from '../../lib/useClock.ts';
 import { reward, saveSession } from '../../show/member.ts';
 import type { RoleId } from '../blueprint/roles.ts';
-import { openAsk, viewAt, type Action } from './broadcast.ts';
+import { openAsk, viewAt } from './broadcast.ts';
 import { ANSWER_REWARD, type AskId, type Signal } from './episode.ts';
-
-function startTime(): number {
-  const t = Number(new URLSearchParams(window.location.search).get('t'));
-  return Number.isFinite(t) && t > 0 ? t : 0;
-}
+import { session, useSession } from './session.ts';
 
 export function useBroadcast(role: RoleId) {
-  const [startAt] = useState(startTime);
-  const clock = useClock({ startAt });
-  const [actions, setActions] = useState<Action[]>([]);
-  const { now, seek, resume } = clock;
+  const { t, running, actions } = useSession();
+  const view = useMemo(() => viewAt(t, actions, role), [t, actions, role]);
 
-  const view = useMemo(() => viewAt(clock.t, actions, role), [clock.t, actions, role]);
-
-  const answer = useCallback(
-    (ask: AskId, text: string) => {
-      setActions((prev) => [...prev, { kind: 'answer', at: now(), ask, text }]);
-      saveSession({ [ask]: text });
-      reward(`studio:${ask}`, ANSWER_REWARD);
-      sound.chord([0, 2, 4]);
-    },
-    [now],
-  );
+  const answer = useCallback((ask: AskId, text: string) => {
+    session.act((prev) => [...prev, { kind: 'answer', at: session.now(), ask, text }]);
+    saveSession({ [ask]: text });
+    reward(`studio:${ask}`, ANSWER_REWARD);
+    sound.chord([0, 2, 4]);
+  }, []);
 
   /** A typed chat message. While a question is open and unanswered, it is the member's answer. */
   const say = useCallback(
     (text: string) => {
-      const at = now();
+      const at = session.now();
       const ask = openAsk(at, actions);
       if (ask) answer(ask.id, text);
-      else setActions((prev) => [...prev, { kind: 'chat', at, text }]);
+      else session.act((prev) => [...prev, { kind: 'chat', at, text }]);
     },
-    [actions, answer, now],
+    [actions, answer],
   );
 
-  const vote = useCallback(
-    (option: number) => {
-      setActions((prev) =>
-        prev.some((a) => a.kind === 'vote') ? prev : [...prev, { kind: 'vote', at: now(), option }],
-      );
-      sound.tone(3);
-    },
-    [now],
-  );
+  const vote = useCallback((option: number) => {
+    session.act((prev) =>
+      prev.some((a) => a.kind === 'vote') ? prev : [...prev, { kind: 'vote', at: session.now(), option }],
+    );
+    sound.tone(3);
+  }, []);
 
-  const signal = useCallback(
-    (which: Signal) => {
-      setActions((prev) => [...prev, { kind: 'signal', at: now(), signal: which }]);
-      sound.tone(which === 'have' ? 2 : which === 'want' ? 4 : 5, 0, 0.05);
-    },
-    [now],
-  );
+  const signal = useCallback((which: Signal) => {
+    session.act((prev) => [...prev, { kind: 'signal', at: session.now(), signal: which }]);
+    sound.tone(which === 'have' ? 2 : which === 'want' ? 4 : 5, 0, 0.05);
+  }, []);
 
   const commit = useCallback(() => {
-    setActions((prev) =>
-      prev.some((a) => a.kind === 'commit') ? prev : [...prev, { kind: 'commit', at: now() }],
+    session.act((prev) =>
+      prev.some((a) => a.kind === 'commit') ? prev : [...prev, { kind: 'commit', at: session.now() }],
     );
     saveSession({ committed: true });
     sound.chord([0, 4, 7]);
-  }, [now]);
+  }, []);
 
-  const replay = useCallback(() => {
-    setActions([]);
-    seek(0);
-    resume();
-  }, [seek, resume]);
-
-  return { view, clock, actions, answer, say, vote, signal, commit, replay };
+  return {
+    view,
+    clock: { running, pause: session.pause, resume: session.resume },
+    actions,
+    answer,
+    say,
+    vote,
+    signal,
+    commit,
+    replay: session.restart,
+  };
 }

@@ -30,7 +30,6 @@ export default defineConfig({
             )
           )
             return 'vendor-charts';
-          if (/[\\/]node_modules[\\/]three[\\/]/.test(id)) return 'vendor-three';
           return undefined;
         },
       },
