@@ -6,8 +6,7 @@ import { useClock } from '../../lib/useClock.ts';
 import { reward, saveSession } from '../../show/member.ts';
 import type { RoleId } from '../blueprint/roles.ts';
 import { openAsk, viewAt, type Action } from './broadcast.ts';
-import type { AskId, Signal } from './episode.ts';
-import { ANSWER_REWARD } from './project.ts';
+import { ANSWER_REWARD, type AskId, type Signal } from './episode.ts';
 
 function startTime(): number {
   const t = Number(new URLSearchParams(window.location.search).get('t'));

@@ -1,7 +1,6 @@
-// What the member's home shows: where the 90-day cycle stands, what is coming up, the cards Blue
-// has waiting, and the pool of things happening around the network.
+// What the member's home shows: where the 90-day cycle stands, what is coming up, and what people
+// around them are offering, asking for and gathering for.
 import type { PersonId } from '../../show/people.ts';
-import type { FlowStep } from '../adam/flow.ts';
 
 export const CYCLE = {
   day: 34,
@@ -17,103 +16,93 @@ export const GATHERINGS = [
   { kind: 'Event', when: 'Sat 5:00', what: 'Stone Soup dinner', where: 'Open Kitchen' },
 ] as const;
 
-export type Signal = 'have' | 'want' | 'agree';
+/** What people post around the member, after Hylo's post types: an offer, a request or an event. */
+export type PostKind = 'offer' | 'request' | 'event';
 
-export interface BlueCard {
+export interface Post {
   id: string;
-  kind: 'match' | 'mint' | 'cosign';
-  title: string;
   who: PersonId;
-  /** The sentence on the card, in parts so the signal words can be set apart. */
-  line: Array<string | { signal: Signal; text: string }>;
-  action: string;
-  /** Steps already signed when the card appears, and the step the member's action signs. */
-  from: FlowStep;
-  to: FlowStep;
-  noteBefore: string;
-  noteAfter: string;
-  /** Credits minted to the member when the card settles. */
-  credits: number;
-  result: string;
-}
-
-export const BLUE_CARDS: BlueCard[] = [
-  {
-    id: 'match',
-    kind: 'match',
-    title: 'A match in your pod',
-    who: 'imani',
-    line: [
-      'Imani ',
-      { signal: 'want', text: 'wants two people for Saturday prep' },
-      '. You ',
-      { signal: 'have', text: 'have Saturday mornings' },
-      '.',
-    ],
-    action: 'Agree',
-    from: 'Offer',
-    to: 'Agreement',
-    noteBefore: 'Blue drafted the offer from what you both said.',
-    noteAfter: 'Signed by you and Imani. Saturday 9:00, Open Kitchen.',
-    credits: 0,
-    result: 'Agreed. It is on your Saturday.',
-  },
-  {
-    id: 'shift',
-    kind: 'mint',
-    title: 'Your Tuesday shift',
-    who: 'dario',
-    line: [
-      'Four of your pod have co-signed your tool library shift. ',
-      { signal: 'agree', text: 'One more mints it' },
-      '.',
-    ],
-    action: 'Nudge Dario',
-    from: 'Task',
-    to: 'Evidence',
-    noteBefore: 'Evidence posted. 4 of 8 co-signed, 5 needed.',
-    noteAfter: 'Dario co-signed. 5 of 8. Credits minted.',
-    credits: 12,
-    result: '12 credits minted to you.',
-  },
-  {
-    id: 'cosign',
-    kind: 'cosign',
-    title: 'Hana needs your signature',
-    who: 'hana',
-    line: [
-      'Hana drove the Saturday van run. You were on it. ',
-      { signal: 'agree', text: 'Co-sign her evidence' },
-      '?',
-    ],
-    action: 'Co-sign',
-    from: 'Task',
-    to: 'Evidence',
-    noteBefore: 'Evidence posted. 4 of 8 co-signed, 5 needed.',
-    noteAfter: 'You co-signed. 5 of 8. Credits minted to Hana.',
-    credits: 0,
-    result: '9 credits minted to Hana.',
-  },
-];
-
-export interface Happening {
-  who: PersonId;
-  signal: Signal;
+  kind: PostKind;
   text: string;
   where: string;
+  /** Somebody has already answered it, so it shows as settled. */
+  met?: PersonId;
 }
 
-export const HAPPENINGS: Happening[] = [
-  { who: 'tomas', signal: 'have', text: 'offered a cargo bike and trailer', where: 'Montavilla pod' },
-  { who: 'ingrid', signal: 'want', text: 'asked for Saturday childcare', where: 'Open Kitchen' },
-  { who: 'bao', signal: 'agree', text: 'agreed to wire the range hood', where: 'Open Kitchen' },
-  { who: 'priya', signal: 'agree', text: 'co-signed the tool library ledger', where: 'Montavilla pod' },
-  { who: 'lucia', signal: 'have', text: 'offered Spanish translation', where: 'Portland cohort' },
-  { who: 'marcus', signal: 'want', text: 'asked for a second-hand chest freezer', where: 'Open Kitchen' },
-  { who: 'june', signal: 'agree', text: 'earned 8 credits for the pod newsletter', where: 'Montavilla pod' },
-  { who: 'sam', signal: 'have', text: 'offered a truck on Sundays', where: 'Co-House Development' },
-  { who: 'amara', signal: 'want', text: 'asked for a ride from Lents', where: 'Portland cohort' },
-  { who: 'ezra', signal: 'agree', text: 'agreed to design the kitchen signs', where: 'Blue Voice Studios' },
-  { who: 'dee', signal: 'have', text: 'offered a label printer', where: 'Open Kitchen' },
-  { who: 'kai', signal: 'agree', text: 'joined the Portland cohort', where: 'Portland cohort' },
+export const POST_WORDS: Record<
+  PostKind,
+  { label: string; plural: string; answer: string; answered: string }
+> = {
+  offer: { label: 'Offer', plural: 'Offers', answer: 'I’m interested', answered: 'You asked about this' },
+  request: { label: 'Request', plural: 'Requests', answer: 'I can help', answered: 'You offered to help' },
+  event: { label: 'Event', plural: 'Events', answer: 'I’ll be there', answered: 'You are going' },
+};
+
+export const POSTS: Post[] = [
+  {
+    id: 'bike',
+    who: 'tomas',
+    kind: 'offer',
+    text: 'A cargo bike and trailer, any weekday',
+    where: 'Montavilla pod',
+  },
+  {
+    id: 'childcare',
+    who: 'ingrid',
+    kind: 'request',
+    text: 'Childcare during the Saturday sessions',
+    where: 'Open Kitchen',
+  },
+  {
+    id: 'dinner',
+    who: 'sol',
+    kind: 'event',
+    text: 'Stone Soup dinner, Saturday at 5:00',
+    where: 'Open Kitchen',
+  },
+  {
+    id: 'hood',
+    who: 'marcus',
+    kind: 'request',
+    text: 'Someone to wire the range hood',
+    where: 'Open Kitchen',
+    met: 'bao',
+  },
+  {
+    id: 'spanish',
+    who: 'lucia',
+    kind: 'offer',
+    text: 'Spanish translation for anything we print',
+    where: 'Portland cohort',
+  },
+  {
+    id: 'freezer',
+    who: 'marcus',
+    kind: 'request',
+    text: 'A second-hand chest freezer',
+    where: 'Open Kitchen',
+  },
+  { id: 'truck', who: 'sam', kind: 'offer', text: 'A truck on Sundays', where: 'Co-House Development' },
+  {
+    id: 'townhall',
+    who: 'june',
+    kind: 'event',
+    text: 'Montavilla town hall, Sunday at 4:00',
+    where: 'Online',
+  },
+  {
+    id: 'ride',
+    who: 'amara',
+    kind: 'request',
+    text: 'A ride from Lents on Saturdays',
+    where: 'Portland cohort',
+    met: 'hana',
+  },
+  {
+    id: 'printer',
+    who: 'dee',
+    kind: 'offer',
+    text: 'A label printer and a box of labels',
+    where: 'Open Kitchen',
+  },
 ];

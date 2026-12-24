@@ -1,15 +1,11 @@
-// The frame every part of the show sits in: the rail, the boot sequence on a first visit of the
-// session, and the routed area. Areas are separate chunks and load when they are opened.
-import { useCallback, useState, useSyncExternalStore } from 'react';
+// The frame the older areas of the show sit in: the rail and the routed area. Areas are separate chunks and load when they are opened.
+import { useSyncExternalStore } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Boot } from '../features/boot/Boot.tsx';
 import { LAYERS } from '../features/adam/agent.ts';
 import { Orb } from '../features/orb/Orb.tsx';
 import { sound } from '../lib/sound.ts';
 import { Glyph } from '../ui/glyphs.tsx';
 import './show.css';
-
-const BOOTED = 'bluevoice.booted';
 
 const NAV = [
   { to: '/', label: 'Home', glyph: 'home', end: true, live: false },
@@ -17,14 +13,6 @@ const NAV = [
   { to: '/academy', label: 'Academy', glyph: 'learn', end: false, live: false },
   { to: '/how', label: 'How', glyph: 'inside', end: false, live: false },
 ];
-
-function hasBooted() {
-  try {
-    return sessionStorage.getItem(BOOTED) === '1';
-  } catch {
-    return false;
-  }
-}
 
 function SoundSwitch() {
   const on = useSyncExternalStore(
@@ -46,24 +34,6 @@ function SoundSwitch() {
 }
 
 export function Show() {
-  const [booted, setBooted] = useState(hasBooted);
-  const finishBoot = useCallback(() => {
-    try {
-      sessionStorage.setItem(BOOTED, '1');
-    } catch {
-      /* storage unavailable: the boot plays again next load */
-    }
-    setBooted(true);
-  }, []);
-
-  if (!booted) {
-    return (
-      <div className="bv">
-        <Boot onDone={finishBoot} />
-      </div>
-    );
-  }
-
   return (
     <div className="bv">
       <nav className="bv-rail" aria-label="Blue Voice">

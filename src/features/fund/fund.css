@@ -1,0 +1,132 @@
+/* The bucket. Colours come from the surface it sits on: --bk-ink, --bk-soft and --bk-line. */
+.bk {
+  --bk-ink: #ffffff;
+  --bk-soft: var(--cc-soft);
+  --bk-line: rgb(255 255 255 / 0.2);
+  --bk-edge: rgb(255 255 255 / 0.42);
+}
+
+.cc-day .bk {
+  --bk-ink: var(--cc-ink);
+  --bk-soft: #3a3c44;
+  --bk-line: rgb(21 22 28 / 0.14);
+  --bk-edge: rgb(21 22 28 / 0.45);
+}
+
+.bk-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: var(--bk-soft);
+}
+
+.bk-kind i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cc-community);
+}
+
+.bk h2 {
+  margin-top: 4px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--bk-ink);
+}
+
+.bk-bar {
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--bk-line);
+  overflow: hidden;
+}
+
+.bk-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cc-community);
+  transform-origin: left;
+  transition: transform 0.6s ease;
+}
+
+.bk-sum {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  color: var(--bk-soft);
+}
+
+.bk-fund {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bk-fund fieldset {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bk-fund label {
+  position: relative;
+  display: inline-flex;
+}
+
+.bk-fund input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bk-fund label span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 1.5px solid var(--bk-edge);
+  border-radius: 999px;
+  color: var(--bk-ink);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.bk-fund input:checked + span {
+  border-color: var(--bk-ink);
+  background: var(--bk-ink);
+  color: var(--cc-navy);
+}
+
+.cc-day .bk-fund input:checked + span {
+  color: #ffffff;
+}
+
+.bk-fund input:disabled + span {
+  opacity: 0.4;
+}
+
+.bk-fund input:focus-visible + span {
+  outline: 3px solid var(--cc-sky);
+  outline-offset: 2px;
+}
+
+.bk-note {
+  margin-top: 10px;
+  min-height: 1.3em;
+  font-size: 0.875rem;
+  color: var(--bk-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-bar span {
+    transition: none;
+  }
+}

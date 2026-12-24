@@ -98,47 +98,6 @@
   }
 }
 
-/* ---------- top bar ---------- */
-.ep-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 28px 40px 0;
-}
-
-.ep-top > * {
-  border-radius: 999px;
-}
-
-.ep-brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 58px;
-  padding: 0 22px 0 12px;
-  color: #ffffff;
-}
-
-.ep-nav {
-  display: flex;
-  gap: 2px;
-  padding: 6px;
-}
-
-.ep-credits {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 46px;
-  padding: 0 18px;
-  font-size: 0.9375rem;
-}
-
-.ep-credits b {
-  font: 700 1.0625rem var(--cc-display);
-  color: var(--cc-apricot);
-}
-
 /* ---------- layout ---------- */
 .ep-body {
   flex: 1;
@@ -477,66 +436,11 @@
   gap: 8px;
 }
 
-/* ---------- tonight's project ---------- */
-.pj {
+/* ---------- tonight's bucket ---------- */
+.ep-bucket {
   margin-top: auto;
   padding-top: 22px;
   border-top: 1px solid var(--cc-hairline);
-}
-
-.pj-kind {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9375rem;
-  color: var(--cc-soft);
-}
-
-.pj-kind i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--cc-community);
-}
-
-.pj h2 {
-  margin-top: 4px;
-  font-size: 1.5rem;
-  font-weight: 500;
-}
-
-.pj-bar {
-  height: 10px;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.2);
-  overflow: hidden;
-}
-
-.pj-bar span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--cc-community);
-  transform-origin: left;
-  transition: transform 0.6s ease;
-}
-
-.pj-sum {
-  margin-top: 10px;
-  font-size: 0.9375rem;
-  color: var(--cc-soft);
-}
-
-.pj-tiers {
-  display: flex;
-  gap: 6px;
-  margin-top: 16px;
-}
-
-.pj-tiers .cc-pill {
-  padding: 0 0.7rem;
-  font-size: 0.875rem;
 }
 
 /* ---------- the room (Interact) ---------- */
@@ -708,14 +612,14 @@
 /* The glass is sized for a laptop. On wide desktop screens it is scaled up as a whole so the
    panels keep their weight against the picture. */
 @media (min-width: 1800px) {
-  .ep-top,
+  .ep > .cc-top,
   .ep-body {
     zoom: 1.25;
   }
 }
 
 @media (min-width: 2300px) {
-  .ep-top,
+  .ep > .cc-top,
   .ep-body {
     zoom: 1.6;
   }
@@ -740,21 +644,9 @@
     order: 1;
   }
 
-  .ep-top {
+  .ep > .cc-top {
     order: 0;
-    flex-wrap: wrap;
-    padding: 12px 16px;
     background: var(--cc-navy);
-  }
-
-  .ep-brand {
-    min-height: 46px;
-  }
-
-  .ep-nav {
-    order: 3;
-    width: 100%;
-    justify-content: center;
   }
 
   .ep-body {
@@ -803,17 +695,12 @@
   .ep-modes svg {
     display: none;
   }
-
-  .pj-tiers {
-    flex-wrap: wrap;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ep-stage video,
   .bp-timer i,
-  .bp-poll i,
-  .pj-bar span {
+  .bp-poll i {
     transition: none;
   }
 

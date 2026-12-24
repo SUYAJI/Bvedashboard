@@ -3,12 +3,11 @@
 // interact, Blue sits on the right with whatever the session is asking for, and tonight's project
 // is under it.
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon, type IconName } from '../../identity/Icon.tsx';
-import { Lockup } from '../../identity/Marks.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import type { OrbState } from '../../identity/orb/states.ts';
-import '../../identity/identity.css';
+import { TopBar } from '../../identity/TopBar.tsx';
+import { Bucket } from '../fund/Bucket.tsx';
 import { useMember } from '../../show/member.ts';
 import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
@@ -21,7 +20,6 @@ import {
 } from './broadcast.ts';
 import { Chat } from './Chat.tsx';
 import { ASKS, SEGMENTS, SHOW, SPEAKERS } from './episode.ts';
-import { Project } from './Project.tsx';
 import { Prompt } from './Prompt.tsx';
 import { Stage } from './Stage.tsx';
 import { Transcript } from './Transcript.tsx';
@@ -90,24 +88,7 @@ export default function Studio() {
         soft={mode === 'listen'}
       />
 
-      <header className="ep-top">
-        <Link to="/" className="ep-brand cc-glass" aria-label="CACOON, home">
-          <Lockup />
-        </Link>
-        <nav className="ep-nav cc-glass" aria-label="Main">
-          <Link className="cc-pill is-bare" to="/">
-            <Icon name="home" />
-            Home
-          </Link>
-          <Link className="cc-pill is-on" to="/academy" aria-current="true">
-            <Icon name="academy" />
-            Academy
-          </Link>
-        </nav>
-        <p className="ep-credits cc-glass" aria-live="polite">
-          <b>{me.credits}</b> credits
-        </p>
-      </header>
+      <TopBar tone="night" current="academy" />
 
       <main className="ep-body" id="main-content">
         <div className="ep-left">
@@ -185,7 +166,9 @@ export default function Studio() {
             onCommit={commit}
             onReplay={replay}
           />
-          <Project t={view.t} />
+          <div className="ep-bucket">
+            <Bucket t={view.t} />
+          </div>
         </aside>
       </main>
     </div>

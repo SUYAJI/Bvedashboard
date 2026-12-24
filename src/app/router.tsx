@@ -2,6 +2,7 @@
 // module behind it. Every page is its own chunk, so the front door does not load the simulator.
 import { lazy, Suspense, type ComponentType } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { BootGate } from '../show/BootGate.tsx';
 import { Show } from '../show/Show.tsx';
 
 const Loading = () => <div className="py-10 text-ink-3">Loading&hellip;</div>;
@@ -25,7 +26,18 @@ const simHome = () => import('../pages/Home.tsx');
 
 export const router = createBrowserRouter([
   {
-    // The Academy episode fills the screen, so it sits outside the rail.
+    // Home and the Academy episode are on the new identity and fill the screen, outside the rail.
+    path: '/',
+    element: (
+      <BootGate>
+        {page(
+          () => import('../features/home/Home.tsx'),
+          (m) => m.default,
+        )}
+      </BootGate>
+    ),
+  },
+  {
     path: '/studio',
     element: page(
       () => import('../features/studio/Studio.tsx'),
@@ -35,13 +47,6 @@ export const router = createBrowserRouter([
   {
     element: <Show />,
     children: [
-      {
-        path: '/',
-        element: page(
-          () => import('../features/home/Home.tsx'),
-          (m) => m.default,
-        ),
-      },
       {
         path: 'blue',
         element: page(

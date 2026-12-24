@@ -20,8 +20,10 @@ export interface Member {
   insights: string[];
   /** Keys of the things the member has already been paid credits for. */
   rewards: string[];
-  /** Credits the member has put into tonight's project. */
+  /** Credits the member has put into the funding round's bucket. */
   backed: number;
+  /** Ids of the posts around them the member has answered. */
+  answered: string[];
 }
 
 const INITIAL: Member = {
@@ -35,6 +37,7 @@ const INITIAL: Member = {
   insights: [],
   rewards: [],
   backed: 0,
+  answered: [],
 };
 
 export const member = createStore<Member>(INITIAL, 'bluevoice.show.v1');
@@ -75,7 +78,14 @@ export function reward(key: string, credits: number) {
   );
 }
 
-/** Move credits from the member into tonight's project. */
+/** Answer an offer, a request or an event in the stream. */
+export function answerPost(id: string) {
+  member.set((m) =>
+    m.answered.includes(id) ? m : { ...m, answered: [...m.answered, id], links: m.links + 1 },
+  );
+}
+
+/** Move credits from the member into the bucket. */
 export function back(credits: number) {
   member.set((m) =>
     m.credits < credits

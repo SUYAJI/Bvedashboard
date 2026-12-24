@@ -5,8 +5,7 @@ import { type Member } from '../../show/member.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { ROLES, type RoleId } from '../blueprint/roles.ts';
 import { type Prompt as PromptView } from './broadcast.ts';
-import type { AskId } from './episode.ts';
-import { ANSWER_REWARD } from './project.ts';
+import { ANSWER_REWARD, type AskId } from './episode.ts';
 
 interface PromptProps {
   prompt: PromptView | null;

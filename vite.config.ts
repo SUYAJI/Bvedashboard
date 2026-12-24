@@ -1,9 +1,22 @@
-import { defineConfig } from 'vite';
+import { Compiler } from 'inkjs/full';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 
+/** Compiles .ink story files at build time, so only the small ink runtime ships to the browser. */
+function ink(): Plugin {
+  return {
+    name: 'ink',
+    transform(source, id) {
+      if (!id.endsWith('.ink')) return null;
+      const story = new Compiler(source).Compile();
+      return { code: `export default ${JSON.stringify(story.ToJson())};`, map: null };
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ink()],
   build: {
     target: 'esnext',
     outDir: 'dist',

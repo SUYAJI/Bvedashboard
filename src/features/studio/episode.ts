@@ -85,6 +85,9 @@ export const SHOW = {
   length: 240,
 } as const;
 
+/** Credits a member earns for answering one of the hosts' questions. */
+export const ANSWER_REWARD = 20;
+
 export const SPEAKERS: Record<Speaker, { person: PersonId; camera: Camera }> = {
   mara: { person: 'mara', camera: 'mara' },
   theo: { person: 'theo', camera: 'theo' },
