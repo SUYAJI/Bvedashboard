@@ -49,6 +49,7 @@ import {
 import { openPhase, openRequirements, findRequirement, buildProgress } from './projects.ts';
 import { activeEffects, buildSpeed, tableBonus, reachBonus } from './effects.ts';
 import { trustGate, trustOf, coworkers } from './trust.ts';
+import { isRole } from './roles.ts';
 import { canReachPlayer, canInvitePlayer, canSeePosting, placeCanSee } from './visibility.ts';
 import { hops } from './geo-graph.ts';
 import { snapshot } from './indicators.ts';
@@ -392,7 +393,6 @@ function completeAgreement(w: World, ag: Agreement) {
     ag.credits = post(w, 'credits', ag.receiverId, ag.providerId, ag.quantity * A.creditPerHour, 'swap', {
       memo: offer ? offer.title.toLowerCase() : 'a time swap',
       record: true,
-      creditLine: A.creditLine,
     });
     if (ag.credits) w.tally.creditSwaps++;
   }
@@ -457,6 +457,7 @@ export function applyAction(prev: World, action: Action): World {
       const person: Person = {
         id: newId(w, 'you'),
         name: action.name.trim() || 'You',
+        role: 'Connector',
         neighborhoodId: action.neighborhoodId,
         podId: `pod-${action.neighborhoodId}`,
         bio: 'New to the network.',
@@ -502,6 +503,7 @@ export function applyAction(prev: World, action: Action): World {
     case 'set-archetype': {
       if (!w.player) return prev;
       w.player.archetype = action.archetype;
+      if (me && isRole(action.archetype)) me.role = action.archetype;
       return w;
     }
     case 'set-permission': {
@@ -587,7 +589,7 @@ export function applyAction(prev: World, action: Action): World {
         log(
           w,
           'you',
-          `You joined ${p.name}: ${amount === 1 ? 'an hour' : `${amount} hours`} a week, ${req.label.toLowerCase()}. You earn a credit for each hour you actually work.`,
+          `You joined ${p.name}: ${amount === 1 ? 'an hour' : `${amount} hours`} a week, ${req.label.toLowerCase()}. You earn ${A.creditPerHour} credits for each hour you actually work.`,
           'project',
           p.id,
         );
@@ -2003,7 +2005,7 @@ function proposalsForPlayer(w: World, me: Person) {
       const from = q.ownerId;
       const reason =
         post.kind === 'need'
-          ? `${personName(w, from).split(' ')[0]} can help: ${q.title.toLowerCase()}. ${m!.factors[0].note}; ${m!.factors[1].note.toLowerCase()}. They ${reach.why}.${canPay ? ` It would cost you ${post.quantity} credits, an hour for an hour.` : ''}`
+          ? `${personName(w, from).split(' ')[0]} can help: ${q.title.toLowerCase()}. ${m!.factors[0].note}; ${m!.factors[1].note.toLowerCase()}. They ${reach.why}.${canPay ? ` It would cost you ${post.quantity * A.creditPerHour} credits, ${A.creditPerHour} for each hour.` : ''}`
           : `${personName(w, from).split(' ')[0]} needs ${q.title.toLowerCase()} and saw your offer. ${m!.factors[1].note}. They ${reach.why}.`;
       w.proposals.push({
         id: newId(w, 'pr'),

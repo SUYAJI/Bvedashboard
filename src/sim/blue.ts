@@ -200,7 +200,7 @@ export function blueAnswer(w: World, id: string, ctx: BlueContext = { page: 'oth
           usable.length
             ? `You could use them now on: ${usable.slice(0, 4).join('; ')}.`
             : 'Nothing you can afford is on offer this week. Extras appear at running places with spare capacity.',
-          `They also pay for help from neighbors: post a need for some hours and helpers can be paid an hour for an hour. You may go down to −${A.creditLine} to receive help first. Above ${A.demurrageFloor}, balances fade ${Math.round(A.demurrage * 100)}% a week back to the commons, so they are for using, not saving. They are never money and cannot be turned into it.`,
+          `They also pay for help from neighbors: post a need for some hours and helpers can be paid ${A.creditPerHour} credits an hour. A known member may go down to −${A.creditLine} to receive help first, and trust widens that. Above ${A.demurrageFloor}, balances fade ${Math.round(A.demurrage * 100)}% a week back to the commons, so they are for using, not saving. They are never money and cannot be turned into it.`,
         ].join('\n\n'),
         links: [{ label: 'Community Credits', to: '/economy/credits' }],
       };

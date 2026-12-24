@@ -1,6 +1,8 @@
 // Core entity types for the Blue Voice / CACOON simulation (model v3: the cooperative economy).
 // Pure data. No React, no DOM.
 
+import type { RoleId } from './roles.ts';
+
 export type Id = string;
 
 export type Category =
@@ -94,6 +96,8 @@ export interface Person {
   name: string;
   neighborhoodId: Id;
   podId: Id;
+  /** Their Blueprint DNA role. */
+  role: RoleId;
   bio: string;
   skills: string[];
   interests: string[];

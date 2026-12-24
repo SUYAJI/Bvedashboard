@@ -2,6 +2,7 @@
 // Every rule is listed on the model page.
 
 import type { World, Id, Category } from './types.ts';
+import { A } from './assumptions.ts';
 
 export type TrustLevel = 'new' | 'known' | 'trusted' | 'steward';
 
@@ -12,6 +13,9 @@ export const TRUST_LABEL: Record<TrustLevel, string> = {
   steward: 'Steward',
 };
 export const TRUST_SCORE: Record<TrustLevel, number> = { new: 0, known: 0.34, trusted: 0.67, steward: 1 };
+
+/** How far below zero a member may go, as a multiple of the starting line. Trust widens it. */
+export const CREDIT_LINE_FACTOR: Record<TrustLevel, number> = { new: 0.5, known: 1, trusted: 2, steward: 3 };
 
 export interface TrustInfo {
   level: TrustLevel;
@@ -61,6 +65,11 @@ export function trustOf(w: World, id: Id): TrustInfo {
         ? `${6 - vouchers.length} more ${6 - vouchers.length === 1 ? 'vouch' : 'vouches'} and two completed exchanges to become a steward.`
         : `${Math.max(0, 2 - completed)} more completed ${2 - completed === 1 ? 'exchange' : 'exchanges'} to become a steward.`;
   return { level, vouchers, completed, weeksOnProjects: weeks, next };
+}
+
+/** The credit limit of a member right now. It follows their trust level. */
+export function creditLineOf(w: World, id: Id): number {
+  return A.creditLine * CREDIT_LINE_FACTOR[trustOf(w, id).level];
 }
 
 const rank = (l: TrustLevel) => ['new', 'known', 'trusted', 'steward'].indexOf(l);

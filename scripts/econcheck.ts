@@ -4,6 +4,7 @@ import { applyAction } from '../src/sim/engine.ts';
 import type { World, Action } from '../src/sim/types.ts';
 import { sumBook, totalStock, goodsInRequirements, bal, COMMONS, FUND, EXT } from '../src/sim/accounts.ts';
 import { A } from '../src/sim/assumptions.ts';
+import { CREDIT_LINE_FACTOR } from '../src/sim/trust.ts';
 import {
   currentRound,
   fundAvailable,
@@ -40,7 +41,8 @@ function audit(w: World): string | null {
   for (const [id, v] of Object.entries(w.credits)) {
     if (id === COMMONS) continue;
     const isPerson = w.people.some((p) => p.id === id);
-    if (v < (isPerson ? -A.creditLine : 0) - 0.05) return `credit account ${id} below its floor (${v})`;
+    if (v < (isPerson ? -A.creditLine * CREDIT_LINE_FACTOR.steward : 0) - 0.05)
+      return `credit account ${id} below its floor (${v})`;
   }
   if (bal(w, 'credits', COMMONS) > 0.05) return 'the commons holds credits it did not issue';
   const tot = totalStock(w);
@@ -133,8 +135,8 @@ ok(issuedOverHours === 0, 'credits issued each week never exceed hours actually 
   w3 = run(w3, [week, week, week]);
   const earned = bal(w3, 'credits', me);
   ok(
-    earned > 0 && earned <= 9.01,
-    `crew hours earn credits, an hour for an hour (${earned} credits for up to 9 hours at ${target.name})`,
+    earned > 0 && earned <= 9 * A.creditPerHour + 0.01,
+    `crew hours earn credits, ${A.creditPerHour} to the hour (${earned} credits for up to 9 hours at ${target.name})`,
   );
   const offerPlace = w3.projects.find(
     (p) => p.stage === 'operating' && (p.operation.offers ?? []).some((o) => o.credits <= earned && !o.item),

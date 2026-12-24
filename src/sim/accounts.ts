@@ -9,6 +9,7 @@
 // The tests check this invariant every week.
 
 import type { World, Id, AccountCategory, EntryKind, ItemKey, Stock } from './types.ts';
+import { creditLineOf } from './trust.ts';
 
 export const EXT = 'ext';
 export const COMMONS = 'commons';
@@ -22,9 +23,9 @@ export function bal(w: World, cat: AccountCategory, id: Id): number {
 }
 
 /** Accounts allowed to go below zero, and how far. */
-export function floorOf(w: World, cat: AccountCategory, id: Id, creditLine: number): number {
+export function floorOf(w: World, cat: AccountCategory, id: Id): number {
   if (id === EXT || id === COMMONS) return -Infinity;
-  if (cat === 'credits' && w.people.some((p) => p.id === id)) return -creditLine;
+  if (cat === 'credits' && w.people.some((p) => p.id === id)) return -creditLineOf(w, id);
   return 0;
 }
 
@@ -90,7 +91,6 @@ export interface PostOpts {
   memo: string;
   /** Record a journal line (default true). Aggregated issuance records one line per place instead. */
   record?: boolean;
-  creditLine?: number;
 }
 
 /**
@@ -109,7 +109,7 @@ export function post(
   const amt = round2(amount);
   if (!(amt > 0) || from === to) return 0;
   const book = cat === 'money' ? w.money : w.credits;
-  const floor = floorOf(w, cat, from, opts.creditLine ?? 10);
+  const floor = floorOf(w, cat, from);
   if ((book[from] ?? 0) - amt < floor - 1e-9) return 0;
   book[from] = round2((book[from] ?? 0) - amt);
   book[to] = round2((book[to] ?? 0) + amt);

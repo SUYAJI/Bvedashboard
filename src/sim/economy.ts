@@ -5,6 +5,7 @@
 import type { World, Project, Id, ItemKey, CreditOffer, Person } from './types.ts';
 import { A } from './assumptions.ts';
 import { post, bal, EXT, COMMONS, FUND, STORE, link, goodsCreated, goodsDestroyed } from './accounts.ts';
+import { creditLineOf } from './trust.ts';
 import { heatingFactor } from './calendar.ts';
 import { ITEMS } from './items.ts';
 import { hops } from './geo-graph.ts';
@@ -400,7 +401,7 @@ export function simRedemptions(
     for (const p of w.projects) {
       if (p.stage !== 'operating' || hops(w, person.neighborhoodId, p.neighborhoodId) > 1) continue;
       for (const o of offersAt(w, p))
-        if (!redeemBlock(w, person.id, p, o) && b - o.credits >= 2) options.push({ p, o });
+        if (!redeemBlock(w, person.id, p, o) && b - o.credits >= 2 * A.creditPerHour) options.push({ p, o });
     }
     if (!options.length) continue;
     const pick = rng.pick(options);
@@ -412,7 +413,7 @@ export function simRedemptions(
 export function canPayCredits(w: World, receiverId: Id, hours: number): boolean {
   if (!w.policy.credits) return false;
   if (!w.people.some((p) => p.id === receiverId)) return false;
-  return bal(w, 'credits', receiverId) - hours * A.creditPerHour >= -A.creditLine;
+  return bal(w, 'credits', receiverId) - hours * A.creditPerHour >= -creditLineOf(w, receiverId);
 }
 
 export function creditsOutstanding(w: World): number {

@@ -14,7 +14,7 @@ import type {
   Schedule,
   Id,
 } from './types.ts';
-import { MATCH_WEIGHTS } from './assumptions.ts';
+import { A, MATCH_WEIGHTS } from './assumptions.ts';
 import { hops } from './geo-graph.ts';
 import { activeEffects, bonusHours, reachBonus } from './effects.ts';
 import { openRequirements } from './projects.ts';
@@ -142,7 +142,7 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
         price === 0
           ? 'A gift or swap'
           : byCredits
-            ? `Asking $${price}, or ${need.quantity} credits, which fits`
+            ? `Asking $${price}, or ${need.quantity * A.creditPerHour} credits, which fits`
             : budget >= price
               ? `Asking $${price}, budget allows $${budget}`
               : `Asking $${price}, budget is $${budget}`,

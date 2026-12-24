@@ -34,6 +34,8 @@ import { snapshot } from '../indicators.ts';
 import { A } from '../assumptions.ts';
 import { post, EXT, FUND, totalStock, goodsInRequirements } from '../accounts.ts';
 import { openRound } from '../fund.ts';
+import { ROLE_IDS, type RoleId } from '../roles.ts';
+import { MEMBER_NEIGHBORHOOD, POD_SIZE, ROSTER, personIdOf } from './roster.ts';
 
 const FIRST = [
   'Amara',
@@ -853,15 +855,18 @@ export function makePerson(
   name: string,
   joinedWeek: number,
   holdings = true,
+  written?: { id: string; role: RoleId },
 ): Person {
   const a = ARCHETYPES[archetypeIx % ARCHETYPES.length];
   const budget = rng.pick(a.budget);
   const person: Person = {
-    id: newId(w, 'p'),
+    id: written?.id ?? newId(w, 'p'),
     name,
+    role: written?.role ?? rng.pick(ROLE_IDS),
     neighborhoodId: hoodId,
     podId: `pod-${hoodId}`,
-    bio: a.bio,
+    // A written member's story is told by the scripts, not taken from an archetype.
+    bio: written ? '' : a.bio,
     skills: a.skills.slice(),
     interests: a.interests.slice(),
     schedule: rng.pick(a.schedule).slice(),
@@ -1124,7 +1129,17 @@ export function generateWorld(seed: number): World {
   const arch = rng.shuffle(ARCHETYPES.map((_, i) => i));
   let ix = 0;
   for (const hood of NEIGHBORHOODS) {
-    for (let i = 0; i < 8; i++) {
+    const writtenHere = ROSTER.filter((n) => n.neighborhoodId === hood.id);
+    for (const n of writtenHere) {
+      const trade = ARCHETYPES.findIndex((a) => a.skills.includes(n.trade));
+      makePerson(w, rng, hood.id, trade, n.name, -rng.int(4, 104), true, {
+        id: personIdOf(n.key),
+        role: n.role,
+      });
+    }
+    // Twelve to a pod. The member's own pod keeps one place for them.
+    const size = hood.id === MEMBER_NEIGHBORHOOD ? POD_SIZE - 1 : POD_SIZE;
+    for (let i = writtenHere.length; i < size; i++) {
       // 11 is coprime with the archetype count, so every archetype appears.
       makePerson(w, rng, hood.id, arch[(ix * 11) % arch.length], personNameFor(seed, ix), -rng.int(4, 104));
       ix++;

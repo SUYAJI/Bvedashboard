@@ -1,19 +1,9 @@
 // The nine Blueprint DNA roles from the 2015 CACOON card. A member's role decides how Blue words
 // its prompts and which quick answers the Studio offers, so the same broadcast plays differently
 // for a Builder than for a Storyteller.
-export const ROLE_IDS = [
-  'Connector',
-  'Builder',
-  'Developer',
-  'Designer',
-  'Visionary',
-  'Storyteller',
-  'Communicator',
-  'Perfector',
-  'Creative Orchestrator',
-] as const;
+import { ROLE_IDS, type RoleId } from '../../sim/roles.ts';
 
-export type RoleId = (typeof ROLE_IDS)[number];
+export { ROLE_IDS, type RoleId };
 
 export interface Role {
   id: RoleId;
