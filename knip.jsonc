@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": ["scripts/*.ts"],
+  "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "e2e/**/*.ts"],
+  // The engine is checked by its own scripts and is not read by a screen yet, so parts of it have no
+  // importer. Remove this once the screens read it.
+  "ignoreIssues": { "src/sim/**": ["files", "exports", "types"] },
+}

@@ -8,7 +8,7 @@ The Studio is a live session of The Orchestrator Podcast. Four studio cameras ar
 
 The Academy teaches the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
-The older Portland simulation sits behind the Academy as the Simulator: a deterministic model of the same network where pairings, projects and a weekly tick change a shared world.
+Underneath is a deterministic model of a Portland network, in `src/sim`, where pairings, projects and a weekly tick change a shared world. It has its own checks and is being connected to the screens.
 
 This is a prototype in development. Nothing talks to a server, and everyone but you is written. The How page lists what is staged against what a real build would run on.
 
@@ -30,51 +30,67 @@ npm run dev
 npm run verify
 ```
 
-`npm run verify` runs everything below in order: `typecheck`, `lint`, `test`, `check` and `build`.
+The browser tests need Chromium once: `npx playwright install chromium`.
 
-`npm test` runs the Vitest suites. One covers the rules of the Academy experiences. The main one plays the whole broadcast from the first second to after the end, once with nobody answering and once as a member who takes part, and checks every moment of it.
+`npm run verify` runs everything below in order and has to pass before a push:
 
-`npm run check` runs six checks on the model without a browser (Node 22 or later):
-
-- `simcheck` : the engine is deterministic, replays match, and limits and gates hold
-- `econcheck` : accounts balance to zero, goods add up, and credits, the fund, and futures behave
-- `explaincheck` : every claim Blue makes still matches the world it describes
-- `insidecheck` : the traced week on the Inside page reproduces the engine, and its source links are current
-- `stagecheck` and `roundcheck` : the animated home page and the round table match the engine's records
-
-After editing `src/sim`, run `npm run sourcemap` to refresh the line numbers the Inside page links to.
+- `typecheck` and `lint` : strict TypeScript, ESLint with the React hooks and accessibility rules, and formatting
+- `unused` : no unused files, exports or packages
+- `test` : the rules of the Academy experiences, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
+- `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, every claim Blue makes matches the world it describes, and a traced week agrees with the engine
+- `build` and `size` : a first visit to Home stays under 100 kB of compressed JavaScript and 30 kB of CSS, and every other screen adds at most 60 kB
+- `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, and a visitor's way through works. White text laid over the photographs is excused from the contrast rule for now
 
 ## How it's built
 
-The show is organised by feature, and each area is its own chunk that loads when it is opened.
+The app is organised by feature. Each area is its own chunk that loads when it is opened, with its styles beside it.
 
-- `src/show` : the frame around every area (rail, top bar, the perspective dialog) and what is remembered about the member
+- `src/app` : the routes and the page defaults
+- `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it
 - `src/features/boot` : the boot sequence
-- `src/features/orb` : Blue's orb, a three.js scene loaded on demand with a CSS sphere underneath it
-- `src/features/home` : the live card, Blue's queue, the cohort field, the activity stream and the cycle
-- `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns
+- `src/features/home` : Blue's conversation, the live card, the stream around the member and the cycle
+- `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns. `session.ts` holds the one session every screen shares
+- `src/features/fund` : the bucket a pod fills together
 - `src/features/academy` : four guided experiences (Stone Soup, Find your role, Where a dollar goes, Split a surplus). Each keeps its rules in a plain TypeScript file beside its component, and each loads only when opened
-- `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read; the cards beside each answer are in `Cards.tsx`
+- `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
 - `src/features/how` : the staged parts against a real build
-- `src/lib`, `src/ui` : the clock, the store, sound, glyphs and avatars
+- `src/show` : what is remembered about the member, and the frame around the lessons and the How page
+- `src/lib`, `src/ui` : the store, sound, glyphs and avatars
 
 The studio footage is free stock from one multi-camera shoot on Mixkit, compressed and served from the app.
 
-### The Simulator
+### The model
 
-The simulation lives in `src/sim`, in plain TypeScript with no React: one world object, `applyAction`, and a weekly `tick`.
+The simulation lives in `src/sim`, in plain TypeScript: one world object, `applyAction`, and a weekly `tick`.
 
 - `world/portland.ts` : neighborhoods, organizations, spaces, and projects
 - `world/generate.ts` : the seeded population and their postings
 - `match.ts` : scoring, with the reason behind each factor
 - `engine.ts` : actions and the weekly tick
 - `metrics.ts` : neighborhood stats, the cooperation graph, and circulation
+- `trace.ts` : one week of one place, with every input and result
 - `blue.ts` : Blue's answers
 - `assumptions.ts` : every number the model uses, with the reason for it
 - `store.ts` : the save is a seed plus a list of actions, and the world is always rebuilt from them
 
-The interface is in `src/app` (the shell, Blue's panel, shared pieces) and `src/pages`. `src/components/simulations` holds three short lessons from the first prototype.
+The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison.
 
-The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison. The `/inside` page walks through the architecture, the steps of a week, and the rules as written in the code, and traces one week with every formula recomputed against the engine.
+## Built with
+
+Something is added here when the app needs it and it does the job better than writing it by hand.
+
+| | What it does here | Why |
+|---|---|---|
+| [React](https://react.dev) and [React Router](https://reactrouter.com) | The screens and the addresses they live at | Every screen can be linked to and loads by itself |
+| [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org) | The build, and types across the app and the model | One quick build for both, with the model running as it is in Node |
+| [ink](https://www.inklestudios.com/ink/), through [inkjs](https://github.com/y-lohse/inkjs) | Blue's conversation on Home | A branching conversation stays readable as text. It is compiled at build time, so only the player ships, after the first paint |
+| [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | Text | Served from the app through [Fontsource](https://fontsource.org), so nothing is asked of another server |
+| [Vitest](https://vitest.dev) | Tests of the rules and scripts | Shares the app's build, so `.ink` files work in tests |
+| [Playwright](https://playwright.dev) with [axe-core](https://github.com/dequelabs/axe-core) | Every screen at four widths, with accessibility checks | Replaces checking each one by hand after every change |
+| [Knip](https://knip.dev) and [Size Limit](https://github.com/ai/size-limit) | Unused code and download budgets | Neither can creep back without failing `verify` |
+
+Two parts follow designs that already work elsewhere, without using their code: the bucket a pod fills together follows [Cobudget](https://cobudget.com), and the offers, requests and events around the member follow [Hylo](https://www.hylo.com).
+
+The sphere's shader, the player controls, the icons, the sound and the glass are written for this app.

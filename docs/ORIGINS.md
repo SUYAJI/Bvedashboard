@@ -41,7 +41,7 @@ In September 2018, Michkael sent me a 13-page document of user stories and UX id
 - **The Storehouse economy**, with bulk buying, pooled stock, spoilage, and tools returned after building.
 - **Blue's explanations** : each claim is labeled as an observation, an assumption, a suggestion, or uncertain, and can be traced back to the world it describes.
 
-Every number the model uses is listed with its reason in `src/sim/assumptions.ts` and shown in the app.
+Every number the model uses is listed with its reason in `src/sim/assumptions.ts`.
 
 ## How they connect
 
@@ -58,4 +58,4 @@ Every number the model uses is listed with its reason in `src/sim/assumptions.ts
 
 ## Earlier versions
 
-This repository started as the dashboard prototype I designed for Blue Voice in late 2025, which is still in the commit history. The simulation replaced it and kept three of its lessons and the idea of sharing surplus between places.
+This repository started as the dashboard prototype I designed for Blue Voice in late 2025, which is still in the commit history. The simulation replaced it and kept the idea of sharing surplus between places. The simulation's own pages have since given way to the current screens, and its model carries on in `src/sim`.
