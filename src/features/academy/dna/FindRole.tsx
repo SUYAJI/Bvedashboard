@@ -1,7 +1,7 @@
 // Find your role. Five choices, and with each one the ring of nine roles shifts toward where the
 // member leans. The last step hands them the role and lets them keep it.
 import { useState } from 'react';
-import { setRole, useMember } from '../../../show/member.ts';
+import { take, useRole } from '../../../show/live.ts';
 import { Glyph } from '../../../ui/glyphs.tsx';
 import { ROLES, ROLE_IDS } from '../../blueprint/roles.ts';
 import { Lesson } from '../Lesson.tsx';
@@ -10,7 +10,7 @@ import { QUESTIONS, ranked, score } from './quiz.ts';
 const TAU = Math.PI * 2;
 
 export default function FindRole() {
-  const me = useMember();
+  const role = useRole();
   const [answers, setAnswers] = useState<number[]>([]);
   const [kept, setKept] = useState(false);
 
@@ -27,7 +27,7 @@ export default function FindRole() {
     setKept(false);
   };
   const keep = () => {
-    setRole(first);
+    void take({ type: 'set-archetype', archetype: first });
     setKept(true);
   };
 
@@ -45,7 +45,7 @@ export default function FindRole() {
       }
       action={
         revealed
-          ? { label: me.role === first ? `Keep ${first}` : `Make ${first} mine`, onClick: keep }
+          ? { label: role === first ? `Keep ${first}` : `Make ${first} mine`, onClick: keep }
           : undefined
       }
       onReplay={replay}

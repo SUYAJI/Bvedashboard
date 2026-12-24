@@ -92,7 +92,25 @@
   white-space: nowrap;
 }
 
+.hs-met.is-blocked {
+  flex: 0 1 11em;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  white-space: normal;
+  text-align: right;
+}
+
+.hs-none {
+  font-size: 0.9375rem;
+  color: #3a3c44;
+}
+
 @media (max-width: 760px) {
+  .hs-met.is-blocked {
+    flex-basis: auto;
+    text-align: left;
+  }
+
   .hs {
     border-radius: 30px;
     padding: 22px 20px;

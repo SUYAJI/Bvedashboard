@@ -3,7 +3,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
-import { useMember } from '../../show/member.ts';
+import { useView } from '../../show/live.ts';
 import { Ground } from '../../identity/Ground.tsx';
 import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
@@ -75,8 +75,9 @@ export function LessonRoute() {
 }
 
 export default function Academy() {
-  const me = useMember();
-  const finished = LESSON_IDS.filter((id) => me.learned.includes(id)).length;
+  const earned = useView()?.said.earned ?? [];
+  const learned = (id: LessonId) => earned.includes(`lesson:${id}`);
+  const finished = LESSON_IDS.filter(learned).length;
   const [active, setActive] = useState<LessonId | null>(null);
 
   useEffect(() => {
@@ -113,7 +114,7 @@ export default function Academy() {
         <ol className="al-list">
           {LESSON_IDS.map((id, i) => {
             const lesson = LESSONS[id];
-            const done = me.learned.includes(id);
+            const done = learned(id);
             return (
               <li key={id}>
                 <Link

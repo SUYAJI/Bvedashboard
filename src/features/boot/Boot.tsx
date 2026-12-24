@@ -7,7 +7,8 @@ import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { Lockup } from '../../identity/Marks.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
-import { BOOT_LENGTH, BOOT_STEPS } from './sequence.ts';
+import { useLive } from '../../show/live.ts';
+import { BOOT_LENGTH, bootSteps } from './sequence.ts';
 import '../../identity/identity.css';
 import './boot.css';
 
@@ -17,7 +18,11 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const reduced = useReducedMotion();
   const [ticked, setTicked] = useState(0);
   const [skipped, setSkipped] = useState(false);
-  const elapsed = reduced ? BOOT_LENGTH : ticked;
+  const { view, failed } = useLive();
+  const steps = bootSteps(view);
+  // The sequence reports what the engine says, so it waits at the start until the engine has started.
+  const held = view || failed ? ticked : Math.min(ticked, steps[0].at - 1);
+  const elapsed = reduced ? BOOT_LENGTH : held;
   const finished = elapsed >= BOOT_LENGTH;
   const leaving = skipped || finished;
 
@@ -38,7 +43,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(id);
   }, [leaving, onDone, reduced]);
 
-  const shown = BOOT_STEPS.filter((s) => elapsed >= s.at);
+  const shown = steps.filter((s) => elapsed >= s.at);
   const current = shown[shown.length - 1];
   const progress = Math.min(1, elapsed / BOOT_LENGTH);
   const lit = new Set(shown.map((s) => s.layer));

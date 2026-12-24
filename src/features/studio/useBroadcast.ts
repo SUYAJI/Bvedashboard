@@ -2,10 +2,10 @@
 // the things the member can do.
 import { useCallback, useMemo } from 'react';
 import { sound } from '../../lib/sound.ts';
-import { reward, saveSession } from '../../show/member.ts';
+import { peek, take } from '../../show/live.ts';
 import type { RoleId } from '../blueprint/roles.ts';
 import { openAsk, viewAt } from './broadcast.ts';
-import { ANSWER_REWARD, type AskId, type Signal } from './episode.ts';
+import { type AskId, type Signal } from './episode.ts';
 import { session, useSession } from './session.ts';
 
 export function useBroadcast(role: RoleId) {
@@ -14,8 +14,11 @@ export function useBroadcast(role: RoleId) {
 
   const answer = useCallback((ask: AskId, text: string) => {
     session.act((prev) => [...prev, { kind: 'answer', at: session.now(), ask, text }]);
-    saveSession({ [ask]: text });
-    reward(`studio:${ask}`, ANSWER_REWARD);
+    // A have becomes an offer and a want becomes a request, both in the member's own words.
+    void take({ type: 'say', kind: ask === 'have' ? 'offer' : 'need', text }).then(() => {
+      const credits = peek()?.pays.answer;
+      if (credits) void take({ type: 'earn', key: `answer:${ask}`, credits });
+    });
     sound.chord([0, 2, 4]);
   }, []);
 
@@ -46,7 +49,7 @@ export function useBroadcast(role: RoleId) {
     session.act((prev) =>
       prev.some((a) => a.kind === 'commit') ? prev : [...prev, { kind: 'commit', at: session.now() }],
     );
-    saveSession({ committed: true });
+    void take({ type: 'join-cycle' });
     sound.chord([0, 4, 7]);
   }, []);
 

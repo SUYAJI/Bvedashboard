@@ -88,9 +88,21 @@ The same seed and actions always give the same world. Each person, project, and 
 - `resource-tree.ts` : the Community Resource Tree. Every thing, skill, service and block of time is a token with one owner, nested by sector and kind
 - `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
 - `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. It starts on day 34
-- `select/` : what each screen reads
+- `say.ts` : turns what a member types into an offer or a request the model can match
+- `select/` : what each screen reads, gathered into one plain record in `select/view.ts`
+- `worker.ts` : runs all of it in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), off the page's own thread
 
 Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighbourhood is read only by its members, every token has exactly one owner, and credits always come to zero. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
+
+### How the screens read it
+
+No figure on Home, the episode, Blue's page or the funding bucket is written in the interface. The engine starts in a worker, beside the first frame and not ahead of it, and sends the page a view: the member, the cycle, the pod, what Blue has waiting, the stream, the gatherings, the bucket and the cohort's totals. `src/show/live.ts` holds the last view and nothing else of the engine.
+
+Everything a visitor does is a step: saying yes to an invitation, answering a request, putting credits in a bucket, a typed answer in the session, a lesson finished. The page posts the step to the worker, the engine applies it or refuses it, and a new view comes back. The save in the browser is the seed and the list of steps, so a return visit replays into the same world.
+
+A day of the cycle goes by every twenty seconds while the page is in front, until day 90, and the strip at the foot of Home holds or releases it. Opening any address with `?hold` keeps the day still.
+
+A browser without Ed25519 (before 2025 for Chromium) runs the same world with the same identifiers and no signatures.
 
 ## Built with
 

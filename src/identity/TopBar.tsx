@@ -1,7 +1,7 @@
 // The bar across the top of every area on the new identity: the mark, where you can go, and the
 // member's credit balance.
 import { Link } from 'react-router-dom';
-import { useMember } from '../show/member.ts';
+import { useView } from '../show/live.ts';
 import { Icon, type IconName } from './Icon.tsx';
 import { Lockup } from './Marks.tsx';
 import './identity.css';
@@ -12,7 +12,7 @@ const AREAS: Array<{ id: 'home' | 'academy'; label: string; to: string; icon: Ic
 ];
 
 export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'home' | 'academy' | null }) {
-  const { credits } = useMember();
+  const view = useView();
   const glass = tone === 'day' ? 'cc-glass-thin' : 'cc-glass';
   return (
     <header className="cc-top">
@@ -33,7 +33,8 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'hom
         ))}
       </nav>
       <p className={`cc-top-credits ${glass}`} aria-live="polite">
-        <b>{credits}</b> credits
+        {view ? <b>{view.member.credits}</b> : <span className="cc-wait" aria-label="Counting your" />}{' '}
+        credits
       </p>
     </header>
   );

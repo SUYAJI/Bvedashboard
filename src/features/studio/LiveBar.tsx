@@ -1,7 +1,7 @@
 // Tonight's session as a slim bar that stays with the member on every screen: what is being said
 // right now, a way to pause it, and the way back into the room.
 import { Link } from 'react-router-dom';
-import { useMember } from '../../show/member.ts';
+import { useRole } from '../../show/live.ts';
 import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { viewAt } from './broadcast.ts';
@@ -9,7 +9,7 @@ import { SHOW, SPEAKERS } from './episode.ts';
 import { session, useSession } from './session.ts';
 
 export function LiveBar({ tone }: { tone: 'day' | 'night' }) {
-  const { role } = useMember();
+  const role = useRole();
   const { t, running, actions } = useSession();
   const view = viewAt(t, actions, role);
   const speaker = view.caption ? PEOPLE[SPEAKERS[view.caption.who].person].name.split(' ')[0] : null;

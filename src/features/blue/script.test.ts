@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { PEOPLE } from '../../show/people.ts';
-import { ROLE_IDS } from '../blueprint/roles.ts';
-import {
-  ECOSYSTEM,
-  INTRODUCTIONS,
-  TOPICS,
-  greeting,
-  ideasFor,
-  reply,
-  topicFor,
-  type Permits,
-} from './script.ts';
+import type { View } from '../../show/live.ts';
+import { TOPICS, changeOf, greeting, reply, topicFor, type Permits } from './script.ts';
 
 const OPEN: Permits = { offers: true, schedule: true, credits: true };
+
+/** As much of the engine's view as Blue's sentences read. */
+const VIEW = {
+  member: { role: 'Storyteller' },
+  pod: { name: 'Montavilla pod' },
+  cycle: { day: 41, length: 90 },
+  ecosystem: { circulation: 13059, growth: -13, cooperation: 83, agreementsKept: 100 },
+  week: [{ when: 'Each week', what: '3 hours at the kitchen' }],
+  waiting: [{ id: 'a' }, { id: 'b' }],
+  introductions: [{}],
+} as unknown as View;
 
 describe('what Blue says', () => {
   it('finds the topic a typed message is about', () => {
@@ -22,36 +23,34 @@ describe('what Blue says', () => {
     expect(topicFor('tell me a joke')).toBeNull();
   });
 
-  it('answers every topic for every role', () => {
-    for (const role of ROLE_IDS)
-      for (const topic of TOPICS) {
-        const r = reply(topic.id, role, OPEN);
-        expect(r.topic).toBe(topic.id);
-        expect(r.text.length).toBeGreaterThan(20);
-        expect(r.card).toBeDefined();
-      }
-  });
-
-  it('refuses a topic when the member has closed what it needs', () => {
-    const r = reply('week', 'Builder', { ...OPEN, schedule: false });
-    expect(r.topic).toBe('blocked');
-    expect(r.card).toBe('permits');
-    expect(reply('report', 'Builder', { offers: false, schedule: false, credits: false }).topic).toBe(
-      'report',
-    );
-  });
-
-  it('names the role in the greeting and builds the first idea from it', () => {
-    expect(greeting('Storyteller', 9).text).toContain('Good morning. You are a Storyteller');
-    for (const role of ROLE_IDS) {
-      const ideas = ideasFor(role);
-      expect(ideas).toHaveLength(3);
-      expect(ideas[0].title).not.toMatch(/^I /);
+  it('answers every topic with something to look at', () => {
+    for (const topic of TOPICS) {
+      const r = reply(topic.id, VIEW, OPEN);
+      expect(r.topic).toBe(topic.id);
+      expect(r.text.length).toBeGreaterThan(20);
+      expect(r.card).toBeDefined();
     }
   });
 
-  it('only introduces people who exist, and keeps its numbers consistent', () => {
-    for (const pair of Object.values(INTRODUCTIONS)) for (const id of pair) expect(PEOPLE[id]).toBeDefined();
-    expect(ECOSYSTEM.weekly.reduce((a, b) => a + b, 0)).toBe(ECOSYSTEM.circulation);
+  it('refuses a topic when the member has closed what it needs', () => {
+    const r = reply('week', VIEW, { ...OPEN, schedule: false });
+    expect(r.topic).toBe('blocked');
+    expect(r.card).toBe('permits');
+    expect(reply('report', VIEW, { offers: false, schedule: false, credits: false }).topic).toBe('report');
+  });
+
+  it('takes the role, the pod, the day and every figure from the view', () => {
+    expect(greeting(VIEW, 9).text).toContain(
+      'Good morning. You are a Storyteller in the Montavilla pod, and it is day 41 of 90',
+    );
+    expect(reply('visualize', VIEW, OPEN).text).toContain('$13,059');
+    expect(reply('visualize', VIEW, OPEN).text).toContain('down 13% on the week before');
+    expect(reply('report', VIEW, OPEN).text).toContain('83% of agreements');
+    expect(reply('week', VIEW, OPEN).text).toContain('One thing has your name on it, and 2 more are waiting');
+  });
+
+  it('says a change in plain words whichever way it went', () => {
+    expect(changeOf(12)).toBe('up 12% on the week before');
+    expect(changeOf(0)).toBe('level with the week before');
   });
 });

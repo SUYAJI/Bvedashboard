@@ -1,30 +1,38 @@
 // What people around the member are offering, asking for and gathering for, newest first. The
-// member can filter by kind and answer a post; a new post arrives every few seconds.
-import { useEffect, useState } from 'react';
-import { answerPost, useMember } from '../../show/member.ts';
-import { initials, PEOPLE } from '../../show/people.ts';
-import { POST_WORDS, POSTS, type PostKind } from './data.ts';
+// member can filter by kind and answer a post. New ones arrive as the days go by.
+import { useState } from 'react';
+import { take, useView, type View } from '../../show/live.ts';
+import { initials } from '../../show/people.ts';
 import './stream.css';
 
-const EVERY = 6500;
+type Post = View['stream'][number];
+type Kind = Post['kind'];
+
 const SHOWN = 4;
-const KINDS = Object.keys(POST_WORDS) as PostKind[];
+const WORDS: Record<Kind, { label: string; plural: string; answer: string; answered: string }> = {
+  offer: { label: 'Offer', plural: 'Offers', answer: 'I’m interested', answered: 'Agreed with you' },
+  request: { label: 'Request', plural: 'Requests', answer: 'I can help', answered: 'You are helping' },
+  event: { label: 'Event', plural: 'Events', answer: 'I’ll be there', answered: 'You are going' },
+};
+const KINDS = Object.keys(WORDS) as Kind[];
+
+function Answer({ post }: { post: Post }) {
+  const words = WORDS[post.kind];
+  if (post.state === 'met') return <span className="hs-met">Met by {post.metBy}</span>;
+  if (post.state === 'mine') return <span className="hs-met">{words.answered}</span>;
+  if (!post.answer) return <span className="hs-met is-blocked">{post.blocked}</span>;
+  const step = post.answer;
+  return (
+    <button className="cc-pill" onClick={() => void take(step)}>
+      {words.answer}
+    </button>
+  );
+}
 
 export function Stream() {
-  const { answered } = useMember();
-  const [filter, setFilter] = useState<PostKind | null>(null);
-  const [head, setHead] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => !document.hidden && setHead((h) => h + 1), EVERY);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const pool = filter ? POSTS.filter((post) => post.kind === filter) : POSTS;
-  const posts = Array.from(
-    { length: Math.min(SHOWN, pool.length) },
-    (_, i) => pool[(head + i) % pool.length],
-  );
+  const view = useView();
+  const [filter, setFilter] = useState<Kind | null>(null);
+  const posts = (view?.stream ?? []).filter((post) => !filter || post.kind === filter).slice(0, SHOWN);
 
   return (
     <section className="hs cc-glass-day" aria-labelledby="hs-title">
@@ -41,42 +49,39 @@ export function Stream() {
               aria-pressed={filter === kind}
               onClick={() => setFilter(kind)}
             >
-              {POST_WORDS[kind].plural}
+              {WORDS[kind].plural}
             </button>
           ))}
         </div>
       </header>
-      <ul>
-        {posts.map((post) => {
-          const person = PEOPLE[post.who];
-          const words = POST_WORDS[post.kind];
-          const mine = answered.includes(post.id);
-          return (
-            <li key={post.id}>
-              <span
-                className="cc-face is-small"
-                aria-hidden="true"
-                style={{ ['--hue' as string]: person.hue }}
-              >
-                {initials(person.name)}
-              </span>
+      <ul aria-live="polite" aria-busy={!view}>
+        {!view &&
+          Array.from({ length: SHOWN }, (_, i) => (
+            <li key={i} aria-hidden="true">
+              <span className="cc-face is-small" />
               <p>
-                <span className={`hs-kind is-${post.kind}`}>{words.label}</span>
-                <b>{person.name.split(' ')[0]}</b> · {post.where}
-                <span className="hs-text">{post.text}</span>
+                <span className="cc-wait is-line" />
               </p>
-              {post.met ? (
-                <span className="hs-met">Met by {PEOPLE[post.met].name.split(' ')[0]}</span>
-              ) : mine ? (
-                <span className="hs-met">{words.answered}</span>
-              ) : (
-                <button className="cc-pill" onClick={() => answerPost(post.id)}>
-                  {words.answer}
-                </button>
-              )}
             </li>
-          );
-        })}
+          ))}
+        {view && posts.length === 0 && <li className="hs-none">Nothing of this kind is open today.</li>}
+        {posts.map((post) => (
+          <li key={post.address}>
+            <span
+              className="cc-face is-small"
+              aria-hidden="true"
+              style={{ ['--hue' as string]: post.who.hue }}
+            >
+              {initials(post.who.name)}
+            </span>
+            <p>
+              <span className={`hs-kind is-${post.kind}`}>{WORDS[post.kind].label}</span>
+              <b>{post.who.first}</b> · {post.where}
+              <span className="hs-text">{post.text}</span>
+            </p>
+            <Answer post={post} />
+          </li>
+        ))}
       </ul>
     </section>
   );

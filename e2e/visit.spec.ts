@@ -1,5 +1,6 @@
-// What a visitor does on their way through: arrive, answer Blue, use the live picture, ask Blue
-// something, take part in the session, and finish a lesson.
+// What a visitor does on their way through: arrive, answer Blue, help a neighbour, fund a bucket,
+// use the live picture, ask Blue something, take part in the session, and finish a lesson.
+import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 
 test.describe('arriving for the first time', () => {
@@ -25,15 +26,51 @@ test('the skip link is the first stop and leads to the page', async ({ page }) =
   await expect(page.locator('#main-content')).toHaveCount(1);
 });
 
-test('answering Blue signs the offer and is remembered', async ({ page }) => {
-  await page.goto('/');
+const credits = (page: Page) => page.locator('.cc-top-credits b');
+
+test('saying yes to Blue changes the world, and the world is remembered', async ({ page }) => {
+  await page.goto('/?hold');
   const blue = page.getByRole('region', { name: 'Blue' });
   await expect(blue).toContainText('3 waiting for you');
-  await blue.getByRole('button', { name: 'Offer Saturday' }).click();
-  await expect(blue).toContainText('Signed by you and Imani');
+  await blue.getByRole('button', { name: 'Why me?' }).click();
+  await expect(blue).toContainText('your blueprint lists hosting');
+  await blue.getByRole('button', { name: 'Join' }).click();
+  await expect(blue).toContainText('You are on the crew at');
   await expect(blue).toContainText('2 waiting for you');
   await page.reload();
   await expect(blue).toContainText('2 waiting for you');
+  await expect(blue).not.toContainText('invited you');
+});
+
+test('answering a request and funding a bucket both show at once', async ({ page }) => {
+  await page.goto('/?hold');
+  await expect(credits(page)).toHaveText('90');
+  const around = page.getByRole('region', { name: 'Around you' });
+  await around.getByRole('button', { name: 'Requests' }).click();
+  await around.getByRole('button', { name: 'I can help' }).first().click();
+  await expect(around).toContainText('You are helping');
+  await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
+  await expect(credits(page)).toHaveText('70');
+  await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
+});
+
+test('what the member says in the session reaches Home', async ({ page }) => {
+  await page.goto('/studio?t=42&hold');
+  await page.locator('.bp-answer').first().click();
+  await expect(credits(page)).toHaveText('110');
+  await page.getByRole('link', { name: 'CACOON, home' }).click();
+  const blue = page.getByRole('region', { name: 'Blue' });
+  await expect(blue).toContainText('You said “');
+  await expect(blue).toContainText('in the session');
+});
+
+test('days go by on their own until the member holds them', async ({ page }) => {
+  await page.goto('/');
+  const cycle = page.getByRole('heading', { name: /^Day \d+ of 90/ });
+  await expect(cycle).toContainText('Day 34');
+  await expect(cycle).toContainText('Day 35', { timeout: 30_000 });
+  await page.getByRole('button', { name: 'Hold the day' }).click();
+  await expect(page.getByRole('button', { name: 'Let days pass' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('the live picture plays and pauses, and Join opens the session', async ({ page }) => {
@@ -49,7 +86,7 @@ test('the live picture plays and pauses, and Join opens the session', async ({ p
 test('Blue answers a question on its own page', async ({ page }) => {
   await page.goto('/blue');
   await page.getByRole('button', { name: 'Visualize this cycle' }).click();
-  await expect(page.getByRole('log')).toContainText('Local circulation is at');
+  await expect(page.getByRole('log')).toContainText('has moved between neighbours');
 });
 
 test('the session can be listened to, watched and joined in', async ({ page }) => {

@@ -15,6 +15,19 @@
   font: 400 1.0625rem var(--cc-text);
 }
 
+.hu-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.hu-day .cc-pill {
+  min-height: 36px;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+}
+
 .hu ul {
   display: flex;
   flex-wrap: wrap;

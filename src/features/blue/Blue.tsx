@@ -1,15 +1,15 @@
 // Talking with Blue. The member asks by tapping or typing, Blue thinks for a beat, then answers a
 // line at a time with something to look at or act on. The orb moves while Blue is speaking.
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
-import { saveInsight, useMember } from '../../show/member.ts';
+import { saveInsight, useAsides } from '../../show/asides.ts';
+import { useView } from '../../show/live.ts';
 import { Ground } from '../../identity/Ground.tsx';
 import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
-import { AGENT } from '../adam/agent.ts';
 import { LiveBar } from '../studio/LiveBar.tsx';
 import { Card } from './Cards.tsx';
 import { SAVED, TOPICS, UNKNOWN, greeting, reply, topicFor, type Reply, type TopicId } from './script.ts';
@@ -59,11 +59,10 @@ function Typed({ text, onDone }: { text: string; onDone: () => void }) {
 }
 
 export default function Blue() {
-  const me = useMember();
+  const me = useAsides();
+  const view = useView();
   const [params] = useSearchParams();
-  const [messages, setMessages] = useState<Message[]>(() => [
-    { id: 0, from: 'blue', text: '', reply: greeting(me.role, new Date().getHours()) },
-  ]);
+  const [asked, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState<TopicId | 'unknown' | null>(null);
   const [typing, setTyping] = useState(true);
   const [draft, setDraft] = useState('');
@@ -75,29 +74,42 @@ export default function Blue() {
   }, []);
 
   const ask = (text: string, topic: TopicId | 'unknown') => {
-    setMessages((prev) => [...prev, { id: prev.length, from: 'you', text }]);
+    setMessages((prev) => [...prev, { id: prev.length + 1, from: 'you', text }]);
     setPending(topic);
   };
+
+  // Blue greets the member once it can read the world, from the world as it was at that moment.
+  const ready = view !== null;
+  const hello = useMemo(
+    () => (view ? greeting(view, new Date().getHours()) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the greeting is said once
+    [ready],
+  );
+  const messages = useMemo<Message[]>(
+    () => (hello ? [{ id: 0, from: 'blue', text: '', reply: hello }, ...asked] : []),
+    [hello, asked],
+  );
 
   // A link from Home can open the conversation on a topic.
   useEffect(() => {
     const topic = TOPICS.find((t) => t.id === params.get('ask'));
-    if (topic && !opened.current) {
+    if (ready && topic && !opened.current) {
       opened.current = true;
       ask(topic.ask, topic.id);
     }
-  }, [params]);
+  }, [params, ready]);
 
   useEffect(() => {
-    if (!pending) return;
+    if (!pending || !view) return;
     const id = window.setTimeout(() => {
-      const answer = pending === 'unknown' ? UNKNOWN : reply(pending, me.role, me.permits);
-      setMessages((prev) => [...prev, { id: prev.length, from: 'blue', text: '', reply: answer }]);
+      const answer = pending === 'unknown' ? UNKNOWN : reply(pending, view, me.permits);
+      setMessages((prev) => [...prev, { id: prev.length + 1, from: 'blue', text: '', reply: answer }]);
       setTyping(true);
       setPending(null);
     }, THINK);
     return () => window.clearTimeout(id);
-  }, [pending, me.role, me.permits]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Blue answers from the world as it was when asked
+  }, [pending, ready, me.permits]);
 
   useEffect(() => {
     const el = log.current;
@@ -119,13 +131,13 @@ export default function Blue() {
   const save = () => {
     if (!last?.reply) return;
     saveInsight(last.reply.text);
-    setMessages((prev) => [...prev, { id: prev.length, from: 'blue', text: '', reply: SAVED }]);
+    setMessages((prev) => [...prev, { id: prev.length + 1, from: 'blue', text: '', reply: SAVED }]);
     setTyping(true);
   };
 
   const stopTyping = useCallback(() => setTyping(false), []);
-  const busy = Boolean(pending) || typing;
-  const lastId = messages[messages.length - 1].id;
+  const busy = Boolean(pending) || typing || !view;
+  const lastId = messages.at(-1)?.id;
 
   return (
     <div className="cc cc-day bl">
@@ -135,18 +147,20 @@ export default function Blue() {
       <main className="blue-page" id="main-content">
         <aside className="blue-side">
           <Orb
-            state={pending ? 'thinking' : typing ? 'speaking' : 'listening'}
+            state={pending || !view ? 'thinking' : typing ? 'speaking' : 'listening'}
             ground="light"
             className="blue-big"
           />
           <OnPhoto className="blue-words">
             <h1>Blue</h1>
             <p className="blue-state" aria-live="polite">
-              {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
+              {pending || !view ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
             </p>
             <p className="blue-reads">
-              {(AGENT.baseLinks + me.links).toLocaleString('en-US')} links, on your devices. Blue reads what
-              you open and nothing else.
+              {view
+                ? `${view.member.links.toLocaleString('en-US')} links, on your ${view.member.devices === 1 ? 'device' : `${view.member.devices} devices`}. `
+                : ''}
+              Blue reads what you open and nothing else.
             </p>
             {me.insights.length > 0 && (
               <section className="blue-kept" aria-labelledby="kept-title">

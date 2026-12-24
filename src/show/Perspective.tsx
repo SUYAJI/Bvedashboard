@@ -1,14 +1,14 @@
 // The member's own side of the network: who they are as an agent, which shared spaces they are
 // in, and their Blueprint DNA role, which they can change here.
 import { useEffect, useRef } from 'react';
-import { AGENT, NEIGHBOURHOODS, SOCIAL_DNA, shortDid } from '../features/adam/agent.ts';
+import { SOCIAL_DNA, shortDid } from '../features/adam/agent.ts';
 import { ROLES, ROLE_IDS } from '../features/blueprint/roles.ts';
 import { Glyph } from '../ui/glyphs.tsx';
-import { resetMember, setRole, useMember } from './member.ts';
+import { startOver, take, type View } from './live.ts';
 import './perspective.css';
 
-export function Perspective({ onClose }: { onClose: () => void }) {
-  const me = useMember();
+export function Perspective({ view, onClose }: { view: View; onClose: () => void }) {
+  const me = view.member;
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function Perspective({ onClose }: { onClose: () => void }) {
               role="radio"
               aria-checked={me.role === id}
               className="pv-role"
-              onClick={() => setRole(id)}
+              onClick={() => void take({ type: 'set-archetype', archetype: id })}
             >
               <Glyph name={id} size={22} />
               {id}
@@ -56,30 +56,31 @@ export function Perspective({ onClose }: { onClose: () => void }) {
           <div>
             <dt>Agent</dt>
             <dd>
-              <code>{shortDid()}</code>
-              <span>Key held on {AGENT.devices} devices</span>
+              <code>{shortDid(me.did)}</code>
+              <span>
+                Key held on {me.devices === 1 ? 'one device' : `${me.devices} devices`}
+                {view.signed ? '' : ', unsigned in this browser'}
+              </span>
             </dd>
           </div>
           <div>
             <dt>Perspective</dt>
             <dd>
-              <b className="bv-num">{(AGENT.baseLinks + me.links).toLocaleString('en-US')}</b>
+              <b className="bv-num">{me.links.toLocaleString('en-US')}</b>
               <span>links, kept on your devices</span>
             </dd>
           </div>
           <div>
             <dt>Social DNA</dt>
             <dd>
-              <b>
-                {SOCIAL_DNA.name} v{SOCIAL_DNA.version}
-              </b>
+              <b>{SOCIAL_DNA.name}</b>
               <span>{SOCIAL_DNA.signals.join(' · ')}</span>
             </dd>
           </div>
         </dl>
 
         <ul className="pv-hoods" aria-label="Neighbourhoods you are in">
-          {NEIGHBOURHOODS.map((n) => (
+          {view.spaces.map((n) => (
             <li key={n.id}>
               <span className="pv-sync" />
               <b>{n.name}</b>
@@ -92,7 +93,7 @@ export function Perspective({ onClose }: { onClose: () => void }) {
         </ul>
 
         <div className="pv-foot">
-          <button className="bv-btn is-quiet" onClick={resetMember}>
+          <button className="bv-btn is-quiet" onClick={startOver}>
             Start over
           </button>
           <button className="bv-btn is-primary" onClick={() => dialog.current?.close()}>

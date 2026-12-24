@@ -2,62 +2,66 @@
 // member can propose, people to meet, the week, and the switches for what Blue may read.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { togglePermit, useMember } from '../../show/member.ts';
-import { initials, PEOPLE } from '../../show/people.ts';
+import { togglePermit, useAsides } from '../../show/asides.ts';
+import { useView, type View } from '../../show/live.ts';
+import { initials } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
-import { NEIGHBOURHOODS } from '../adam/agent.ts';
-import { ECOSYSTEM, INTRODUCTIONS, PERMIT_LABEL, ideasFor, type CardKind, type Permit } from './script.ts';
+import { PERMIT_LABEL, type CardKind, type Permit } from './script.ts';
 import './cards.css';
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-function Chart() {
-  const top = Math.max(...ECOSYSTEM.weekly);
+function Chart({ ecosystem }: View) {
+  const { weekly, circulation, cooperation } = ecosystem;
+  const top = Math.max(1, ...weekly);
   const ring = 2 * Math.PI * 30;
+  const pitch = 234 / Math.max(1, weekly.length);
   return (
     <div className="bc-chart">
       <figure>
         <svg
           viewBox="0 0 240 110"
           role="img"
-          aria-label={`Local circulation by week, rising to ${money(top)} in week 6`}
+          aria-label={`Value moved between neighbours by week. The most in one week was ${money(top)}`}
         >
-          {ECOSYSTEM.weekly.map((value, i) => {
+          {weekly.map((value, i) => {
             const h = (value / top) * 84;
             return (
               <g key={i}>
                 <rect
-                  className={i === ECOSYSTEM.weekly.length - 1 ? 'is-now' : ''}
-                  x={8 + i * 39}
+                  className={i === weekly.length - 1 ? 'is-now' : ''}
+                  x={6 + i * pitch}
                   y={92 - h}
-                  width="27"
+                  width={pitch * 0.7}
                   height={h}
                   rx="4"
                 />
-                <text x={21.5 + i * 39} y="106">
-                  W{i + 1}
-                </text>
+                {(weekly.length <= 8 || i % 2 === 0) && (
+                  <text x={6 + i * pitch + pitch * 0.35} y="106">
+                    W{i + 1}
+                  </text>
+                )}
               </g>
             );
           })}
         </svg>
         <figcaption>
-          <b>{money(ECOSYSTEM.circulation)}</b> circulated locally this cycle
+          <b>{money(circulation)}</b> moved between neighbours this cycle
         </figcaption>
       </figure>
       <figure>
-        <svg viewBox="0 0 80 80" role="img" aria-label={`Cooperation index ${ECOSYSTEM.cooperation} percent`}>
+        <svg viewBox="0 0 80 80" role="img" aria-label={`${cooperation} percent of agreements cross pods`}>
           <circle cx="40" cy="40" r="30" className="bc-ring" />
           <circle
             cx="40"
             cy="40"
             r="30"
             className="bc-ring is-on"
-            strokeDasharray={`${(ECOSYSTEM.cooperation / 100) * ring} ${ring}`}
+            strokeDasharray={`${(cooperation / 100) * ring} ${ring}`}
             transform="rotate(-90 40 40)"
           />
           <text x="40" y="46">
-            {ECOSYSTEM.cooperation}
+            {cooperation}
           </text>
         </svg>
         <figcaption>Cooperation index</figcaption>
@@ -66,15 +70,14 @@ function Chart() {
   );
 }
 
-function Report() {
-  const cohort = NEIGHBOURHOODS.find((n) => n.id === 'portland')!;
+function Report({ ecosystem }: View) {
   const rows: Array<[string, string]> = [
-    ['Pods', String(ECOSYSTEM.pods)],
-    ['Members', `${ECOSYSTEM.members} of ${cohort.of}`],
-    ['Circulation', money(ECOSYSTEM.circulation)],
-    ['Growth', `+${ECOSYSTEM.growth}%`],
-    ['Cooperation', `${ECOSYSTEM.cooperation}%`],
-    ['Agreements kept', `${ECOSYSTEM.agreementsKept}%`],
+    ['Pods', String(ecosystem.pods)],
+    ['Members in step', `${ecosystem.inStep} of ${ecosystem.members}`],
+    ['Circulation', money(ecosystem.circulation)],
+    ['Last week', `${ecosystem.growth > 0 ? '+' : ''}${ecosystem.growth}%`],
+    ['Cooperation', `${ecosystem.cooperation}%`],
+    ['Agreements kept', `${ecosystem.agreementsKept}%`],
   ];
   return (
     <dl className="bc-report">
@@ -88,12 +91,11 @@ function Report() {
   );
 }
 
-function Ideas() {
-  const { role } = useMember();
+function Ideas({ ideas }: View) {
   const [proposed, setProposed] = useState<string[]>([]);
   return (
     <ul className="bc-list">
-      {ideasFor(role).map((idea) => (
+      {ideas.map((idea) => (
         <li key={idea.id}>
           <p>
             <b>{idea.title}</b>
@@ -114,65 +116,73 @@ function Ideas() {
   );
 }
 
-function People() {
-  const { role } = useMember();
+function People({ introductions }: View) {
   const [asked, setAsked] = useState<string[]>([]);
   return (
     <ul className="bc-list">
-      {INTRODUCTIONS[role].map((id) => {
-        const person = PEOPLE[id];
-        return (
-          <li key={id}>
-            <span className="cc-face" aria-hidden="true" style={{ ['--hue' as string]: person.hue }}>
-              {initials(person.name)}
-            </span>
-            <p>
-              <b>{person.name}</b>
-              <span>
-                {person.role} · {person.hood}
-              </span>
-            </p>
-            {asked.includes(id) ? (
-              <span className="bc-done">
-                <Glyph name="agree" size={16} stroke={2} /> Blue asked
-              </span>
-            ) : (
-              <button className="cc-pill" onClick={() => setAsked((a) => [...a, id])}>
-                Introduce me
-              </button>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Week() {
-  const rows = [
-    { when: 'Sat 9:00', what: 'Prep at Open Kitchen with Imani', to: '/' },
-    { when: 'Open', what: 'Your Tuesday shift needs one more co-signature', to: '/' },
-    { when: 'Live now', what: 'The Orchestrator Podcast is asking for haves', to: '/studio' },
-  ];
-  return (
-    <ul className="bc-list">
-      {rows.map((row) => (
-        <li key={row.what}>
-          <span className="bc-when">{row.when}</span>
+      {introductions.map(({ who, role, hood, holds }) => (
+        <li key={who.id}>
+          <span className="cc-face" aria-hidden="true" style={{ ['--hue' as string]: who.hue }}>
+            {initials(who.name)}
+          </span>
           <p>
-            <b>{row.what}</b>
+            <b>{who.name}</b>
+            <span>
+              {role} · {hood} · holds {holds}
+            </span>
           </p>
-          <Link className="cc-pill" to={row.to}>
-            Go <Glyph name="arrow" size={16} />
-          </Link>
+          {asked.includes(who.id) ? (
+            <span className="bc-done">
+              <Glyph name="agree" size={16} stroke={2} /> Blue asked
+            </span>
+          ) : (
+            <button className="cc-pill" onClick={() => setAsked((a) => [...a, who.id])}>
+              Introduce me
+            </button>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
+function Week({ week, waiting }: View) {
+  return (
+    <ul className="bc-list">
+      {week.map((row) => (
+        <li key={row.what}>
+          <span className="bc-when">{row.when}</span>
+          <p>
+            <b>{row.what}</b>
+          </p>
+        </li>
+      ))}
+      {waiting.map((item) => (
+        <li key={item.id}>
+          <span className="bc-when">Waiting</span>
+          <p>
+            <b>{item.title}</b>
+          </p>
+          <Link className="cc-pill" to="/">
+            Answer <Glyph name="arrow" size={16} />
+          </Link>
+        </li>
+      ))}
+      <li>
+        <span className="bc-when">Live now</span>
+        <p>
+          <b>The Orchestrator Podcast is asking for haves</b>
+        </p>
+        <Link className="cc-pill" to="/studio">
+          Go <Glyph name="arrow" size={16} />
+        </Link>
+      </li>
+    </ul>
+  );
+}
+
 function Permits() {
-  const { permits } = useMember();
+  const { permits } = useAsides();
   return (
     <ul className="bc-list">
       {(Object.keys(PERMIT_LABEL) as Permit[]).map((key) => (
@@ -196,7 +206,7 @@ function Permits() {
   );
 }
 
-const CARDS: Record<CardKind, () => JSX.Element> = {
+const CARDS: Record<CardKind, (view: View) => JSX.Element> = {
   chart: Chart,
   report: Report,
   ideas: Ideas,
@@ -206,10 +216,12 @@ const CARDS: Record<CardKind, () => JSX.Element> = {
 };
 
 export function Card({ kind }: { kind: CardKind }) {
+  const view = useView();
   const Body = CARDS[kind];
+  if (!view) return null;
   return (
     <div className={`bc is-${kind}`}>
-      <Body />
+      <Body {...view} />
     </div>
   );
 }

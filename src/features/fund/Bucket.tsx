@@ -1,75 +1,88 @@
-// One bucket from the group's funding round: how full it is, who is in, and a way for the member
-// to put in an amount of their own choosing. Funding is final, as it is in Cobudget.
+// One bucket from the cohort's funding round: how full it is, who is in, and a way for the member
+// to put in credits of their own. One credit covers one dollar, and funding is final.
 import { useState } from 'react';
-import { back, useMember } from '../../show/member.ts';
-import { AMOUNTS, BUCKET, funders, raised, room } from './fund.ts';
+import { take, useView } from '../../show/live.ts';
 import './fund.css';
 
 const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-export function Bucket({ t = 0 }: { t?: number }) {
-  const me = useMember();
-  const [amount, setAmount] = useState<number>(AMOUNTS[1]);
-  const total = raised(me.backed, t);
-  const left = room(me.credits, me.backed, t);
-  const funded = total >= BUCKET.goal;
+export function Bucket() {
+  const view = useView();
+  const [chosen, setChosen] = useState(20);
+  const bucket = view?.bucket;
 
+  if (!view) {
+    return (
+      <section className="bk" aria-label="Funding round">
+        <span className="cc-wait is-line" aria-label="Reading the funding round" />
+      </section>
+    );
+  }
+  if (!bucket) {
+    return (
+      <section className="bk" aria-labelledby="bk-name">
+        <h2 id="bk-name">Every bucket is full</h2>
+        <p className="bk-note">The next one opens when a place asks the cohort for funding.</p>
+      </section>
+    );
+  }
+
+  const open = bucket.amounts.filter((amount) => amount.step);
+  const pick = open.find((amount) => amount.credits === chosen) ?? open.at(-1);
   return (
     <section className="bk" aria-labelledby="bk-name">
       <p className="bk-kind">
         <i aria-hidden="true" />
-        {BUCKET.round} · closes in {BUCKET.closesInDays} days
+        {bucket.round ?? bucket.group}
+        {bucket.closesInDays !== null && ` · closes in ${bucket.closesInDays} days`}
       </p>
-      <h2 id="bk-name">{BUCKET.name}</h2>
+      <h2 id="bk-name">
+        {bucket.name}: {bucket.purpose.toLowerCase()}
+      </h2>
       <div
         className="bk-bar"
         role="progressbar"
         aria-label="Funded so far"
         aria-valuemin={0}
-        aria-valuemax={BUCKET.goal}
-        aria-valuenow={total}
-        aria-valuetext={`${dollars(total)} of ${dollars(BUCKET.goal)}`}
+        aria-valuemax={bucket.goal}
+        aria-valuenow={bucket.raised}
+        aria-valuetext={`${dollars(bucket.raised)} of ${dollars(bucket.goal)}`}
       >
-        <span style={{ transform: `scaleX(${total / BUCKET.goal})` }} />
+        <span style={{ transform: `scaleX(${bucket.raised / bucket.goal})` }} />
       </div>
       <p className="bk-sum" aria-live="polite">
-        {funded ? `Funded: ${dollars(BUCKET.goal)}` : `${dollars(total)} of ${dollars(BUCKET.goal)}`} ·{' '}
-        {funders(me.backed, t)} funders in the {BUCKET.group}
+        {dollars(bucket.raised)} of {dollars(bucket.goal)} · {bucket.funders} funders in the {bucket.group}
       </p>
-      {funded ? (
-        <p className="bk-note">The bucket is full. The hood goes in on Thursday.</p>
-      ) : (
-        <form
-          className="bk-fund"
-          onSubmit={(e) => {
-            e.preventDefault();
-            back(Math.min(amount, left));
-          }}
-        >
-          <fieldset>
-            <legend className="cc-sr">Credits to put in</legend>
-            {AMOUNTS.map((value) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="bk-amount"
-                  value={value}
-                  checked={amount === value}
-                  disabled={value > left}
-                  onChange={() => setAmount(value)}
-                />
-                <span>{value}</span>
-              </label>
-            ))}
-          </fieldset>
-          <button className="cc-pill is-action" disabled={amount > left}>
-            Fund with {amount} credits
-          </button>
-        </form>
-      )}
+      <form
+        className="bk-fund"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (pick?.step) void take(pick.step);
+        }}
+      >
+        <fieldset>
+          <legend className="cc-sr">Credits to put in</legend>
+          {bucket.amounts.map(({ credits, step }) => (
+            <label key={credits}>
+              <input
+                type="radio"
+                name="bk-amount"
+                value={credits}
+                checked={pick?.credits === credits}
+                disabled={!step}
+                onChange={() => setChosen(credits)}
+              />
+              <span>{credits}</span>
+            </label>
+          ))}
+        </fieldset>
+        <button className="cc-pill is-action" disabled={!pick}>
+          {pick ? `Fund with ${pick.credits} credits` : 'Nothing left to put in'}
+        </button>
+      </form>
       <p className="bk-note" aria-live="polite">
-        {me.backed > 0 ? `You have put in ${me.backed} credits. ` : ''}
-        {!funded && 'Funding cannot be undone.'}
+        {bucket.backed > 0 ? `You have put in ${bucket.backed} credits. ` : ''}
+        Funding cannot be undone.
       </p>
     </section>
   );

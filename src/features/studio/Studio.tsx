@@ -8,7 +8,7 @@ import { Orb } from '../../identity/orb/Orb.tsx';
 import type { OrbState } from '../../identity/orb/states.ts';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Bucket } from '../fund/Bucket.tsx';
-import { useMember } from '../../show/member.ts';
+import { useRole, useView } from '../../show/live.ts';
 import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import {
@@ -47,8 +47,9 @@ function blueNow(prompt: PromptView | null, asking: string | null): { state: Orb
 }
 
 export default function Studio() {
-  const me = useMember();
-  const { view, clock, actions, answer, say, vote, signal, commit, replay } = useBroadcast(me.role);
+  const role = useRole();
+  const world = useView();
+  const { view, clock, actions, answer, say, vote, signal, commit, replay } = useBroadcast(role);
   const [mode, setMode] = useState<Mode>('watch');
 
   useEffect(() => {
@@ -67,8 +68,8 @@ export default function Studio() {
     [actions],
   );
   const transcript = useMemo(
-    () => (mode === 'listen' ? transcriptAt(view.t, actions, me.role) : []),
-    [mode, view.t, actions, me.role],
+    () => (mode === 'listen' ? transcriptAt(view.t, actions, role) : []),
+    [mode, view.t, actions, role],
   );
 
   const waiting = openAsk(view.t, actions);
@@ -157,17 +158,18 @@ export default function Studio() {
           </header>
           <Prompt
             prompt={view.prompt}
-            role={me.role}
+            role={role}
             topics={view.topics}
             cohort={view.cohort}
-            session={me.session}
+            kept={world?.said}
+            pays={world?.pays.answer}
             onAnswer={answer}
             onVote={vote}
             onCommit={commit}
             onReplay={replay}
           />
           <div className="ep-bucket">
-            <Bucket t={view.t} />
+            <Bucket />
           </div>
         </aside>
       </main>

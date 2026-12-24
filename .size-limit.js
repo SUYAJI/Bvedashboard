@@ -25,6 +25,12 @@ const later = Object.keys(manifest).filter((key) => manifest[key].isDynamicEntry
 export default [
   { name: 'First visit to Home, scripts', path: js(firstVisit), limit: '100 kB', gzip: true },
   { name: 'First visit to Home, styles', path: css(firstVisit), limit: '30 kB', gzip: true },
+  {
+    name: 'The engine, loaded in its own thread',
+    path: 'dist/assets/worker-*.js',
+    limit: '75 kB',
+    gzip: true,
+  },
   ...later.map((key) => ({
     name: `${key.replace('src/', '')}, on top of the shared code`,
     path: js([...chunks(key)].filter((chunk) => !entry.has(chunk))),

@@ -16,6 +16,11 @@ export class Talk {
 
   constructor(json: string, vars: TalkVars = {}) {
     this.#story = new Story(json);
+    this.set(vars);
+  }
+
+  /** Tell the story what is true now, before it speaks again. */
+  set(vars: TalkVars) {
     for (const [name, value] of Object.entries(vars)) this.#story.variablesState.$(name, value);
   }
 
@@ -40,5 +45,5 @@ export class Talk {
   }
 }
 
-/** Blue's conversation on the home screen, started from what is known about the member. */
+/** Blue's conversation on the home screen, started from what the engine says is waiting. */
 export const homeTalk = (vars: TalkVars = {}) => new Talk(story, vars);

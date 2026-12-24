@@ -1,11 +1,10 @@
 // What Blue needs from the member right now: a question from the hosts, the poll, the commitment,
 // or the end of the session. Between those it shows what Blue has picked out of the conversation.
 import { Link } from 'react-router-dom';
-import { type Member } from '../../show/member.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { ROLES, type RoleId } from '../blueprint/roles.ts';
 import { type Prompt as PromptView } from './broadcast.ts';
-import { ANSWER_REWARD, type AskId } from './episode.ts';
+import { type AskId } from './episode.ts';
 import './prompt.css';
 
 interface PromptProps {
@@ -13,7 +12,10 @@ interface PromptProps {
   role: RoleId;
   topics: string[];
   cohort: number;
-  session: Member['session'];
+  /** What the member has said for themselves, as the engine holds it. */
+  kept?: { have?: string; want?: string; inCycle: boolean };
+  /** Credits an answer earns. */
+  pays?: number;
   onAnswer: (ask: AskId, text: string) => void;
   onVote: (option: number) => void;
   onCommit: () => void;
@@ -35,7 +37,8 @@ export function Prompt({
   role,
   topics,
   cohort,
-  session,
+  kept,
+  pays,
   onAnswer,
   onVote,
   onCommit,
@@ -63,7 +66,9 @@ export function Prompt({
             <i className={`bp-tag is-${prompt.signal}`}>{SIGNAL_WORD[prompt.signal]}</i>
             {prompt.answer}
           </p>
-          <p className="bp-earned">Saved to your perspective. You earned {ANSWER_REWARD} credits.</p>
+          <p className="bp-earned">
+            Saved to your perspective{pays ? `. The first answer earns ${pays} credits.` : '.'}
+          </p>
           <dl className="bp-facts">
             <div>
               <dt>Community</dt>
@@ -93,7 +98,7 @@ export function Prompt({
             </button>
           ))}
         </div>
-        <p className="bp-earned">Answering earns {ANSWER_REWARD} credits.</p>
+        {pays && <p className="bp-earned">Answering earns {pays} credits.</p>}
       </div>
     );
   }
@@ -146,18 +151,18 @@ export function Prompt({
     );
   }
 
-  const kept = [
-    session.have && { signal: 'have' as const, text: session.have },
-    session.want && { signal: 'want' as const, text: session.want },
-    session.committed && { signal: 'agree' as const, text: 'In for the next 90 days' },
+  const said = [
+    kept?.have && { signal: 'have' as const, text: kept.have },
+    kept?.want && { signal: 'want' as const, text: kept.want },
+    kept?.inCycle && { signal: 'agree' as const, text: 'In for the next 90 days' },
   ].filter((k): k is { signal: 'have' | 'want' | 'agree'; text: string } => Boolean(k));
 
   return (
     <div className="bp">
-      <h2>{kept.length ? 'Saved from tonight.' : 'The session is in your perspective.'}</h2>
-      {kept.length > 0 && (
+      <h2>{said.length ? 'Saved from tonight.' : 'The session is in your perspective.'}</h2>
+      {said.length > 0 && (
         <ul className="bp-kept">
-          {kept.map((k) => (
+          {said.map((k) => (
             <li key={k.signal}>
               <i className={`bp-tag is-${k.signal}`}>{SIGNAL_WORD[k.signal]}</i>
               {k.text}

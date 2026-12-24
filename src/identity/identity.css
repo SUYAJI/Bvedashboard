@@ -424,3 +424,30 @@
   height: 32px;
   font-size: 0.6875rem;
 }
+
+/* Stands in for a figure the engine has not sent yet: the width of the figure, without a guess at it. */
+.cc-wait {
+  display: inline-block;
+  width: 1.6em;
+  height: 0.7em;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.22;
+  vertical-align: baseline;
+}
+
+.cc-wait.is-line {
+  width: min(14em, 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-wait {
+    animation: cc-wait 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes cc-wait {
+    to {
+      opacity: 0.08;
+    }
+  }
+}

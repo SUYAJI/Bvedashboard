@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './test.ts';
 
 const SCREENS = [
-  { path: '/', title: 'CACOON', heading: /^Good (morning|afternoon|evening)/ },
+  { path: '/?hold', title: 'CACOON', heading: /^Good (morning|afternoon|evening)/ },
   { path: '/studio?t=5', title: /^Live: /, heading: /Stone Soup/ },
   { path: '/studio?t=60', title: /^Live: /, heading: /Stone Soup/ },
   { path: '/academy', title: /^Academy/, heading: 'Learn it by doing it.' },
@@ -21,6 +21,8 @@ for (const { path, title, heading } of SCREENS) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     await expect(page).toHaveTitle(title);
+    // Checked once the engine has answered, so what is tested is the screen and not its placeholders.
+    await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
 
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(spill, 'pixels wider than the window').toBeLessThanOrEqual(0);

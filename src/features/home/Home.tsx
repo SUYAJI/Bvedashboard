@@ -7,18 +7,17 @@ import { Ground } from '../../identity/Ground.tsx';
 import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Bucket } from '../fund/Bucket.tsx';
+import { useView } from '../../show/live.ts';
 import { LiveBar } from '../studio/LiveBar.tsx';
 import { BlueTalk } from './BlueTalk.tsx';
-import { CYCLE } from './data.ts';
 import { Lineup } from './Lineup.tsx';
 import { LiveCard } from './LiveCard.tsx';
 import { Stream } from './Stream.tsx';
 import './home.css';
 
-const WEEKDAY = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
-
 export default function Home() {
   const now = new Date();
+  const view = useView();
 
   useEffect(() => {
     document.title = 'CACOON';
@@ -38,8 +37,12 @@ export default function Home() {
               </Fragment>
             ))}
           </h1>
-          <p>
-            {WEEKDAY.format(now)}, day {CYCLE.day} of {CYCLE.length} in Montavilla.
+          <p aria-live="polite">
+            {view ? (
+              `Day ${view.cycle.day} of ${view.cycle.length} in ${view.pod.name.replace(/ pod$/, '')}.`
+            ) : (
+              <span className="cc-wait is-line" aria-label="Opening your pod" />
+            )}
           </p>
         </OnPhoto>
         <div className="hm-grid">

@@ -2,7 +2,7 @@
 // one thing to do next, and what you did once it is over.
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { markLearned } from '../../show/member.ts';
+import { take, useView } from '../../show/live.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { LESSONS, nextLesson, type LessonId } from './lessons.ts';
 
@@ -27,9 +27,11 @@ export function Lesson({ id, step, done, caption, action, onReplay, children }: 
     document.title = `${info.title} · Blue Voice`;
   }, [info.title]);
 
+  // Finishing pays once. The engine refuses a second claim for the same lesson.
+  const pays = useView()?.pays.lesson;
   useEffect(() => {
-    if (done) markLearned(id);
-  }, [done, id]);
+    if (done && pays) void take({ type: 'earn', key: `lesson:${id}`, credits: pays });
+  }, [done, id, pays]);
 
   return (
     <div className={`lesson is-${id}`}>

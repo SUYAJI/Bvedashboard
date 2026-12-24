@@ -1,148 +1,186 @@
-// Blue on the home screen. Blue says what is waiting, the member answers with one of a few
-// choices, and Blue carries on. The conversation itself is the ink story in blue.ink; this
-// component reveals it line by line and acts on its tags. The story and its runtime load once the
-// panel is on screen, so they do not hold up the first paint.
-import { useEffect, useState } from 'react';
+// Blue on the home screen. Blue brings what the engine has waiting, one thing at a time; the
+// member answers, the answer becomes a step in the world, and Blue says what it did. The shape of
+// the conversation is the ink story in blue.ink, which loads once the panel is on screen.
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { sound } from '../../lib/sound.ts';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
-import { member, settle, useMember, type Member } from '../../show/member.ts';
-import { initials, PEOPLE, type PersonId } from '../../show/people.ts';
-import { FLOW_STEPS, stepIndex, type FlowStep } from '../adam/flow.ts';
-import { ECOSYSTEM } from '../blue/script.ts';
-import type { Beat, Talk } from './talk.ts';
+import { FLOW_STEPS, stepIndex } from '../../network/flow.ts';
+import { pass } from '../../show/asides.ts';
+import { peek, take, useLive, type View } from '../../show/live.ts';
+import { initials } from '../../show/people.ts';
+import { changeOf } from '../blue/script.ts';
+import type { Beat, Talk, TalkVars } from './talk.ts';
 import './blue-talk.css';
+
+type Item = View['waiting'][number];
 
 const SIGN_TIME = 1300;
 const LINE_TIME = 950;
-const WAITING = ['match', 'shift', 'cosign'];
+const REFUSED = 'The pod’s rules did not allow that, so nothing changed.';
 
-function startVars(me: Member) {
-  const said = me.session.have ?? me.session.want ?? '';
+const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+/** What the story needs to know to talk about one thing, or about there being nothing. */
+function itemVars(item: Item | undefined, count: number): TalkVars {
   return {
-    role: me.role,
-    said: said && !/[.!?]$/.test(said) ? `${said}.` : said,
-    circulation: `$${ECOSYSTEM.circulation.toLocaleString('en-US')}`,
-    growth: ECOSYSTEM.growth,
-    cooperation: ECOSYSTEM.cooperation,
-    done_session: me.settled.includes('session'),
-    done_match: me.settled.includes('match'),
-    done_shift: me.settled.includes('shift'),
-    done_cosign: me.settled.includes('cosign'),
+    waiting: count,
+    line_one: item?.lines[0] ?? '',
+    line_two: item?.lines[1] ?? '',
+    yes: item?.yes.label ?? '',
+    no: item?.no.label ?? '',
+    why: item?.why ?? '',
   };
 }
 
-interface Topic {
-  title: string;
-  who: PersonId | null;
-  /** Where the agreement stood when the topic came up, and the step the member has just signed. */
-  flow: FlowStep | null;
-  signed: FlowStep | null;
+/** What Blue has noticed, in the engine's figures. */
+function worldVars({ ecosystem, member, pod, fits, said }: View): TalkVars {
+  return {
+    role: member.role,
+    circulation: money(ecosystem.circulation),
+    change: changeOf(ecosystem.growth),
+    cooperation: ecosystem.cooperation,
+    fits,
+    in_step: `${pod.sync.peers} of ${pod.sync.of} in ${pod.name} are in step.`,
+    heard: (said.have ?? said.want ?? '').replace(/[.!?]+$/, ''),
+  };
 }
 
 /** Where the conversation has got to: Blue's last beat, what it is about, and what the member said. */
 interface Turn {
   talk: Talk;
   beat: Beat;
-  topic: Topic | null;
+  item: Item | null;
   answer: string | null;
-}
-
-const isStep = (value: string | undefined): value is FlowStep => FLOW_STEPS.includes(value as FlowStep);
-
-function topicFor(beat: Beat, before: Topic | null): Topic | null {
-  const { card, who, flow, sign } = beat.tags;
-  if (card) {
-    return {
-      title: card,
-      who: who && who in PEOPLE ? (who as PersonId) : null,
-      flow: isStep(flow) ? flow : null,
-      signed: null,
-    };
-  }
-  return before && isStep(sign) ? { ...before, signed: sign } : before;
+  /** The member has just said yes and the step was signed. */
+  signed: boolean;
 }
 
 export function BlueTalk() {
-  const me = useMember();
+  const { view, failed } = useLive();
   const reduced = useReducedMotion();
   const [turn, setTurn] = useState<Turn | null>(null);
   const [shown, setShown] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const started = useRef(false);
+  const answered = useRef(new Set<string>());
   const beat = turn?.beat ?? null;
+  const ready = view !== null;
 
   useEffect(() => {
-    let wanted = true;
+    if (!ready || started.current) return;
+    started.current = true;
     void import('./talk.ts').then(({ homeTalk }) => {
-      if (!wanted) return;
-      const talk = homeTalk(startVars(member.get()));
+      const now = peek()!;
+      const talk = homeTalk({ ...worldVars(now), ...itemVars(now.waiting[0], now.waiting.length) });
       const first = talk.next();
-      setTurn({ talk, beat: first, topic: topicFor(first, null), answer: null });
+      setTurn({
+        talk,
+        beat: first,
+        item: first.tags.beat === 'item' ? now.waiting[0] : null,
+        answer: null,
+        signed: false,
+      });
     });
-    return () => {
-      wanted = false;
-    };
-  }, []);
+  }, [ready]);
 
   useEffect(() => {
     if (!beat) return;
-    const wait = beat.tags.sign && !reduced ? SIGN_TIME : 0;
+    const wait = beat.tags.result === 'yes' && turn?.signed && !reduced ? SIGN_TIME : 0;
     const timers = beat.lines.map((_, i) =>
       window.setTimeout(() => setShown(i + 1), wait + (reduced ? 0 : i * LINE_TIME)),
     );
     return () => timers.forEach((id) => window.clearTimeout(id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a beat is revealed once, when it arrives
   }, [beat, reduced]);
 
-  const choose = ({ talk, beat, topic }: Turn, index: number) => {
+  const choose = async ({ talk, beat, item }: Turn, index: number) => {
+    const label = beat.choices[index];
+    // A decision is open from the moment Blue raises something until the member says yes or no.
+    const open = item !== null && !beat.tags.result;
+    const yes = open && label === item.yes.label;
+    const no = open && label === item.no.label;
+    const asking = open && !yes && !no;
+    let signed = false;
+    if (item && (yes || no)) {
+      setBusy(true);
+      answered.current.add(item.id);
+      if (yes) signed = await take(item.yes.step);
+      else if (item.no.step) await take(item.no.step);
+      else pass(item.id);
+      talk.set({ said: no ? item.no.said : signed ? item.yes.said : REFUSED });
+      setBusy(false);
+    }
+    // Whatever Blue says next is about the world as it stands after this answer.
+    const now = peek()!;
+    const rest = now.waiting.filter((next) => !answered.current.has(next.id));
+    if (!asking) talk.set({ ...worldVars(now), ...itemVars(rest[0], rest.length) });
     const next = talk.choose(index);
     sound.start();
-    sound.tone(next.tags.sign ? 1 : 3);
-    if (next.tags.settle) settle(next.tags.settle, Number(next.tags.credits ?? 0));
+    sound.tone(signed ? 1 : 3);
     setShown(0);
-    setTurn({ talk, beat: next, topic: topicFor(next, topic), answer: beat.choices[index] });
+    setTurn({
+      talk,
+      beat: next,
+      item: next.tags.beat === 'item' ? (rest[0] ?? null) : next.tags.beat ? null : item,
+      answer: label,
+      signed,
+    });
   };
 
-  const lines = beat?.lines ?? [];
+  const lines = beat?.lines.filter(Boolean) ?? [];
   const choices = beat?.choices ?? [];
-  const topic = turn?.topic ?? null;
-  const signing = Boolean(beat?.tags.sign) && shown === 0;
+  const item = turn?.item ?? null;
+  const signing = Boolean(turn?.signed) && beat?.tags.result === 'yes' && shown === 0;
   const speaking = shown < lines.length;
-  const waiting = WAITING.filter((id) => !me.settled.includes(id)).length;
-  const done = topic?.flow ? stepIndex(topic.signed && !signing ? topic.signed : topic.flow) : -1;
+  const waiting = view?.waiting.length ?? 0;
+  const done = item ? stepIndex(turn?.signed && !signing ? item.signs : item.flow) : -1;
 
   return (
     <section className="hb cc-glass-day" aria-labelledby="hb-title">
       <Orb
-        state={signing ? 'thinking' : speaking ? 'speaking' : choices.length ? 'listening' : 'idle'}
+        state={
+          !turn || busy || signing
+            ? 'thinking'
+            : speaking
+              ? 'speaking'
+              : choices.length
+                ? 'listening'
+                : 'idle'
+        }
         ground="light"
         className="hb-orb"
       />
       <header>
         <h2 id="hb-title">Blue</h2>
-        <p aria-live="polite">{waiting ? `${waiting} waiting for you` : 'nothing waiting'}</p>
+        <p aria-live="polite">
+          {!view ? 'opening your perspective' : waiting ? `${waiting} waiting for you` : 'nothing waiting'}
+        </p>
         <Link to="/blue" className="hb-more">
           Talk with Blue
         </Link>
       </header>
 
-      {topic && (
+      {item && (
         <p className="hb-topic">
-          {topic.who && (
+          {item.who && (
             <span
               className="cc-face is-small"
               aria-hidden="true"
-              style={{ ['--hue' as string]: PEOPLE[topic.who].hue }}
+              style={{ ['--hue' as string]: item.who.hue }}
             >
-              {initials(PEOPLE[topic.who].name)}
+              {initials(item.who.name)}
             </span>
           )}
-          {topic.title}
+          {item.title}
         </p>
       )}
 
       {turn?.answer && <p className="hb-you">You: {turn.answer}</p>}
 
       <div className="hb-lines" aria-live="polite">
+        {failed && <p>This browser could not start the network, so there is nothing for me to read here.</p>}
         {signing && <p className="hb-signing">Signing…</p>}
         {lines.slice(0, shown).map((line, i) => (
           <p key={`${line}-${i}`}>{line}</p>
@@ -162,13 +200,13 @@ export function BlueTalk() {
         </ol>
       )}
 
-      {turn && !speaking && choices.length > 0 && (
+      {turn && !speaking && !busy && choices.length > 0 && (
         <div className="hb-choices">
           {choices.map((choice, i) => (
             <button
               key={choice}
               className={`cc-pill${i === 0 ? ' is-voice' : ''}`}
-              onClick={() => choose(turn, i)}
+              onClick={() => void choose(turn, i)}
             >
               {choice}
             </button>

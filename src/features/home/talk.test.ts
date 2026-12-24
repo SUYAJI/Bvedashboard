@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { homeTalk, type Beat, type Talk } from './talk.ts';
 
+const ITEM = {
+  waiting: 1,
+  line_one: 'Jonah is asking you to join the kitchen.',
+  line_two: 'You have six hours a week free.',
+  yes: 'Join',
+  no: 'Decline',
+  why: 'Your blueprint lists hosting.',
+};
+
 const pick = (talk: Talk, beat: Beat, label: string) => {
   const index = beat.choices.indexOf(label);
   expect(index, `${label} among ${beat.choices.join(', ')}`).toBeGreaterThanOrEqual(0);
@@ -8,53 +17,69 @@ const pick = (talk: Talk, beat: Beat, label: string) => {
 };
 
 describe('Blue’s conversation on the home screen', () => {
-  it('opens with the match in the pod and where its agreement stands', () => {
-    const beat = homeTalk().next();
-    expect(beat.lines[0]).toContain('Imani');
-    expect(beat.tags).toMatchObject({ who: 'imani', flow: 'Offer' });
-    expect(beat.choices).toEqual(['Offer Saturday', 'Not this week', 'Why me?']);
+  it('opens with what the engine has waiting, in the engine’s words', () => {
+    const beat = homeTalk(ITEM).next();
+    expect(beat.lines).toEqual([ITEM.line_one, ITEM.line_two]);
+    expect(beat.tags.beat).toBe('item');
+    expect(beat.choices).toEqual(['Join', 'Decline', 'Why me?']);
   });
 
-  it('answers a question once and comes back to the same decision', () => {
-    const talk = homeTalk({ role: 'Builder' });
+  it('gives its reason once and comes back to the same decision', () => {
+    const talk = homeTalk(ITEM);
     const why = pick(talk, talk.next(), 'Why me?');
-    expect(why.lines.join(' ')).toContain('Builder');
-    expect(why.choices).toEqual(['Offer Saturday', 'Not this week']);
+    expect(why.lines).toEqual([ITEM.why]);
+    expect(why.choices).toEqual(['Join', 'Decline']);
   });
 
-  it('signs, settles and pays as the member works through what is waiting', () => {
-    const talk = homeTalk();
-    const settled: string[] = [];
-    let credits = 0;
-    let beat = talk.next();
-    for (const label of ['Offer Saturday', 'Nudge Dario', 'Co-sign for Hana']) {
-      beat = pick(talk, beat, label);
-      expect(beat.tags.sign).toBeDefined();
-      settled.push(beat.tags.settle);
-      credits += Number(beat.tags.credits ?? 0);
-      beat = pick(talk, beat, 'What is next?');
-    }
-    expect(settled).toEqual(['match', 'shift', 'cosign']);
-    expect(credits).toBe(12);
-    expect(beat.tags.card).toBe('Nothing waiting');
+  it('offers no reason when the engine has none', () => {
+    expect(homeTalk({ ...ITEM, why: '' }).next().choices).toEqual(['Join', 'Decline']);
   });
 
-  it('skips what is already settled and leads with what was said in the session', () => {
-    const talk = homeTalk({ done_match: true, done_shift: true, said: 'A cargo bike.' });
-    const beat = talk.next();
-    expect(beat.lines[0]).toContain('A cargo bike.');
-    expect(pick(talk, pick(talk, beat, 'Open it to your pod'), 'What is next?').tags.who).toBe('hana');
-  });
-
-  it('tells the member what it has noticed, with the figures it was given', () => {
-    const talk = homeTalk({
-      done_match: true,
-      done_shift: true,
-      done_cosign: true,
-      circulation: '$32,736',
-      growth: 42,
+  it('says what a yes did, then moves to the next thing with its own reason', () => {
+    const talk = homeTalk(ITEM);
+    let beat = pick(talk, talk.next(), 'Why me?');
+    talk.set({
+      said: 'You are on the crew.',
+      line_one: 'A class is tomorrow.',
+      line_two: '',
+      yes: 'I’ll be there',
     });
-    const noticed = pick(talk, talk.next(), 'What have you noticed?');
-    expect(noticed.lines.join(' ')).toContain('$32,736 has circulated locally, up 42%');
+    beat = pick(talk, beat, 'Join');
+    expect(beat.lines).toEqual(['You are on the crew.']);
+    expect(beat.tags.result).toBe('yes');
+    beat = pick(talk, beat, 'What is next?');
+    expect(beat.lines).toEqual(['A class is tomorrow.']);
+    expect(beat.choices).toEqual(['I’ll be there', 'Decline', 'Why me?']);
+  });
+
+  it('marks a no as a no', () => {
+    const talk = homeTalk(ITEM);
+    talk.set({ said: 'I told Jonah.' });
+    expect(pick(talk, talk.next(), 'Decline').tags.result).toBe('no');
+  });
+
+  it('tells the member once that it heard what they said in the session', () => {
+    const talk = homeTalk({ ...ITEM, heard: 'A truck on Sundays' });
+    const beat = talk.next();
+    expect(beat.lines[0]).toContain('“A truck on Sundays”');
+    expect(pick(talk, beat, 'What else is waiting?').lines[0]).toBe(ITEM.line_one);
+  });
+
+  it('reports what it has noticed from the numbers it is given', () => {
+    const talk = homeTalk({
+      in_step: 'Twelve of twelve are in step.',
+      circulation: '$13,059',
+      change: 'down 13% on the week before',
+      cooperation: 83,
+      fits: 7,
+      role: 'Builder',
+    });
+    const clear = talk.next();
+    expect(clear.tags.beat).toBe('clear');
+    expect(clear.lines[0]).toContain('Twelve of twelve');
+    const noticed = pick(talk, clear, 'What have you noticed?').lines.join(' ');
+    expect(noticed).toContain('$13,059 has moved between neighbours so far, down 13% on the week before.');
+    expect(noticed).toContain('83% of agreements');
+    expect(noticed).toContain('7 open asks around the cohort fit a Builder.');
   });
 });

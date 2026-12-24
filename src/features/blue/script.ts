@@ -1,20 +1,8 @@
-// What Blue says. Blue answers from a fixed script, shaped by the member's role and by what the
-// member allows Blue to read. The four actions come from the first prototype's assistant:
-// visualize, report, suggest ideas, and save an insight.
-import type { PersonId } from '../../show/people.ts';
-import { ROLES, type RoleId } from '../blueprint/roles.ts';
-
-/** The numbers Blue reports. Circulation, growth and the cooperation index are the first prototype's. */
-export const ECOSYSTEM = {
-  pods: 12,
-  members: 121,
-  circulation: 32_736,
-  growth: 42,
-  cooperation: 87,
-  agreementsKept: 94,
-  /** Dollars of local circulation per week of this cycle so far. */
-  weekly: [3100, 3900, 5200, 6100, 6436, 8000],
-} as const;
+// What Blue says. The sentences are written here; every figure and name in them comes from the
+// engine's view of the world, and Blue only uses what the member allows it to read. The four
+// actions come from the first prototype's assistant: visualize, report, suggest ideas, and save an
+// insight.
+import type { View } from '../../show/live.ts';
 
 export type Permit = 'offers' | 'schedule' | 'credits';
 export type Permits = Record<Permit, boolean>;
@@ -74,46 +62,6 @@ export const TOPICS: Topic[] = [
   },
 ];
 
-/** Who Blue would introduce, by what the member's role tends to be missing. */
-export const INTRODUCTIONS: Record<RoleId, [PersonId, PersonId]> = {
-  Connector: ['bao', 'priya'],
-  Builder: ['hana', 'ezra'],
-  Developer: ['june', 'dario'],
-  Designer: ['tomas', 'dee'],
-  Visionary: ['bao', 'dario'],
-  Storyteller: ['imani', 'kai'],
-  Communicator: ['ezra', 'marcus'],
-  Perfector: ['sol', 'amara'],
-  'Creative Orchestrator': ['priya', 'tomas'],
-};
-
-export interface Idea {
-  id: string;
-  title: string;
-  why: string;
-}
-
-/** Three ideas. The first is built from what this role tends to have. */
-export function ideasFor(role: RoleId): Idea[] {
-  return [
-    {
-      id: 'own',
-      title: 'Put your own have to work',
-      why: `You said: “${ROLES[role].haves[0]}” Nobody in the kitchen has asked for it yet.`,
-    },
-    {
-      id: 'circle',
-      title: 'Start a Cooperation Circle',
-      why: 'One hour a week where two pods trade haves. Lents and Montavilla overlap most.',
-    },
-    {
-      id: 'pilot',
-      title: 'Run a credit pilot between the kitchen and the tool library',
-      why: 'They already share nine members, so credits would circulate from day one.',
-    },
-  ];
-}
-
 export const topicFor = (message: string): Topic | null => {
   const text = message.toLowerCase();
   let best: Topic | null = null;
@@ -125,15 +73,24 @@ export const topicFor = (message: string): Topic | null => {
   return best;
 };
 
-export function greeting(role: RoleId, hour: number): Reply {
+const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+const things = (n: number) => (n === 1 ? 'One thing has' : `${n} things have`);
+
+/** How the last whole week compares with the one before it. */
+export function changeOf(growth: number): string {
+  if (growth === 0) return 'level with the week before';
+  return `${growth > 0 ? 'up' : 'down'} ${Math.abs(growth)}% on the week before`;
+}
+
+export function greeting({ member, pod, cycle }: View, hour: number): Reply {
   const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return {
     topic: 'greeting',
-    text: `${part}. You are a ${role} in the Montavilla pod, and it is day 34 of 90. I can show you the cycle, write up where the cohort stands, suggest what to try, or tell you who to meet.`,
+    text: `${part}. You are a ${member.role} in the ${pod.name}, and it is day ${cycle.day} of ${cycle.length}. I can show you the cycle, write up where the cohort stands, suggest what to try, or tell you who to meet.`,
   };
 }
 
-export function reply(topic: TopicId, role: RoleId, permits: Permits): Reply {
+export function reply(topic: TopicId, view: View, permits: Permits): Reply {
   const needs = TOPICS.find((t) => t.id === topic)?.needs;
   if (needs && !permits[needs]) {
     return {
@@ -142,35 +99,40 @@ export function reply(topic: TopicId, role: RoleId, permits: Permits): Reply {
       card: 'permits',
     };
   }
+  const { ecosystem, member, week, waiting, introductions } = view;
   switch (topic) {
     case 'visualize':
       return {
         topic,
-        text: `Here is the cycle so far. Local circulation is at $${ECOSYSTEM.circulation.toLocaleString('en-US')}, up ${ECOSYSTEM.growth}% on last cycle, and the last week was the strongest yet.`,
+        text: `Here is the cycle so far. ${money(ecosystem.circulation)} has moved between neighbours, and the last whole week was ${changeOf(ecosystem.growth)}.`,
         card: 'chart',
       };
     case 'report':
       return {
         topic,
-        text: `Where the Portland cohort stands today. The cooperation index is ${ECOSYSTEM.cooperation}%, which means most agreements are between people in different pods.`,
+        text: `Where the Portland cohort stands today. ${ecosystem.cooperation}% of agreements are between people in different pods, and ${ecosystem.agreementsKept}% of those that came due were kept.`,
         card: 'report',
       };
     case 'ideas':
       return {
         topic,
-        text: `Three things a ${role} could set in motion. Propose one and it opens as a flow in your pod.`,
+        text: `Things a ${member.role} could set in motion, from what the cohort is doing now. Propose one and it opens as a flow in your pod.`,
         card: 'ideas',
       };
     case 'week':
       return {
         topic,
-        text: 'Three things have your name on them. Saturday morning is the only one with a clock on it.',
+        text: week.length
+          ? `${things(week.length)} your name on ${week.length === 1 ? 'it' : 'them'}, and ${waiting.length} more ${waiting.length === 1 ? 'is' : 'are'} waiting for an answer on your home.`
+          : `Nothing has your name on it yet. ${things(waiting.length)} been put to you on your home, waiting for a yes or a no.`,
         card: 'week',
       };
     case 'people':
       return {
         topic,
-        text: `Two people your pod is missing a ${role} for. I have not told them anything about you yet.`,
+        text: introductions.length
+          ? 'People in other pods who hold something yours does not, and care about what you care about. I have not told them anything about you yet.'
+          : 'Your pod already holds every skill I can see in the cohort. There is nobody I would send you to today.',
         card: 'people',
       };
     case 'permits':

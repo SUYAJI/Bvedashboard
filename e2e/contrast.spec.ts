@@ -79,9 +79,9 @@ for (const [part, hour] of Object.entries(HOURS)) {
   for (const path of ['/', '/academy', '/blue']) {
     test(`${path} can be read over the ${part} photograph`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 24, hour, 30));
-      await page.goto(path);
+      await page.goto(`${path}?hold`);
       await expect(page.locator('.cc-on-photo[data-tone]')).toHaveCount(1);
-      if (path === '/') await expect(page.getByRole('button', { name: 'Offer Saturday' })).toBeVisible();
+      if (path === '/') await expect(page.getByRole('button', { name: 'Why me?' })).toBeVisible();
       for (const down of [0, 90, 100_000]) {
         await page.evaluate((y) => window.scrollTo(0, y), down);
         await page.waitForTimeout(200);
@@ -100,6 +100,8 @@ for (const [part, hour] of Object.entries(HOURS)) {
       await page.clock.pauseAt(now.getTime() + 1000);
       await page.goto('/');
       await expect(page.locator('.boot .cc-on-photo[data-tone]')).toHaveCount(1);
+      // The sequence reports from the engine, so its lines are complete once the engine has started.
+      await expect(page.locator('.boot-log li').first()).toContainText('did:key');
       await page.waitForTimeout(600);
       expect(await unreadable(page)).toEqual([]);
     });
