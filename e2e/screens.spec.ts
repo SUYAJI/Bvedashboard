@@ -3,10 +3,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './test.ts';
 
-/** White text laid over a photograph. Its contrast is known to be below 4.5 to 1 and is still to be
-    fixed. Contrast everywhere else, and every other rule everywhere, has to pass. */
-const ON_PHOTOGRAPH = '.cc-day > .cc-top, .cc-live, .hm-greet, .al-head, .hl-live, .hu, .hm-face';
-
 const SCREENS = [
   { path: '/', title: 'CACOON', heading: /^Good (morning|afternoon|evening)/ },
   { path: '/studio?t=5', title: /^Live: /, heading: /Stone Soup/ },
@@ -32,12 +28,7 @@ for (const { path, title, heading } of SCREENS) {
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
-    const found = violations.flatMap((v) => v.nodes.map((n) => ({ rule: v.id, at: n.target.join(' ') })));
-    const real = await page.evaluate(
-      ({ found, area }) =>
-        found.filter((f) => f.rule !== 'color-contrast' || !document.querySelector(f.at)?.closest(area)),
-      { found, area: ON_PHOTOGRAPH },
-    );
-    expect(real).toEqual([]);
+    const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
+    expect(found).toEqual([]);
   });
 }

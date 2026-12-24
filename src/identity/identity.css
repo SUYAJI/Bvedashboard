@@ -143,59 +143,61 @@
   color: var(--cc-ink);
 }
 
-/* Thin glass, for small things laid straight on a photograph. Text on it stays white. */
+/* Thin light glass, for the bars that sit straight on a photograph. Text on it is ink. */
 .cc-glass-thin {
-  background: rgb(255 255 255 / 0.24);
-  backdrop-filter: blur(30px) saturate(1.6);
-  border: 1px solid rgb(255 255 255 / 0.46);
+  background: linear-gradient(140deg, rgb(255 252 246 / 0.72), rgb(255 250 242 / 0.56));
+  backdrop-filter: blur(30px) saturate(1.7);
+  border: 1px solid rgb(255 255 255 / 0.6);
   box-shadow:
-    0 10px 30px rgb(46 32 10 / 0.16),
-    inset 0 1px 0 rgb(255 255 255 / 0.5);
+    0 10px 30px rgb(46 32 10 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
+  color: var(--cc-ink);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
-  .cc-glass-day {
-    background: rgb(255 251 244 / 0.96);
-  }
-
+  .cc-glass-day,
   .cc-glass-thin {
-    background: rgb(60 52 40 / 0.72);
+    background: rgb(255 251 244 / 0.96);
   }
 }
 
 /* Pills on light glass. */
-.cc-glass-day .cc-pill {
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill {
   border-color: rgb(21 22 28 / 0.45);
   color: var(--cc-ink);
 }
 
-.cc-glass-day .cc-pill:hover:not(:disabled) {
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-bare {
+  border-color: transparent;
+}
+
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill:hover:not(:disabled) {
   border-color: var(--cc-ink);
   background: rgb(21 22 28 / 0.06);
 }
 
-.cc-glass-day .cc-pill.is-on,
-.cc-glass-day .cc-pill[aria-pressed='true'] {
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-on,
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill[aria-pressed='true'] {
   border-color: var(--cc-ink);
   background: var(--cc-ink);
   color: #ffffff;
 }
 
-.cc-glass-day .cc-pill.is-voice,
-.cc-glass-day .cc-pill.is-voice:hover:not(:disabled) {
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-voice,
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-voice:hover:not(:disabled) {
   border-color: var(--cc-blue);
   background: var(--cc-blue);
   color: #ffffff;
 }
 
-.cc-glass-day .cc-pill.is-action,
-.cc-glass-day .cc-pill.is-action:hover:not(:disabled) {
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-action,
+:is(.cc-glass-day, .cc-glass-thin) .cc-pill.is-action:hover:not(:disabled) {
   border-color: var(--cc-apricot);
   background: var(--cc-apricot);
   color: var(--cc-ink);
 }
 
-.cc-glass-day :focus-visible {
+:is(.cc-glass-day, .cc-glass-thin) :focus-visible {
   outline-color: var(--cc-blue);
 }
 
@@ -217,7 +219,6 @@
   align-items: center;
   min-height: 58px;
   padding: 0 22px 0 12px;
-  color: #ffffff;
 }
 
 .cc-top-nav {
@@ -261,35 +262,62 @@
 }
 
 /* ---------- the ground ---------- */
+/* A veil may reach past the edge of a narrow screen. */
+.cc-day {
+  overflow-x: clip;
+}
+
 .cc-ground {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: #93887a;
-  background-position: 50% 40%;
-  background-size: cover;
-  background-image:
-    linear-gradient(180deg, rgb(34 24 10 / 0.38) 0%, rgb(34 24 10 / 0.1) 34%, rgb(34 24 10 / 0.3) 100%),
-    url('./media/morning.webp');
+  overflow: hidden;
+  background: #3d362b;
 }
 
-.cc-ground.is-afternoon {
-  background-image:
-    linear-gradient(180deg, rgb(34 24 10 / 0.34) 0%, rgb(34 24 10 / 0.08) 34%, rgb(34 24 10 / 0.3) 100%),
-    url('./media/afternoon.webp');
-}
-
-.cc-ground.is-evening {
-  background-color: #2a2622;
-  background-image:
-    linear-gradient(180deg, rgb(12 10 8 / 0.36) 0%, rgb(12 10 8 / 0.06) 34%, rgb(12 10 8 / 0.34) 100%),
-    url('./media/evening.webp');
+.cc-ground img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
 }
 
 /* Softened, for screens where the photograph should sit further back. */
-.cc-ground.is-soft {
+.cc-ground.is-soft img {
   filter: blur(18px) saturate(1.1);
   transform: scale(1.06);
+}
+
+/* ---------- words on the ground ---------- */
+/* OnPhoto sets the tone and the strength of the veil. Until it has read the photograph, the words
+   are white on the dark veil, which can be read on anything. */
+.cc-on-photo {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  color: #ffffff;
+}
+
+.cc-on-photo::before {
+  content: '';
+  position: absolute;
+  inset: -52px -72px;
+  z-index: -1;
+  background: rgb(var(--veil-colour, 24 19 11) / var(--veil, 0.72));
+  /* Softens fine detail as well as evening out the light, and only as much as the veil is needed. */
+  backdrop-filter: blur(calc(var(--veil, 0.72) * 9px));
+  mask-image:
+    linear-gradient(90deg, transparent, #000 72px calc(100% - 72px), transparent),
+    linear-gradient(180deg, transparent, #000 52px calc(100% - 52px), transparent);
+  mask-composite: intersect;
+}
+
+.cc-on-photo[data-tone='ink'] {
+  --veil-colour: 255 250 240;
+  color: var(--cc-ink);
 }
 
 /* ---------- the live bar ---------- */
@@ -301,7 +329,6 @@
   padding: 6px 8px 6px 6px;
   border-radius: 999px;
   font-size: 0.9375rem;
-  color: #ffffff;
 }
 
 .cc-live button {
@@ -327,7 +354,8 @@
 }
 
 .cc-live-now i.is-off {
-  background: rgb(255 255 255 / 0.6);
+  background: currentcolor;
+  opacity: 0.6;
 }
 
 .cc-live-said {
@@ -368,7 +396,15 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: hsl(var(--hue, 220) 46% 46%);
+  background: hsl(var(--hue, 220) 46% 34%);
+  /* The same hue at one lightness, so white reads equally well on every person's colour. */
+  background: oklch(from hsl(var(--hue, 220) 46% 46%) 0.53 c h);
   color: #ffffff;
   font: 700 0.8125rem var(--cc-text);
+}
+
+.cc-face.is-small {
+  width: 32px;
+  height: 32px;
+  font-size: 0.6875rem;
 }

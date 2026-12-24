@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { LAYERS } from '../adam/agent.ts';
 import { Ground } from '../../identity/Ground.tsx';
+import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { Lockup } from '../../identity/Marks.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
@@ -47,10 +48,12 @@ export function Boot({ onDone }: { onDone: () => void }) {
       <Ground soft />
       <div className="boot-stage">
         <Orb state={finished ? 'speaking' : 'thinking'} className="boot-orb" label="Blue" />
-        <h1 className="boot-mark">
-          <Lockup size={64} />
-        </h1>
-        <p>A cooperation network, presented by Blue Voice · Portland, Oregon</p>
+        <OnPhoto className="boot-words">
+          <h1 className="boot-mark">
+            <Lockup size={64} />
+          </h1>
+          <p>A cooperation network, presented by Blue Voice · Portland, Oregon</p>
+        </OnPhoto>
       </div>
       <div className="boot-console cc-glass">
         <ol className="boot-log" aria-hidden="true">

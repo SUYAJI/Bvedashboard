@@ -20,11 +20,13 @@
 }
 
 .blue-side {
+  padding: 0 12px;
+}
+
+.blue-words {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 0 12px;
-  text-shadow: 0 2px 20px rgb(30 20 6 / 0.45);
 }
 
 .blue-big {
@@ -52,7 +54,7 @@
 .blue-kept {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgb(255 255 255 / 0.4);
+  border-top: 1px solid color-mix(in srgb, currentcolor 40%, transparent);
 }
 
 .blue-kept h2 {
@@ -246,22 +248,20 @@
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
     column-gap: 16px;
-    align-items: center;
+    align-items: start;
+  }
+
+  .blue-words {
+    gap: 6px;
   }
 
   .blue-big {
-    grid-row: span 2;
     width: 96px;
     margin: 0;
   }
 
   .blue-side h1 {
     font-size: 2.25rem;
-  }
-
-  .blue-reads,
-  .blue-kept {
-    grid-column: 1 / -1;
   }
 
   .blue-talk {

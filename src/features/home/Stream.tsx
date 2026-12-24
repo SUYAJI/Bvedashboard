@@ -53,7 +53,11 @@ export function Stream() {
           const mine = answered.includes(post.id);
           return (
             <li key={post.id}>
-              <span className="hm-face" aria-hidden="true" style={{ ['--hue' as string]: person.hue }}>
+              <span
+                className="cc-face is-small"
+                aria-hidden="true"
+                style={{ ['--hue' as string]: person.hue }}
+              >
                 {initials(person.name)}
               </span>
               <p>

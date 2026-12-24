@@ -39,14 +39,14 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 - `test` : the rules of the Academy experiences, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
 - `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, every claim Blue makes matches the world it describes, and a traced week agrees with the engine
 - `build` and `size` : a first visit to Home stays under 100 kB of compressed JavaScript and 30 kB of CSS, and every other screen adds at most 60 kB
-- `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, and a visitor's way through works. White text laid over the photographs is excused from the contrast rule for now
+- `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, a visitor's way through works, and every line of text laid over a photograph or glass is compared with the pixels behind it
 
 ## How it's built
 
 The app is organised by feature. Each area is its own chunk that loads when it is opened, with its styles beside it.
 
 - `src/app` : the routes and the page defaults
-- `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it
+- `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
 - `src/features/boot` : the boot sequence
 - `src/features/home` : Blue's conversation, the live card, the stream around the member and the cycle
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns. `session.ts` holds the one session every screen shares

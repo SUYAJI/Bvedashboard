@@ -16,7 +16,7 @@ function Line({ line }: { line: ChatLine }) {
   return (
     <li className={`room-line is-${person ? 'person' : line.from}`}>
       <span
-        className="room-face"
+        className="cc-face room-face"
         aria-hidden="true"
         style={person ? { ['--hue' as string]: person.hue } : undefined}
       >

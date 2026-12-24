@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { saveInsight, useMember } from '../../show/member.ts';
 import { Ground } from '../../identity/Ground.tsx';
+import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
@@ -138,24 +139,26 @@ export default function Blue() {
             ground="light"
             className="blue-big"
           />
-          <h1>Blue</h1>
-          <p className="blue-state" aria-live="polite">
-            {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
-          </p>
-          <p className="blue-reads">
-            {(AGENT.baseLinks + me.links).toLocaleString('en-US')} links, on your devices. Blue reads what you
-            open and nothing else.
-          </p>
-          {me.insights.length > 0 && (
-            <section className="blue-kept" aria-labelledby="kept-title">
-              <h2 id="kept-title">Kept insights</h2>
-              <ul>
-                {me.insights.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <OnPhoto className="blue-words">
+            <h1>Blue</h1>
+            <p className="blue-state" aria-live="polite">
+              {pending ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
+            </p>
+            <p className="blue-reads">
+              {(AGENT.baseLinks + me.links).toLocaleString('en-US')} links, on your devices. Blue reads what
+              you open and nothing else.
+            </p>
+            {me.insights.length > 0 && (
+              <section className="blue-kept" aria-labelledby="kept-title">
+                <h2 id="kept-title">Kept insights</h2>
+                <ul>
+                  {me.insights.map((text) => (
+                    <li key={text}>{text}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </OnPhoto>
         </aside>
 
         <section className="blue-talk cc-glass-day" aria-label="Conversation with Blue">

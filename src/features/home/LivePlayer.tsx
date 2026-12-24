@@ -76,7 +76,7 @@ export function LivePlayer({ src, poster, label, children }: LivePlayerProps) {
       />
       <div className="hl-top">
         {children}
-        <div className="hl-controls cc-glass-thin">
+        <div className="hl-controls cc-glass">
           <Control
             icon={playing ? 'pause' : 'play'}
             label={playing ? 'Pause' : 'Play'}

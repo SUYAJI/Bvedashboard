@@ -16,7 +16,7 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'hom
   const glass = tone === 'day' ? 'cc-glass-thin' : 'cc-glass';
   return (
     <header className="cc-top">
-      <Link to="/" className={`cc-top-brand ${tone === 'night' ? glass : ''}`} aria-label="CACOON, home">
+      <Link to="/" className={`cc-top-brand ${glass}`} aria-label="CACOON, home">
         <Lockup />
       </Link>
       <nav className={`cc-top-nav ${glass}`} aria-label="Main">

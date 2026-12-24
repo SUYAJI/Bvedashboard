@@ -22,7 +22,7 @@ export function LiveCard() {
         poster={CAMERAS.two.still}
         label={`${SHOW.series}, live from ${SHOW.place}`}
       >
-        <p className="hl-live cc-glass-thin">
+        <p className="hl-live cc-glass">
           <i aria-hidden="true" />
           Live now<span>· {viewersAt(tick * 2.5)} watching</span>
         </p>

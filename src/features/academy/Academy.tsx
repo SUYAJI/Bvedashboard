@@ -5,6 +5,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { useMember } from '../../show/member.ts';
 import { Ground } from '../../identity/Ground.tsx';
+import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { LiveBar } from '../studio/LiveBar.tsx';
@@ -88,12 +89,12 @@ export default function Academy() {
       <TopBar tone="day" current="academy" />
       <LiveBar tone="day" />
       <main className="al-body" id="main-content">
-        <header className="al-head">
+        <OnPhoto className="al-head">
           <h1>Learn it by doing it.</h1>
           <p aria-live="polite">
             Orchestrator Academy · {finished} of {LESSON_IDS.length} done
           </p>
-        </header>
+        </OnPhoto>
 
         <Link to="/studio" className="al-live">
           <img src={CAMERAS.two.still} alt="" />

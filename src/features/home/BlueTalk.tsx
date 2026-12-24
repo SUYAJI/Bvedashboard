@@ -129,7 +129,7 @@ export function BlueTalk() {
         <p className="hb-topic">
           {topic.who && (
             <span
-              className="hm-face"
+              className="cc-face is-small"
               aria-hidden="true"
               style={{ ['--hue' as string]: PEOPLE[topic.who].hue }}
             >

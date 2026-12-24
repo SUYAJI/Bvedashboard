@@ -10,20 +10,26 @@
   gap: clamp(20px, 4dvh, 44px);
   padding: 24px;
   isolation: isolate;
-  transition: opacity 0.65s ease;
 }
 
-.boot.is-leaving {
-  opacity: 0;
+/* The photograph stays up, because Home opens on the same one. */
+@media (prefers-reduced-motion: no-preference) {
+  .boot > :not(.cc-ground) {
+    transition: opacity 0.65s ease;
+  }
+
+  .boot.is-leaving > :not(.cc-ground) {
+    opacity: 0;
+  }
 }
 
-.boot-stage {
+.boot-stage,
+.boot-words {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 18px;
   text-align: center;
-  text-shadow: 0 2px 22px rgb(20 14 4 / 0.5);
 }
 
 .boot-orb {
@@ -36,13 +42,14 @@
   display: flex;
 }
 
-.boot-stage p {
+.boot-words p {
   font-size: 1.0625rem;
   text-wrap: balance;
 }
 
 .boot-console {
   width: min(100%, 520px);
+  background: linear-gradient(140deg, rgb(20 30 74 / 0.8), rgb(10 16 44 / 0.74));
   border-radius: 28px;
   padding: 20px 24px 18px;
 }
@@ -132,7 +139,16 @@
   position: absolute;
   right: 24px;
   bottom: 24px;
-  background: rgb(10 16 44 / 0.4);
+  background: rgb(10 16 44 / 0.72);
+}
+
+/* On a phone the console reaches the bottom corner. */
+@media (max-width: 560px) {
+  .boot-skip {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
 }
 
 @media (min-width: 1800px) {
@@ -143,7 +159,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boot,
   .boot-bar i,
   .boot-lights i {
     transition: none;

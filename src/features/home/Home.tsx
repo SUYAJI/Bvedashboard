@@ -4,6 +4,7 @@
 import { Fragment, useEffect } from 'react';
 import { daypart, GREETING } from '../../identity/daylight.ts';
 import { Ground } from '../../identity/Ground.tsx';
+import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Bucket } from '../fund/Bucket.tsx';
 import { LiveBar } from '../studio/LiveBar.tsx';
@@ -29,7 +30,7 @@ export default function Home() {
       <TopBar tone="day" current="home" />
       <LiveBar tone="day" />
       <main className="hm-body" id="main-content">
-        <div className="hm-greet">
+        <OnPhoto className="hm-greet">
           <h1>
             {GREETING[daypart(now.getHours())].split(' ').map((word) => (
               <Fragment key={word}>
@@ -40,7 +41,7 @@ export default function Home() {
           <p>
             {WEEKDAY.format(now)}, day {CYCLE.day} of {CYCLE.length} in Montavilla.
           </p>
-        </div>
+        </OnPhoto>
         <div className="hm-grid">
           <BlueTalk />
           <LiveCard />
