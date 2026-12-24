@@ -52,6 +52,10 @@ test('answering a request and funding a bucket both show at once', async ({ page
   await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
   await expect(credits(page)).toHaveText('70');
   await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
+  // Helping someone is an answer, not something the member said for themselves.
+  await page.reload();
+  await expect(page.getByRole('region', { name: 'Blue' })).toContainText('waiting for you');
+  await expect(page.getByRole('region', { name: 'Blue' })).not.toContainText('in the session');
 });
 
 test('what the member says in the session reaches Home', async ({ page }) => {

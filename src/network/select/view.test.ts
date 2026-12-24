@@ -88,6 +88,8 @@ describe('what the member does', () => {
     const mine = selectStream(agreed, 50).find((p) => p.address === post.address)!;
     expect(mine).toMatchObject({ state: 'mine', answer: null });
     expect(agreed.world.agreements.at(-1)).toMatchObject({ status: 'agreed', receiverId: post.who.id });
+    // Their half of the agreement is filed in the member's name, and is not something they said.
+    expect(selectView(agreed).said).toMatchObject({ have: undefined, open: undefined });
     const later = await days(agreed, 9);
     expect(later.world.agreements.find((a) => a.id === agreed.world.agreements.at(-1)!.id)!.status).toBe(
       'completed',
@@ -143,7 +145,7 @@ describe('what the member does', () => {
       category: 'mobility',
       status: 'open',
     });
-    expect(selectView(said).said.have).toBe('A truck on Sundays');
+    expect(selectView(said).said).toMatchObject({ have: 'A truck on Sundays', open: 'A truck on Sundays' });
   });
 
   it('taking part pays once, and the cohort issues what is paid', async () => {

@@ -42,16 +42,31 @@ function selectSpaces(engine: Engine) {
     });
 }
 
-/** What the member has said for themselves, newest first: their open offers and requests. */
+/**
+ * What the member has said for themselves, newest first. Answering somebody's post also files a
+ * posting in the member's name, as their half of that agreement; that is an answer, not something
+ * they said, so it is left out.
+ */
 function selectSaid(engine: Engine) {
+  const { world } = engine;
   const me = memberAgent(engine).id;
-  const mine = engine.world.postings.filter((p) => p.ownerId === me && p.status !== 'withdrawn').reverse();
+  const answers = new Set(
+    world.agreements.flatMap((a) => {
+      const [offer, need] = [a.offerId, a.needId].map((id) => world.postings.find((p) => p.id === id));
+      return offer && need && offer.title === need.title ? [offer.id, need.id] : [];
+    }),
+  );
+  const mine = world.postings
+    .filter((p) => p.ownerId === me && p.status !== 'withdrawn' && !answers.has(p.id))
+    .reverse();
   return {
     have: mine.find((p) => p.kind === 'offer')?.title,
     want: mine.find((p) => p.kind === 'need')?.title,
-    inCycle: engine.world.player?.inCycle === true,
+    /** The newest thing they said that nobody has taken up yet. */
+    open: mine.find((p) => p.status === 'open')?.title,
+    inCycle: world.player?.inCycle === true,
     /** Keys of what the member has been paid for once: `lesson:` and `answer:` followed by an id. */
-    earned: engine.world.player?.earned ?? [],
+    earned: world.player?.earned ?? [],
   };
 }
 

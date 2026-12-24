@@ -43,7 +43,7 @@ function worldVars({ ecosystem, member, pod, fits, said }: View): TalkVars {
     cooperation: ecosystem.cooperation,
     fits,
     in_step: `${pod.sync.peers} of ${pod.sync.of} in ${pod.name} are in step.`,
-    heard: (said.have ?? said.want ?? '').replace(/[.!?]+$/, ''),
+    heard: (said.open ?? '').replace(/[.!?]+$/, ''),
   };
 }
 
