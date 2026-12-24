@@ -11,6 +11,7 @@ import { Orb } from '../../identity/orb/Orb.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { LiveBar } from '../studio/LiveBar.tsx';
+import { Under } from '../trace/Under.tsx';
 import { Card } from './Cards.tsx';
 import { SAVED, TOPICS, UNKNOWN, greeting, reply, topicFor, type Reply, type TopicId } from './script.ts';
 import './blue.css';
@@ -161,6 +162,9 @@ export default function Blue() {
                 ? `${view.member.links.toLocaleString('en-US')} links, on your ${view.member.devices === 1 ? 'device' : `${view.member.devices} devices`}. `
                 : ''}
               Blue reads what you open and nothing else.
+            </p>
+            <p className="blue-under">
+              <Under subject="me" about="your agent" />
             </p>
             {me.insights.length > 0 && (
               <section className="blue-kept" aria-labelledby="kept-title">

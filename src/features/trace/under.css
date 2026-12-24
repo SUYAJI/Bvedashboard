@@ -1,0 +1,65 @@
+/* The button that opens the trace. It takes its colour from the card it sits on. */
+.cc-under {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 500 0.8125rem var(--cc-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.cc-under:hover {
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.cc-under.is-compact {
+  flex: none;
+  justify-content: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+/* Where it sits on each card. */
+.hb-under,
+.bk-under,
+.blue-under {
+  margin-top: 12px;
+}
+
+.hl-bar > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.hl-bar .cc-under {
+  margin-right: -10px;
+}
+
+.hu p .cc-under {
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.ep-blue > header .cc-under {
+  margin-left: auto;
+  color: #ffffff;
+}
+
+.ep-controls .cc-under {
+  margin-left: auto;
+}
+
+.ep-controls .cc-under + .ep-pause {
+  margin-left: 0;
+}

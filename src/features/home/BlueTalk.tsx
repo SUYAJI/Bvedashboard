@@ -10,6 +10,7 @@ import { FLOW_STEPS, stepIndex } from '../../network/flow.ts';
 import { pass } from '../../show/asides.ts';
 import { peek, take, useLive, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
+import { Under } from '../trace/Under.tsx';
 import { changeOf } from '../blue/script.ts';
 import type { Beat, Talk, TalkVars } from './talk.ts';
 import './blue-talk.css';
@@ -198,6 +199,12 @@ export function BlueTalk() {
             </li>
           ))}
         </ol>
+      )}
+
+      {view && (
+        <p className="hb-under">
+          <Under subject={item?.trace ?? 'me'} about={item?.title ?? 'your agent'} />
+        </p>
       )}
 
       {turn && !speaking && !busy && choices.length > 0 && (

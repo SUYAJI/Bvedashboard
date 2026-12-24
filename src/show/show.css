@@ -330,74 +330,6 @@ html:has(.bv) {
   margin: 0 auto;
 }
 
-/* Top bar */
-.bv-top {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.3rem;
-}
-.bv-top-title {
-  margin-right: auto;
-  min-width: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-.bv-top h1 {
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.3rem);
-}
-.bv-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0 0.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--glass);
-  font-size: 0.86rem;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-.bv-chip b {
-  color: var(--ink);
-  font-weight: 620;
-}
-.bv-chip.is-button:hover {
-  border-color: var(--line-2);
-  background: var(--glass-2);
-}
-.bv-chip .bv-num {
-  font-size: 1.02rem;
-  color: var(--ink);
-}
-
-/* Dialog */
-.bv-dialog {
-  margin: auto;
-  width: min(34rem, calc(100vw - 1.5rem));
-  max-height: calc(100svh - 1.5rem);
-  padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-panel);
-  background: var(--ground-2);
-  color: var(--ink);
-  font-family: var(--body);
-  overflow: auto;
-}
-.bv-dialog::backdrop {
-  background: rgba(3, 5, 12, 0.72);
-  backdrop-filter: blur(6px);
-}
-.bv-dialog-body {
-  padding: 1.5rem;
-  display: grid;
-  gap: 1.25rem;
-}
-.bv-dialog h2 {
-  font-size: 1.6rem;
-}
-
 @media (max-width: 47.5rem) {
   .bv {
     grid-template-columns: minmax(0, 1fr);
@@ -441,17 +373,6 @@ html:has(.bv) {
   }
   .bv-main {
     padding: 0.9rem 0.85rem 1.5rem;
-  }
-  .bv-top {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0.9rem;
-  }
-  .bv-top-title {
-    width: 100%;
-  }
-  .bv-chip.is-cycle {
-    display: none;
   }
 }
 

@@ -68,6 +68,51 @@ test('what the member says in the session reaches Home', async ({ page }) => {
   await expect(blue).toContainText('in the session');
 });
 
+test('any card opens what is under its surface, by keyboard, and hands focus back', async ({ page }) => {
+  await page.goto('/?hold');
+  const opener = page.getByRole('button', { name: /^Under the surface: .*invited you$/ });
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const trace = page.getByRole('dialog', { name: /invitation$/ });
+  await expect(trace.getByRole('heading', { name: /^What was said/ })).toBeVisible();
+  await expect(trace.getByRole('heading', { name: /^How it is linked/ })).toBeVisible();
+  await expect(trace.getByRole('heading', { name: 'Who can see it' })).toBeVisible();
+  await expect(trace).toContainText('signature checked against their key');
+  await expect(trace).toContainText('You hold a copy');
+  await page.keyboard.press('Escape');
+  await expect(trace).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('the trace follows what the member does', async ({ page }) => {
+  await page.goto('/?hold');
+  await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
+  await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
+  await page.getByRole('button', { name: /^20 credits|70 credits/ }).click();
+  const credits = page.getByRole('dialog', { name: 'Your credits' });
+  await expect(credits.getByRole('table')).toContainText('backing');
+  await expect(credits).toContainText('You hold 70 and may go 50 below zero.');
+  await expect(credits).toContainText('Every account in the cohort added together comes to 0.');
+  await credits.getByRole('button', { name: 'Close' }).click();
+  await expect(credits).toHaveCount(0);
+});
+
+test('every card on Home and in the session has a way under the surface', async ({ page }) => {
+  await page.goto('/?hold');
+  await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
+  for (const region of ['Blue', 'Around you', /Stone Soup/]) {
+    await expect(page.getByRole('region', { name: region }).locator('.cc-under').first()).toBeVisible();
+  }
+  await expect(page.locator('.hm-fund .cc-under')).toBeVisible();
+  await expect(page.locator('.hu .cc-under')).toBeVisible();
+  await page.goto('/studio?t=44&hold');
+  await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
+  await expect(page.locator('.ep-lower .cc-under')).toBeVisible();
+  await expect(page.locator('.ep-blue > header .cc-under')).toBeVisible();
+  await page.locator('.ep-bucket .cc-under').click();
+  await expect(page.getByRole('dialog')).toContainText('A place is an agent with its own key');
+});
+
 test('days go by on their own until the member holds them', async ({ page }) => {
   await page.goto('/');
   const cycle = page.getByRole('heading', { name: /^Day \d+ of 90/ });

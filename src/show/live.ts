@@ -3,11 +3,12 @@
 // and lets a day of the cycle go by every twenty seconds while the page is in front.
 import { useSyncExternalStore } from 'react';
 import type { Step } from '../network/engine.ts';
+import type { Trace } from '../network/select/trace.ts';
 import type { View } from '../network/select/view.ts';
 import type { Ask, Save, Tell } from '../network/worker.ts';
 import { asides, resetAsides } from './asides.ts';
 
-export type { Step, View };
+export type { Step, Trace, View };
 
 interface Live {
   view: View | null;
@@ -27,6 +28,7 @@ let state: Live = { view: null, failed: false, running: !held() };
 let worker: Worker | null = null;
 let asked = 0;
 const waiting = new Map<number, (ok: boolean) => void>();
+const tracing = new Map<number, (trace: Trace | null) => void>();
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<Live>) {
@@ -56,9 +58,16 @@ const passed = () => ({ passed: asides.get().passed });
 const ask = (message: Ask) => worker?.postMessage(message);
 
 function hear({ data }: MessageEvent<Tell>) {
+  if (data.type === 'trace') {
+    tracing.get(data.id)?.(data.trace);
+    tracing.delete(data.id);
+    return;
+  }
   if (data.type === 'failed') {
     waiting.forEach((resolve) => resolve(false));
     waiting.clear();
+    tracing.forEach((resolve) => resolve(null));
+    tracing.clear();
     return set({ failed: true });
   }
   keep(data.save);
@@ -98,6 +107,16 @@ export function take(...steps: Step[]): Promise<boolean> {
   return new Promise((resolve) => {
     waiting.set(id, resolve);
     ask({ type: 'take', id, steps, asides: passed() });
+  });
+}
+
+/** What is under the surface of one card: the records, links, spaces and credits behind it. */
+export function trace(subject: string): Promise<Trace | null> {
+  if (!worker) return Promise.resolve(null);
+  const id = ++asked;
+  return new Promise((resolve) => {
+    tracing.set(id, resolve);
+    ask({ type: 'trace', id, subject });
   });
 }
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { viewersAt } from '../studio/broadcast.ts';
 import { CAMERAS } from '../studio/cameras.ts';
 import { SHOW } from '../studio/episode.ts';
+import { Under } from '../trace/Under.tsx';
 import { LivePlayer } from './LivePlayer.tsx';
 import './live.css';
 
@@ -32,6 +33,7 @@ export function LiveCard() {
           <p>{SHOW.series} · Academy, episode 4</p>
           <h2 id="hl-title">{SHOW.title}</h2>
         </div>
+        <Under subject="cohort" about="the cohort this session is broadcast to" compact />
         <Link className="cc-pill is-action" to="/studio">
           Join
         </Link>

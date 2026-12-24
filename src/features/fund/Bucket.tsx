@@ -2,6 +2,7 @@
 // to put in credits of their own. One credit covers one dollar, and funding is final.
 import { useState } from 'react';
 import { take, useView } from '../../show/live.ts';
+import { Under } from '../trace/Under.tsx';
 import './fund.css';
 
 const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -83,6 +84,9 @@ export function Bucket() {
       <p className="bk-note" aria-live="polite">
         {bucket.backed > 0 ? `You have put in ${bucket.backed} credits. ` : ''}
         Funding cannot be undone.
+      </p>
+      <p className="bk-under">
+        <Under subject={bucket.trace} about={bucket.name} />
       </p>
     </section>
   );

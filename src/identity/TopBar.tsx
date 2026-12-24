@@ -1,6 +1,7 @@
 // The bar across the top of every area on the new identity: the mark, where you can go, and the
 // member's credit balance.
 import { Link } from 'react-router-dom';
+import { openTrace } from '../features/trace/store.ts';
 import { useView } from '../show/live.ts';
 import { Icon, type IconName } from './Icon.tsx';
 import { Lockup } from './Marks.tsx';
@@ -32,10 +33,22 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'hom
           </Link>
         ))}
       </nav>
-      <p className={`cc-top-credits ${glass}`} aria-live="polite">
-        {view ? <b>{view.member.credits}</b> : <span className="cc-wait" aria-label="Counting your" />}{' '}
-        credits
-      </p>
+      <button
+        type="button"
+        className={`cc-top-credits ${glass}`}
+        onClick={() => openTrace('credits')}
+        aria-haspopup="dialog"
+        title="Under the surface of your credits"
+      >
+        <span aria-live="polite">
+          {view ? (
+            <b>{view.member.credits}</b>
+          ) : (
+            <span className="cc-wait" role="img" aria-label="Counting your" />
+          )}{' '}
+          credits
+        </span>
+      </button>
     </header>
   );
 }

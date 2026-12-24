@@ -1,6 +1,8 @@
 // Where the 90-day cycle stands and what is coming up in it, as one strip along the foot of Home.
 // Days go by on their own, and the member can hold them still.
-import { pauseDays, resumeDays, useLive } from '../../show/live.ts';
+import { useEffect, useState } from 'react';
+import { pauseDays, resumeDays, startOver, useLive } from '../../show/live.ts';
+import { Under } from '../trace/Under.tsx';
 import './lineup.css';
 
 const SHOWN = 3;
@@ -11,6 +13,29 @@ const plain = (text: string) =>
     .normalize('NFD')
     .replace(/[^a-z]/gi, '')
     .toLowerCase();
+
+/** Going back to day 34 undoes everything the member did, so it asks once before it does. */
+function StartOver() {
+  const [asking, setAsking] = useState(false);
+
+  useEffect(() => {
+    if (!asking) return;
+    const id = window.setTimeout(() => setAsking(false), 6000);
+    return () => window.clearTimeout(id);
+  }, [asking]);
+
+  return (
+    <button
+      className={`cc-pill${asking ? ' is-action' : ''}`}
+      onClick={() => {
+        if (asking) startOver();
+        setAsking(!asking);
+      }}
+    >
+      {asking ? 'Back to day 34?' : 'Start over'}
+    </button>
+  );
+}
 
 export function Lineup() {
   const { view, running } = useLive();
@@ -39,6 +64,7 @@ export function Lineup() {
             {running ? 'Hold the day' : 'Let days pass'}
           </button>
         )}
+        <StartOver />
       </div>
       <ul>
         {gatherings.slice(0, SHOWN).map((g) => (
@@ -52,6 +78,7 @@ export function Lineup() {
       </ul>
       <p>
         <b>{ecosystem.inStep}</b> of {ecosystem.members} in the Portland cohort
+        <Under subject="cohort" about="the Portland cohort" compact />
       </p>
     </section>
   );

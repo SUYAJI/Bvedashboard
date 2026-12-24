@@ -451,3 +451,9 @@
     }
   }
 }
+
+/* The credit balance opens the trace of the member's credits. */
+button.cc-top-credits {
+  font-family: inherit;
+  cursor: pointer;
+}

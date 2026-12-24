@@ -8,6 +8,7 @@ import { Orb } from '../../identity/orb/Orb.tsx';
 import type { OrbState } from '../../identity/orb/states.ts';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Bucket } from '../fund/Bucket.tsx';
+import { Under } from '../trace/Under.tsx';
 import { useRole, useView } from '../../show/live.ts';
 import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
@@ -136,6 +137,7 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
+              <Under subject="cohort" about="the cohort this session is broadcast to" compact />
               {!view.ended && (
                 <button
                   className="cc-pill ep-pause"
@@ -155,6 +157,11 @@ export default function Studio() {
             <p>
               <b>Blue</b> {blue.line}
             </p>
+            <Under
+              subject={world?.said.trace ?? 'me'}
+              about={world?.said.trace ? 'what you said in this session' : 'your agent'}
+              compact
+            />
           </header>
           <Prompt
             prompt={view.prompt}

@@ -13,7 +13,6 @@ const SCREENS = [
   { path: '/academy/dna', title: /^Find your role/, heading: 'Find your role' },
   { path: '/academy/dollar', title: /^Where a dollar goes/, heading: 'Where a dollar goes' },
   { path: '/academy/surplus', title: /^Split a surplus/, heading: 'Split a surplus' },
-  { path: '/how', title: /^How this is made/, heading: 'How this is made' },
 ];
 
 for (const { path, title, heading } of SCREENS) {
@@ -34,3 +33,19 @@ for (const { path, title, heading } of SCREENS) {
     expect(found).toEqual([]);
   });
 }
+
+test('the trace panel is accessible when open', async ({ page }) => {
+  await page.goto('/?hold');
+  await page.getByRole('button', { name: /^Under the surface: .*invited you$/ }).click();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Who can see it' })).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include('dialog')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))).toEqual([]);
+  const spill = await page.evaluate(() => {
+    const sheet = document.querySelector('.tr-sheet')!.getBoundingClientRect();
+    return Math.max(0, sheet.right - window.innerWidth, -sheet.left);
+  });
+  expect(spill, 'pixels of the sheet outside the window').toBe(0);
+});

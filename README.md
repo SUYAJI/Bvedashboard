@@ -55,7 +55,7 @@ The app is organised by feature. Each area is its own chunk that loads when it i
 - `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
-- `src/features/how` : the staged parts against a real build
+- `src/features/trace` : “Under the surface”, the panel any card opens to show the records, links, spaces and credits behind it
 - `src/show` : what is remembered about the member, and the frame around the lessons and the How page
 - `src/lib`, `src/ui` : the store, sound, glyphs and avatars
 
@@ -103,6 +103,14 @@ Everything a visitor does is a step: saying yes to an invitation, answering a re
 A day of the cycle goes by every twenty seconds while the page is in front, until day 90, and the strip at the foot of Home holds or releases it. Opening any address with `?hold` keeps the day still.
 
 A browser without Ed25519 (before 2025 for Chromium) runs the same world with the same identifiers and no signatures.
+
+### Under the surface
+
+Every card has the same button. It names what the card stands on (a post, an invitation, a gathering, a place, the member's credits) and the worker answers with a trace from `select/trace.ts`: the expressions that were said, newest first, with each revision; the links that tie them to people, and which perspectives and neighbourhoods hold a copy; who can read it, and whether the member is one of them; and the credit movements, with what every account in the cohort comes to. Each signature shown is verified against the key its author's identifier names at the moment the panel opens, so a record changed after signing shows as not matching.
+
+What the member has just done is said the same day. What a week's turn produced is said on its own day of that week.
+
+The panel is one native `<dialog>`, loaded the first time it is opened. It traps focus, closes on Escape and hands focus back to the card.
 
 ## Built with
 

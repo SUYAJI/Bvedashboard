@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { take, useView, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
+import { Under } from '../trace/Under.tsx';
 import './stream.css';
 
 type Post = View['stream'][number];
@@ -80,6 +81,7 @@ export function Stream() {
               <span className="hs-text">{post.text}</span>
             </p>
             <Answer post={post} />
+            <Under subject={post.trace} about={`${post.who.first}: ${post.text}`} compact />
           </li>
         ))}
       </ul>
