@@ -173,6 +173,10 @@
   font-weight: 600;
 }
 
+.co-figures div + div dt {
+  white-space: nowrap;
+}
+
 .co-figures dd {
   font: 300 2.25rem/1.1 var(--cc-display);
   font-variant-numeric: tabular-nums;
@@ -422,6 +426,7 @@
 
 .co-parts button span {
   color: #dfe4f7;
+  text-wrap: balance;
 }
 
 .co-parts button::before,
@@ -823,7 +828,7 @@
     margin-top: 0;
     padding: 26px 20px 28px;
     border-radius: 30px;
-    background: rgb(7 11 32 / 0.9);
+    background: rgb(7 11 32 / 0.985);
   }
 
   .co-figures dt {
@@ -874,6 +879,20 @@
 }
 
 @media (max-width: 700px) {
+  .co-figures {
+    gap: 6px 16px;
+  }
+
+  .co-figures dd {
+    font-size: 1.9375rem;
+  }
+
+  .co-steps p,
+  .co-status li,
+  .co-one p {
+    text-wrap: balance;
+  }
+
   .co-at {
     padding: 2px 9px;
     font-size: 0.8125rem;
