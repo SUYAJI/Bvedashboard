@@ -90,7 +90,7 @@ describe('what the member does', () => {
     expect(mine).toMatchObject({ state: 'mine', answer: null });
     expect(agreed.world.agreements.at(-1)).toMatchObject({ status: 'agreed', receiverId: post.who.id });
     // Their half of the agreement is filed in the member's name, and is not something they said.
-    expect(selectView(agreed).said).toMatchObject({ have: undefined, open: undefined });
+    expect(selectView(agreed).said).toMatchObject({ have: undefined, note: null });
     const later = await days(agreed, 9);
     expect(later.world.agreements.find((a) => a.id === agreed.world.agreements.at(-1)!.id)!.status).toBe(
       'completed',
@@ -146,7 +146,10 @@ describe('what the member does', () => {
       category: 'mobility',
       status: 'open',
     });
-    expect(selectView(said).said).toMatchObject({ have: 'A truck on Sundays', open: 'A truck on Sundays' });
+    expect(selectView(said).said).toMatchObject({
+      have: 'A truck on Sundays',
+      note: 'You said “A truck on Sundays”. It is in your pod’s stream now, and I am watching for someone it fits.',
+    });
   });
 
   it('taking part pays once, and the cohort issues what is paid', async () => {
@@ -163,6 +166,41 @@ describe('what the member does', () => {
     const joined = await step(start, { type: 'join-cycle' });
     expect(selectView(joined).said.inCycle).toBe(true);
     expect(await step(joined, { type: 'join-cycle' })).toBe(joined);
+  });
+
+  it('a want the member says comes back from the cohort as something waiting, with the way it went', async () => {
+    const first = await startEngine();
+    const said = await step(first, {
+      type: 'say',
+      kind: 'need',
+      text: 'Help translating a flyer into Spanish',
+    });
+    const item = selectWaiting(said).find((w) => w.id.startsWith('asked-'))!;
+    expect(item.lines[0]).toMatch(
+      /^I asked around for “Help translating a flyer into Spanish”\. It went You → /,
+    );
+    expect(item.lines[1]).toContain('SynergyFuel');
+    expect(item.why).toContain('allowed(');
+    const agreed = await step(said, item.yes.step);
+    expect(selectWaiting(agreed).some((w) => w.id === item.id)).toBe(false);
+    expect(selectView(agreed).fuel.synergy).toBeLessThan(48);
+  }, 30_000);
+
+  it('says why a question came to nothing', async () => {
+    const first = await startEngine();
+    const refused = selectView(await step(first, { type: 'ask', text: 'A massage' }));
+    expect(refused.said.note).toContain('Social DNA asks for more trust');
+    const nobody = selectView(await step(first, { type: 'ask', text: 'Help with zebra husbandry' }));
+    expect(nobody.said.note).toContain('nobody holds it yet');
+    expect(nobody.fuel.synergy).toBe(48);
+  }, 30_000);
+
+  it('what the member closes to Blue, Blue does not bring', async () => {
+    const open = selectWaiting(start);
+    expect(open.some((w) => w.trace.startsWith('gathering:') || w.trace.startsWith('proposal:'))).toBe(true);
+    const closed = selectWaiting(start, [], { offers: true, schedule: false, credits: true });
+    expect(closed.some((w) => /^(gathering|proposal|place):/.test(w.trace))).toBe(false);
+    expect(selectView(start).blue).toMatchObject({ role: 'Personal' });
   });
 
   it('the same steps always lead to the same view', async () => {

@@ -6,7 +6,7 @@ import type { Posting } from '../../sim/types.ts';
 import { firstDayOf } from '../cycle.ts';
 import { rootFor } from '../draft.ts';
 import type { Engine, Step } from '../engine.ts';
-import { visibleTo } from '../neighbourhood.ts';
+import { readAs, reachOf } from '../ai.ts';
 import { agentByDid } from '../network.ts';
 import { selectGatherings } from './gatherings.ts';
 import { memberAgent } from './member.ts';
@@ -49,7 +49,8 @@ export function selectStream(engine: Engine, most = 12): StreamPost[] {
   const postings = new Map(world.postings.map((p) => [rootFor('intent', p.id), p]));
   const posts = new Map<string, StreamPost>();
 
-  for (const link of visibleTo(network.links, network.neighbourhoods, me)) {
+  // The stream is Blue's reading of what has reached the member, in its Personal role.
+  for (const link of readAs(engine, reachOf(engine, me.id, 'Personal'))) {
     if ((link.predicate !== 'offers' && link.predicate !== 'wants') || link.source === me.did) continue;
     const posting = postings.get(link.target);
     const author = agentByDid(network, link.source);

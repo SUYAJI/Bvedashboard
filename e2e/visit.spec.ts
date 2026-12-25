@@ -52,7 +52,7 @@ test('helping a neighbour shows at once, and is not something the member said', 
   await expect(around).toContainText('You are helping');
   await page.reload();
   await expect(page.getByRole('region', { name: 'Blue' })).toContainText('waiting for you');
-  await expect(page.getByRole('region', { name: 'Blue' })).not.toContainText('in the session');
+  await expect(page.getByRole('region', { name: 'Blue' })).not.toContainText('You said');
 });
 
 test('what the member says in the session earns credits, reaches Home, and can fund the bucket', async ({
@@ -66,7 +66,7 @@ test('what the member says in the session earns credits, reaches Home, and can f
   await page.getByRole('link', { name: 'CACOON, home' }).click();
   const blue = page.getByRole('region', { name: 'Blue' });
   await expect(blue).toContainText('You said “');
-  await expect(blue).toContainText('in the session');
+  await expect(blue).toContainText('I am watching for someone it fits');
   await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
   await expect(credits(page)).toHaveText('0');
   await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
@@ -163,4 +163,38 @@ test('an address that does not exist leads Home', async ({ page }) => {
   await page.goto('/sim');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1, name: /^Good / })).toBeVisible();
+});
+
+test('a typed need is asked around, and its way through the network can be opened', async ({ page }) => {
+  await page.goto('/blue?hold');
+  await expect(page.getByText('Listening', { exact: true })).toBeVisible();
+  const log = page.getByRole('log');
+  await page.getByRole('textbox').fill('zebra husbandry');
+  await page.keyboard.press('Enter');
+  await expect(log).toContainText('I asked around for “zebra husbandry”');
+  await expect(log).toContainText('Your stake came back');
+
+  await page.goto('/?hold');
+  const blue = page.getByRole('region', { name: 'Blue' });
+  await expect(blue).toContainText('I asked around for “zebra husbandry”');
+  await blue.getByRole('button', { name: /^Under the surface/ }).click();
+  const trace = page.getByRole('dialog');
+  await expect(trace.getByRole('heading', { name: 'The way it went' })).toBeVisible();
+  await expect(trace).toContainText('SynergyFuel');
+});
+
+test('a question the pod’s rule stops shows the rule that decided, and nobody is paid', async ({ page }) => {
+  await page.goto('/blue?hold');
+  await expect(page.getByText('Listening', { exact: true })).toBeVisible();
+  await page.getByRole('textbox').fill('A massage');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('log')).toContainText('asks for more trust between you first');
+
+  await page.goto('/?hold');
+  const blue = page.getByRole('region', { name: 'Blue' });
+  await blue.getByRole('button', { name: /^Under the surface/ }).click();
+  const trace = page.getByRole('dialog');
+  await expect(trace.getByRole('heading', { name: 'The way it went' })).toBeVisible();
+  await expect(trace.getByRole('heading', { name: /^The rule that decides/ })).toBeVisible();
+  await expect(trace).toContainText('Restore the Village');
 });

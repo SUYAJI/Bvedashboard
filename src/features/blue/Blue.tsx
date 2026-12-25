@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useSearchParams } from 'react-router-dom';
 import { useReducedMotion } from '../../lib/useReducedMotion.ts';
 import { saveInsight, useAsides } from '../../show/asides.ts';
-import { useView } from '../../show/live.ts';
+import { peek, take, useView } from '../../show/live.ts';
 import { Ground } from '../../identity/Ground.tsx';
 import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
@@ -13,7 +13,16 @@ import { Glyph } from '../../ui/glyphs.tsx';
 import { LiveBar } from '../studio/LiveBar.tsx';
 import { Under } from '../trace/Under.tsx';
 import { Card } from './Cards.tsx';
-import { SAVED, TOPICS, UNKNOWN, greeting, reply, topicFor, type Reply, type TopicId } from './script.ts';
+import {
+  SAVED,
+  TOPICS,
+  asked as askedReply,
+  greeting,
+  reply,
+  topicFor,
+  type Reply,
+  type TopicId,
+} from './script.ts';
 import './blue.css';
 
 interface Message {
@@ -102,13 +111,23 @@ export default function Blue() {
 
   useEffect(() => {
     if (!pending || !view) return;
-    const id = window.setTimeout(() => {
-      const answer = pending === 'unknown' ? UNKNOWN : reply(pending, view, me.permits);
+    let wanted = true;
+    const say = (answer: Reply) => {
+      if (!wanted) return;
       setMessages((prev) => [...prev, { id: prev.length + 1, from: 'blue', text: '', reply: answer }]);
       setTyping(true);
       setPending(null);
+    };
+    // What Blue cannot answer from the member's own perspective goes round the cohort as a question.
+    const question = pending === 'unknown' ? asked.findLast((m) => m.from === 'you')?.text : undefined;
+    const id = window.setTimeout(() => {
+      if (pending !== 'unknown') return say(reply(pending, view, me.permits));
+      void take({ type: 'ask', text: question ?? '' }).then(() => say(askedReply(peek() ?? view)));
     }, THINK);
-    return () => window.clearTimeout(id);
+    return () => {
+      wanted = false;
+      window.clearTimeout(id);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Blue answers from the world as it was when asked
   }, [pending, ready, me.permits]);
 

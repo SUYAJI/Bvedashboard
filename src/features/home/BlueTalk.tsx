@@ -44,7 +44,7 @@ function worldVars({ ecosystem, member, pod, fits, said }: View): TalkVars {
     cooperation: ecosystem.cooperation,
     fits,
     in_step: `${pod.sync.peers} of ${pod.sync.of} in ${pod.name} are in step.`,
-    heard: (said.open ?? '').replace(/[.!?]+$/, ''),
+    heard: said.note ?? '',
   };
 }
 
@@ -133,6 +133,7 @@ export function BlueTalk() {
   const lines = beat?.lines.filter(Boolean) ?? [];
   const choices = beat?.choices ?? [];
   const item = turn?.item ?? null;
+  const heard = beat?.tags.beat === 'heard';
   const signing = Boolean(turn?.signed) && beat?.tags.result === 'yes' && shown === 0;
   const speaking = shown < lines.length;
   const waiting = view?.waiting.length ?? 0;
@@ -203,7 +204,10 @@ export function BlueTalk() {
 
       {view && (
         <p className="hb-under">
-          <Under subject={item?.trace ?? 'me'} about={item?.title ?? 'your agent'} />
+          <Under
+            subject={item?.trace ?? (heard ? view.said.noteTrace : null) ?? 'me'}
+            about={item?.title ?? (heard && view.said.noteTrace ? 'what you asked' : 'your agent')}
+          />
         </p>
       )}
 

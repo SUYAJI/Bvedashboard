@@ -294,6 +294,99 @@
   }
 }
 
+.tr-reasons,
+.tr-path {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tr-reasons li {
+  display: grid;
+  gap: 8px;
+}
+
+.tr-reasons p {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9375rem;
+}
+
+.tr-reasons p span {
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.tr-share {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  overflow: hidden;
+}
+
+.tr-share i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cc-sky);
+  transform-origin: left;
+}
+
+.tr-path li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  padding: 10px 14px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 0.9375rem;
+}
+
+.tr-path b {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgb(242 166 90 / 0.18);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--cc-apricot);
+}
+
+.tr-rule {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 20px;
+  padding: 14px 16px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.tr-rule .tr-proof {
+  font-size: 0.9375rem;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.tr-reading {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.tr-rule ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.82);
+  overflow-wrap: anywhere;
+}
+
+.tr-spaces p span + span {
+  line-height: 1.4;
+}
+
 /* On wide desktop screens the sheet is scaled up with the screens it opens over. */
 @media (min-width: 1800px) {
   .tr {

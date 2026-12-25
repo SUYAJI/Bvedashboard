@@ -28,7 +28,7 @@ export default [
   {
     name: 'The engine, loaded in its own thread',
     path: 'dist/assets/worker-*.js',
-    limit: '75 kB',
+    limit: '160 kB',
     gzip: true,
   },
   ...later.map((key) => ({

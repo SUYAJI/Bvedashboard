@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { View } from '../../show/live.ts';
-import { TOPICS, changeOf, greeting, reply, topicFor, type Permits } from './script.ts';
+import { TOPICS, asked, changeOf, greeting, reply, topicFor, type Permits } from './script.ts';
 
 const OPEN: Permits = { offers: true, schedule: true, credits: true };
 
@@ -21,6 +21,18 @@ describe('what Blue says', () => {
     expect(topicFor('Who should I meet?')?.id).toBe('people');
     expect(topicFor('what do you know about me, what can you read')?.id).toBe('permits');
     expect(topicFor('tell me a joke')).toBeNull();
+  });
+
+  it('takes a typed need as something to ask around for, whatever words it holds', () => {
+    expect(topicFor('Someone who can translate Spanish')).toBeNull();
+    expect(topicFor('I need a ladder next week')).toBeNull();
+    expect(topicFor('Looking for people to try a seed swap')).toBeNull();
+    expect(topicFor('A massage')).toBeNull();
+  });
+
+  it('matches a topic at the start of a word, not inside one', () => {
+    expect(topicFor('bread for the freezer')).toBeNull();
+    expect(topicFor('showing up')?.id).toBe('visualize');
   });
 
   it('answers every topic with something to look at', () => {
@@ -47,6 +59,18 @@ describe('what Blue says', () => {
     expect(reply('visualize', VIEW, OPEN).text).toContain('down 13% on the week before');
     expect(reply('report', VIEW, OPEN).text).toContain('83% of agreements');
     expect(reply('week', VIEW, OPEN).text).toContain('One thing has your name on it, and 2 more are waiting');
+  });
+
+  it('reports what came of a question it sent round the cohort', () => {
+    const found = {
+      ...VIEW,
+      waiting: [{ id: 'asked-q-1', lines: ['It went You → Hana.', 'One hop.'] }],
+    } as unknown as View;
+    expect(asked(found).text).toBe(
+      'It went You → Hana. One hop. It is waiting on your home for a yes or a no.',
+    );
+    const none = { ...VIEW, waiting: [], said: { note: 'Nobody holds it yet.' } } as unknown as View;
+    expect(asked(none)).toEqual({ topic: 'asked', text: 'Nobody holds it yet.' });
   });
 
   it('says a change in plain words whichever way it went', () => {

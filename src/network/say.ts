@@ -58,20 +58,21 @@ const SUBJECTS: Subject[] = [
 
 const GENERAL: Subject = { category: 'organizing', tags: ['organizing', 'hosting'], words: [] };
 
-/** The subject whose words appear most in a line. Nothing recognised is filed as organizing. */
-function subjectOf(text: string): Pick<Subject, 'category' | 'tags'> {
+/** The subject whose words begin the most words of a line. Nothing recognised is filed as organizing. */
+export function subjectOf(text: string): Pick<Subject, 'category' | 'tags'> & { known: boolean } {
   const said = text.toLowerCase();
   let best = GENERAL;
   let hits = 0;
   for (const subject of SUBJECTS) {
-    const n = subject.words.filter((word) => said.includes(word)).length;
+    const n = subject.words.filter((word) => new RegExp(`\\b${word}`).test(said)).length;
     if (n > hits) [best, hits] = [subject, n];
   }
-  return { category: best.category, tags: best.tags };
+  return { category: best.category, tags: best.tags, known: hits > 0 };
 }
 
 /** An offer or a request of two hours, in the member's own words. */
 export function postFrom(kind: 'offer' | 'need', text: string): PostAction {
   const title = text.trim().replace(/\s+/g, ' ').slice(0, 120);
-  return { type: 'post', kind, resource: 'skill', ...subjectOf(title), title, quantity: 2, unit: 'hours' };
+  const { category, tags } = subjectOf(title);
+  return { type: 'post', kind, resource: 'skill', category, tags, title, quantity: 2, unit: 'hours' };
 }

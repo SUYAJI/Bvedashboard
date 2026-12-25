@@ -2,6 +2,7 @@
 // engine's view of the world, and Blue only uses what the member allows it to read. The four
 // actions come from the first prototype's assistant: visualize, report, suggest ideas, and save an
 // insight.
+import { GREETING, daypart } from '../../identity/daylight.ts';
 import type { View } from '../../show/live.ts';
 
 export type Permit = 'offers' | 'schedule' | 'credits';
@@ -16,7 +17,7 @@ export type CardKind = 'chart' | 'report' | 'ideas' | 'people' | 'week' | 'permi
 export type TopicId = 'visualize' | 'report' | 'ideas' | 'week' | 'people' | 'permits';
 
 export interface Reply {
-  topic: TopicId | 'greeting' | 'saved' | 'unknown' | 'blocked';
+  topic: TopicId | 'greeting' | 'saved' | 'asked' | 'blocked';
   text: string;
   card?: CardKind;
 }
@@ -62,12 +63,19 @@ export const TOPICS: Topic[] = [
   },
 ];
 
+/** How a typed message opens when it is a need to send round, not a question for Blue. */
+const NEED =
+  /^(i need|i am looking for|i’m looking for|i'm looking for|looking for|need|someone|somebody|anyone|anybody|who can|who knows|who has|can anyone|does anyone|help with|help me find|find me|an? )/;
+
+/** The topic a typed message points at. None means it is a need, and Blue asks around for it. */
 export const topicFor = (message: string): Topic | null => {
-  const text = message.toLowerCase();
+  const text = message.trim().toLowerCase();
+  if (NEED.test(text)) return null;
+  const starts = (word: string) => new RegExp(`(^|[^a-z])${word}`).test(text);
   let best: Topic | null = null;
   let hits = 0;
   for (const topic of TOPICS) {
-    const n = topic.words.filter((w) => text.includes(w)).length;
+    const n = topic.words.filter(starts).length;
     if (n > hits) [best, hits] = [topic, n];
   }
   return best;
@@ -83,7 +91,7 @@ export function changeOf(growth: number): string {
 }
 
 export function greeting({ member, pod, cycle }: View, hour: number): Reply {
-  const part = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const part = GREETING[daypart(hour)].replace('.', '');
   return {
     topic: 'greeting',
     text: `${part}. You are a ${member.role} in the ${pod.name}, and it is day ${cycle.day} of ${cycle.length}. I can show you the cycle, write up where the cohort stands, suggest what to try, or tell you who to meet.`,
@@ -144,9 +152,18 @@ export function reply(topic: TopicId, view: View, permits: Permits): Reply {
   }
 }
 
-export const UNKNOWN: Reply = {
-  topic: 'unknown',
-  text: 'I don’t have that in what you have opened to me. These are the things I can answer right now.',
-};
+/**
+ * What came of a question Blue could not answer from the member's own perspective and sent round
+ * the cohort instead: the answer that is now waiting on Home, or why there is none.
+ */
+export function asked(view: View): Reply {
+  const found = view.waiting.find((item) => item.id.startsWith('asked-'));
+  return {
+    topic: 'asked',
+    text: found
+      ? `${found.lines.join(' ')} It is waiting on your home for a yes or a no.`
+      : (view.said.note ?? 'I could not send that round the cohort.'),
+  };
+}
 
 export const SAVED: Reply = { topic: 'saved', text: 'Saved to your perspective. Only you can see it.' };

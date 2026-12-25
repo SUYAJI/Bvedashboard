@@ -19,10 +19,14 @@
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "graphology": "^0.26.0",
+    "graphology-shortest-path": "^2.1.0",
+    "graphology-types": "^0.24.8",
     "inkjs": "^2.4.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "tau-prolog": "^0.3.4"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

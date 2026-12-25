@@ -27,7 +27,7 @@ VAR told_heard = false
 
 === listened ===
 ~ told_heard = true
-You said “{heard}” in the session. It is in your pod’s stream now, and I am watching for someone it fits. # beat:heard
+{heard} # beat:heard
 + [What else is waiting?] -> hub
 + [What have you noticed?] -> noticed
 

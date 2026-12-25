@@ -23,7 +23,7 @@ export type Ask =
 export type Tell =
   | { type: 'view'; id?: number; ok: boolean; view: View; save: Required<Save> }
   | { type: 'trace'; id: number; trace: Trace | null }
-  | { type: 'failed' };
+  | { type: 'failed'; reason: string };
 
 let engine: Engine | null = null;
 let line: Promise<void> = Promise.resolve();
@@ -73,5 +73,9 @@ async function answer(ask: Ask) {
 }
 
 addEventListener('message', (event: MessageEvent<Ask>) => {
-  line = line.then(() => answer(event.data)).catch(() => tell({ type: 'failed' }));
+  line = line
+    .then(() => answer(event.data))
+    .catch((error: unknown) =>
+      tell({ type: 'failed', reason: error instanceof Error ? error.message : String(error) }),
+    );
 });

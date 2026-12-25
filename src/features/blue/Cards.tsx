@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { togglePermit, useAsides } from '../../show/asides.ts';
-import { useView, type View } from '../../show/live.ts';
+import { take, useView, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { PERMIT_LABEL, type CardKind, type Permit } from './script.ts';
@@ -106,7 +106,14 @@ function Ideas({ ideas }: View) {
               <Glyph name="agree" size={16} stroke={2} /> Flow opened
             </span>
           ) : (
-            <button className="cc-pill" onClick={() => setProposed((p) => [...p, idea.id])}>
+            <button
+              className="cc-pill"
+              onClick={() => {
+                // Proposing says it in the pod as an offer, the first step of a flow.
+                void take({ type: 'say', kind: 'offer', text: idea.title });
+                setProposed((p) => [...p, idea.id]);
+              }}
+            >
               Propose
             </button>
           )}
@@ -133,10 +140,17 @@ function People({ introductions }: View) {
           </p>
           {asked.includes(who.id) ? (
             <span className="bc-done">
-              <Glyph name="agree" size={16} stroke={2} /> Blue asked
+              <Glyph name="agree" size={16} stroke={2} /> Asked around, see Home
             </span>
           ) : (
-            <button className="cc-pill" onClick={() => setAsked((a) => [...a, who.id])}>
+            <button
+              className="cc-pill"
+              onClick={() => {
+                // An introduction is a question for what they hold, sent through the people between.
+                void take({ type: 'ask', text: holds });
+                setAsked((a) => [...a, who.id]);
+              }}
+            >
               Introduce me
             </button>
           )}

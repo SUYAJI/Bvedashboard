@@ -58,10 +58,11 @@ describe('Blue’s conversation on the home screen', () => {
     expect(pick(talk, talk.next(), 'Decline').tags.result).toBe('no');
   });
 
-  it('tells the member once that it heard what they said in the session', () => {
-    const talk = homeTalk({ ...ITEM, heard: 'A truck on Sundays' });
+  it('says once what came of the member’s newest question or what they said', () => {
+    const heard = 'You said “A truck on Sundays”. I am watching for someone it fits.';
+    const talk = homeTalk({ ...ITEM, heard });
     const beat = talk.next();
-    expect(beat.lines[0]).toContain('“A truck on Sundays”');
+    expect(beat.lines).toEqual([heard]);
     expect(pick(talk, beat, 'What else is waiting?').lines[0]).toBe(ITEM.line_one);
   });
 

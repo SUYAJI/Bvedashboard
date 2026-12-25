@@ -136,6 +136,47 @@ describe('under the surface of a card', () => {
     expect(trace.expressions.length).toBeLessThanOrEqual(8);
   });
 
+  it('a question shows the way it went, what was staked and paid, and the rule that let it be paid', async () => {
+    const asked = await step(start, { type: 'ask', text: 'Someone who can translate Spanish' });
+    const q = asked.synergy.questions.at(-1)!;
+    const trace = await read(asked, `question:${q.id}`);
+    expect(trace.path).toMatchObject({ state: 'answered', staked: 16, reached: q.reached });
+    expect(trace.path!.hops[0].from).toBe('You');
+    expect(trace.path!.hops.map((hop) => hop.tie).every((tie) => tie.length > 3)).toBe(true);
+    expect(trace.path!.paid.reduce((sum, p) => sum + p.fuel, 0) + trace.path!.returned).toBe(16);
+    expect(trace.rule).toMatchObject({ name: 'Restore the Village', holds: true, goal: q.rule!.goal });
+    expect(trace.rule!.lines.length).toBeGreaterThan(0);
+    expect(trace.fuel!.synergy).toBe(48 - 16 + trace.path!.returned);
+  });
+
+  it('a post a rule keeps from the member shows the rule, the goal that was asked and that it does not hold', async () => {
+    const blocked = selectStream(start, 50).find((p) => p.blocked)!;
+    const trace = await read(start, blocked.trace);
+    expect(trace.rule).toMatchObject({ holds: false });
+    expect(trace.rule!.goal).toMatch(/^allowed\(/);
+    expect(trace.rule!.lines.join(' ')).toContain('at_least');
+    const open = selectStream(start, 50).find((p) => p.kind === 'request' && p.answer)!;
+    expect((await read(start, open.trace)).rule).toMatchObject({ holds: true });
+  });
+
+  it('what Blue brought says why, with shares that make up the whole score', async () => {
+    const item = selectWaiting(start).find((w) => w.trace.startsWith('gathering:'))!;
+    const trace = await read(start, item.trace);
+    expect(trace.match!.reasons.length).toBeGreaterThan(1);
+    expect(trace.match!.reasons.reduce((sum, r) => sum + r.share, 0)).toBeCloseTo(1, 5);
+    expect(trace.match!.tokens.every((address) => address.startsWith('dat://'))).toBe(true);
+  });
+
+  it('a shared space says whose devices hold it and what that costs a day', async () => {
+    const trace = await read(start, 'credits');
+    const cohort = trace.spaces.find((space) => space.kind === 'Community cohort')!;
+    expect(cohort.hosting!.hosts).toHaveLength(3);
+    expect(cohort.hosting!.bytes).toBeGreaterThan(100_000);
+    expect(cohort.hosting!.perDay).toBeGreaterThan(0);
+    expect(trace.spaces.find((space) => space.kind === 'Perspective')!.hosting).toBeUndefined();
+    expect(trace.fuel).toEqual({ synergy: expect.any(Number), hosting: expect.any(Number) });
+  });
+
   it('shows at most a screenful and counts the rest', async () => {
     const trace = await read(start, 'cohort');
     expect(trace.expressions).toHaveLength(8);

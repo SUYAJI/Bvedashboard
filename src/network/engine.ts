@@ -1,13 +1,19 @@
 // The engine a visitor runs: the world, the network said from it, and the day it is. Everything is
 // rebuilt from a seed and the list of steps taken, so the same visit always gives the same world.
 import { applyAction } from '../sim/engine.ts';
+import { trustOf } from '../sim/trust.ts';
 import type { Action, Id, World } from '../sim/types.ts';
 import { generateWorld } from '../sim/world/generate.ts';
 import { MEMBER_NEIGHBORHOOD } from '../sim/world/roster.ts';
-import { CYCLE_LENGTH, START_DAY, weekOf } from './cycle.ts';
+import { CYCLE_LENGTH, dayOf, START_DAY, weekOf } from './cycle.ts';
+import { rootFor } from './draft.ts';
+import type { Book } from './fuel.ts';
+import { settleDay } from './holo.ts';
 import { keyringFor } from './keys.ts';
 import { extend, recordsOf, type Network } from './network.ts';
-import { postFrom } from './say.ts';
+import { postFrom, subjectOf } from './say.ts';
+import { allowed } from './social-dna.ts';
+import { ask, grantNewcomers, openSynergy, type Question, type Synergy } from './synergy.ts';
 
 const DEFAULT_SEED = 2018;
 
@@ -20,7 +26,11 @@ export type Step =
   | { type: 'next-day' }
   | { type: 'answer'; postingId: Id }
   /** Something the member typed: a have or a want, in their own words. */
-  | { type: 'say'; kind: 'offer' | 'need'; text: string };
+  | { type: 'say'; kind: 'offer' | 'need'; text: string }
+  /** A question for the cohort: who holds this? It travels outward from the member. */
+  | { type: 'ask'; text: string }
+  /** The member takes up the answer a question found: the two of them agree. */
+  | { type: 'introduce'; questionId: string };
 
 export interface Engine {
   seed: number;
@@ -30,6 +40,10 @@ export interface Engine {
   today: number;
   world: World;
   network: Network;
+  /** Questions that have travelled the cohort, and everyone's SynergyFuel. */
+  synergy: Synergy;
+  /** What each member owes or is owed for hosting, in HoloFuel. */
+  hosting: Book;
 }
 
 /** The member joins their pod. Everything after that is theirs to do. */
@@ -55,7 +69,91 @@ export async function startEngine(seed = DEFAULT_SEED): Promise<Engine> {
   const cohort = await extend(null, before, 0, keyring);
   const world = applyAction(before, ARRIVAL);
   const network = await extend(cohort, world, START_DAY, keyring);
-  return { seed, steps: [], today: START_DAY, world, network };
+  // What people asked for in the days before the cycle has already gone round.
+  const synergy = await askAround(world, openSynergy(world), (day) => day <= START_DAY);
+  return { seed, steps: [], today: START_DAY, world, network, synergy, hosting: {} };
+}
+
+const questionFor = (postingId: Id) => `q-${postingId}`;
+
+/** The most questions the cohort sends out in one day. */
+const QUESTIONS_A_DAY = 3;
+
+/** Other members' new requests for help go out as questions, each on the day it was said. */
+async function askAround(world: World, synergy: Synergy, due: (day: number) => boolean): Promise<Synergy> {
+  const asked = new Set(synergy.questions.map((q) => q.id));
+  const fresh = world.postings
+    .filter(
+      (p) =>
+        p.kind === 'need' &&
+        p.resource === 'skill' &&
+        p.ownerId !== world.player?.personId &&
+        p.createdWeek >= -1 &&
+        !asked.has(questionFor(p.id)) &&
+        world.people.some((person) => person.id === p.ownerId),
+    )
+    .map((p) => ({ posting: p, day: dayOf(p.createdWeek, rootFor('intent', p.id)) }))
+    .filter(({ day }) => due(day))
+    .slice(0, QUESTIONS_A_DAY);
+  for (const { posting, day } of fresh)
+    synergy = await ask(world, synergy, {
+      id: questionFor(posting.id),
+      asker: posting.ownerId,
+      text: posting.title,
+      tags: posting.tags,
+      category: posting.category,
+      day,
+    });
+  return synergy;
+}
+
+const partyOf = (world: World, id: Id) => ({
+  trust: trustOf(world, id).level,
+  pod: world.people.find((p) => p.id === id)?.podId,
+});
+
+/** Whether the pod's Social DNA lets the member and a post's owner work together. */
+function dnaAllows(world: World, postingId: Id): Promise<boolean> {
+  const me = world.player?.personId;
+  const theirs = world.postings.find((p) => p.id === postingId);
+  if (!me || !theirs || !world.people.some((p) => p.id === theirs.ownerId)) return Promise.resolve(true);
+  const [giver, receiver] = theirs.kind === 'offer' ? [theirs.ownerId, me] : [me, theirs.ownerId];
+  return allowed(partyOf(world, giver), partyOf(world, receiver), theirs.category);
+}
+
+/**
+ * The member takes up what a question found. The person it reached says their half, an offer of
+ * what was asked for, and the two are agreed.
+ */
+function introduce(world: World, question: Question | undefined): World {
+  const me = world.player?.personId;
+  if (!me || !question || question.asker !== me || question.state !== 'answered' || !question.answerer)
+    return world;
+  const posted = question.id.slice(2);
+  const asked = world.postings.some((p) => p.id === posted && p.ownerId === me && p.status === 'open')
+    ? world
+    : applyAction(world, postFrom('need', question.text));
+  const need =
+    asked.postings.find((p) => p.id === posted && p.ownerId === me) ??
+    (asked === world ? undefined : asked.postings.at(-1));
+  const answerer = asked.people.find((p) => p.id === question.answerer);
+  if (!need || need.status !== 'open' || !answerer) return world;
+  const offered: World = structuredClone(asked);
+  offered.counter += 1;
+  const offer = {
+    ...structuredClone(need),
+    id: `o-${offered.counter.toString(36)}`,
+    kind: 'offer' as const,
+    ownerId: answerer.id,
+    neighborhoodId: answerer.neighborhoodId,
+    schedule: answerer.schedule,
+    visibility: 'network' as const,
+    price: 0,
+    createdWeek: offered.week,
+  };
+  offered.postings.push(offer);
+  const agreed = applyAction(offered, { type: 'exchange', offerId: offer.id, needId: need.id });
+  return agreed === offered ? world : agreed;
 }
 
 /** The member answers someone's offer or request: they say their half, and the two are agreed. */
@@ -81,30 +179,91 @@ function answer(world: World, postingId: Id): World {
   return agreed === said ? world : agreed;
 }
 
-/** Take one step. A step the world refuses leaves the engine as it was. */
+/** Take one step. A step the world or the Social DNA refuses leaves the engine as it was. */
 export async function step(engine: Engine, next: Step): Promise<Engine> {
-  let { world, today } = engine;
-  if (next.type === 'next-day') {
-    if (today >= CYCLE_LENGTH) return engine;
-    today += 1;
-    if (weekOf(today) > world.week) world = applyAction(world, { type: 'advance-week' });
-  } else {
-    world =
-      next.type === 'answer'
-        ? answer(world, next.postingId)
-        : applyAction(world, next.type === 'say' ? postFrom(next.kind, next.text) : next);
-    if (world === engine.world) return engine;
+  let { world, today, synergy, hosting } = engine;
+  const me = world.player?.personId;
+  const before = world.postings.length;
+  switch (next.type) {
+    case 'next-day':
+      if (today >= CYCLE_LENGTH) return engine;
+      today += 1;
+      if (weekOf(today) > world.week) world = applyAction(world, { type: 'advance-week' });
+      break;
+    case 'answer':
+      if (!(await dnaAllows(world, next.postingId))) return engine;
+      world = answer(world, next.postingId);
+      break;
+    case 'exchange': {
+      const mine = world.postings.find(
+        (p) => (p.id === next.offerId || p.id === next.needId) && p.ownerId === me,
+      );
+      const theirs = mine?.id === next.offerId ? next.needId : next.offerId;
+      if (!(await dnaAllows(world, theirs))) return engine;
+      world = applyAction(world, next);
+      break;
+    }
+    case 'say':
+      world = applyAction(world, postFrom(next.kind, next.text));
+      break;
+    case 'ask':
+      break;
+    case 'introduce':
+      world = introduce(
+        world,
+        synergy.questions.find((q) => q.id === next.questionId),
+      );
+      break;
+    default:
+      world = applyAction(world, next);
   }
+  if (world === engine.world && next.type !== 'ask' && next.type !== 'next-day') return engine;
+
   // What the member has just done is said now. What the week's turn produced waits for its own day.
   const already = next.type === 'next-day' ? null : recordsOf(engine.network, engine.world);
-  const network = await extend(
-    engine.network,
-    world,
-    today,
-    keyringFor(engine.seed),
-    already ? (root) => !already.has(root) : undefined,
-  );
-  return { ...engine, steps: [...engine.steps, next], today, world, network };
+  const network =
+    next.type === 'ask'
+      ? engine.network
+      : await extend(
+          engine.network,
+          world,
+          today,
+          keyringFor(engine.seed),
+          already ? (root) => !already.has(root) : undefined,
+        );
+
+  synergy = grantNewcomers(world, synergy);
+  if (next.type === 'next-day') {
+    synergy = await askAround(world, synergy, (day) => day === today);
+    hosting = settleDay(hosting, network, today);
+  } else if (me && next.type === 'say' && next.kind === 'need' && world.postings.length > before) {
+    // A want the member says for themselves goes out to the cohort as a question.
+    const posting = world.postings.at(-1)!;
+    synergy = await ask(world, synergy, {
+      id: questionFor(posting.id),
+      asker: me,
+      text: posting.title,
+      tags: posting.tags,
+      category: posting.category,
+      day: today,
+    });
+  } else if (me && next.type === 'ask') {
+    const text = next.text.trim().replace(/\s+/g, ' ').slice(0, 120);
+    if (!text) return engine;
+    // What is asked for: the subject its words point to, and any skill somebody holds that it names.
+    const subject = subjectOf(text);
+    const words = new Set(text.toLowerCase().split(/[^a-z]+/));
+    const named = [...new Set(world.people.flatMap((p) => p.skills))].filter((skill) => words.has(skill));
+    synergy = await ask(world, synergy, {
+      id: `q-ask-${engine.steps.length}`,
+      asker: me,
+      text,
+      category: subject.category,
+      tags: [...new Set([...(subject.known ? subject.tags : []), ...named])],
+      day: today,
+    });
+  }
+  return { ...engine, steps: [...engine.steps, next], today, world, network, synergy, hosting };
 }
 
 /** The engine a seed and a list of steps lead to. */

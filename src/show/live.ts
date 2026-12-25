@@ -18,7 +18,9 @@ interface Live {
   running: boolean;
 }
 
-const SAVE = 'bluevoice.world.v1';
+// The save is the seed and the steps. A change to where the world starts makes earlier saves
+// meaningless, so the key carries a version.
+const SAVE = 'bluevoice.world.v2';
 const DAY_MS = 20_000;
 
 /** Opening the app with ?hold keeps it on the day it starts on, for a capture or a test. */
@@ -54,7 +56,10 @@ function keep(save: Save | null) {
   }
 }
 
-const passed = () => ({ passed: asides.get().passed });
+const passed = () => {
+  const { passed, permits } = asides.get();
+  return { passed, permits };
+};
 const ask = (message: Ask) => worker?.postMessage(message);
 
 function hear({ data }: MessageEvent<Tell>) {
@@ -68,6 +73,7 @@ function hear({ data }: MessageEvent<Tell>) {
     waiting.clear();
     tracing.forEach((resolve) => resolve(null));
     tracing.clear();
+    console.error(`The engine stopped: ${data.reason}`);
     return set({ failed: true });
   }
   keep(data.save);

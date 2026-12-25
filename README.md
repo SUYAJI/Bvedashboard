@@ -8,7 +8,7 @@ The Studio is a live session of The Orchestrator Podcast. Four studio cameras ar
 
 The Academy teaches the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
-Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks and is being connected to the screens.
+Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks, and every screen reads from it.
 
 This is a prototype in development. Nothing talks to a server, and everyone but you is written. The How page lists what is staged against what a real build would run on.
 
@@ -56,7 +56,7 @@ The app is organised by feature. Each area is its own chunk that loads when it i
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
 - `src/features/trace` : “Under the surface”, the panel any card opens to show the records, links, spaces and credits behind it
-- `src/show` : what is remembered about the member, and the frame around the lessons and the How page
+- `src/show` : the page's side of the engine, what is remembered about the member, and the frame around the lessons
 - `src/lib`, `src/ui` : the store, sound, glyphs and avatars
 
 The studio footage is free stock from one multi-camera shoot on Mixkit, compressed and served from the app.
@@ -73,7 +73,6 @@ The simulation lives in `src/sim`, in plain TypeScript: one world object, `apply
 - `trace.ts` : one week of one place, with every input and result
 - `blue.ts` : Blue's answers
 - `assumptions.ts` : every number the model uses, with the reason for it
-- `store.ts` : the save is a seed plus a list of actions, and the world is always rebuilt from them
 
 The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison.
 
@@ -89,10 +88,15 @@ The same seed and actions always give the same world. Each person, project, and 
 - `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
 - `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. Every visitor starts on day 1, as the newest member of their pod
 - `say.ts` : turns what a member types into an offer or a request the model can match
+- `social-dna.ts` : the pod's rules as a [Prolog](https://en.wikipedia.org/wiki/Prolog) program, run by [Tau Prolog](http://tau-prolog.org). It decides the order of an agreement and who may give which kind of help to whom
+- `intelligence.ts` : why Blue brings one match before another, with each reason's share of the score and the Resource Tokens it would draw on
+- `synergy.ts`, `fuel.ts` : a question is passed along a [Graphology](https://graphology.github.io) graph of who knows whom, a [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) four hops deep. The asker stakes SynergyFuel, which is paid to the one who answers and the people who passed it on, or returned
+- `holo.ts` : three members with the most devices hold each shared space, and are paid HoloFuel a day at a time for the bytes they hold
+- `ai.ts` : the four Blue roles (Personal, Community, Innovator, Orchestrator) and what each can read. The member's Blue reads their own perspective and their pod, and only the parts they have left open
 - `select/` : what each screen reads, gathered into one plain record in `select/view.ts`
 - `worker.ts` : runs all of it in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), off the page's own thread
 
-Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighbourhood is read only by its members, every token has exactly one owner, and credits always come to zero. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
+Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighbourhood is read only by its members, every token has exactly one owner, and credits always come to zero. So do both fuels: every unit staked or paid leaves one account and reaches another. The Prolog rules are checked against the model's own trust rules across every combination of trust, pod and kind of help, and a property test confirms no agreement can skip a step. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
 
 ### How the screens read it
 
@@ -104,9 +108,13 @@ A day of the cycle goes by every twenty seconds while the page is in front, unti
 
 A browser without Ed25519 (before 2025 for Chromium) runs the same world with the same identifiers and no signatures.
 
+### Asking around
+
+A need typed to Blue is sent round the cohort as a question. It moves through people who have agreed before, vouched for each other, worked together, share a pod or met at a gathering. When it reaches someone who holds what was asked for, the Social DNA is asked whether that help may pass between those two people. If it may, Blue brings the introduction to Home with the way the question went; if it may not, or nobody holds it, the stake comes back and Blue says so. Other members' needs travel the same way, a few each day.
+
 ### Under the surface
 
-Every card has the same button. It names what the card stands on (a post, an invitation, a gathering, a place, the member's credits) and the worker answers with a trace from `select/trace.ts`: the expressions that were said, newest first, with each revision; the links that tie them to people, and which perspectives and neighbourhoods hold a copy; who can read it, and whether the member is one of them; and the credit movements, with what every account in the cohort comes to. Each signature shown is verified against the key its author's identifier names at the moment the panel opens, so a record changed after signing shows as not matching.
+Every card has the same button. It names what the card stands on (a post, an invitation, a gathering, a place, the member's credits) and the worker answers with a trace from `select/trace.ts`: the expressions that were said, newest first, with each revision; the links that tie them to people, and which perspectives and neighbourhoods hold a copy; who can read it, and whether the member is one of them; and the credit movements, with what every account in the cohort comes to. A match shows why Blue brought it. A question shows each hand it passed through and the fuel staked, paid and returned. Anything a rule decided shows the goal put to the Social DNA, whether it held, the same thing in words, and the lines of the program that decided it. Each signature shown is verified against the key its author's identifier names at the moment the panel opens, so a record changed after signing shows as not matching.
 
 What the member has just done is said the same day. What a week's turn produced is said on its own day of that week.
 
@@ -122,6 +130,8 @@ Something is added here when the app needs it and it does the job better than wr
 | [Vite](https://vite.dev) and [TypeScript](https://www.typescriptlang.org) | The build, and types across the app and the model | One quick build for both, with the model running as it is in Node |
 | [ink](https://www.inklestudios.com/ink/), through [inkjs](https://github.com/y-lohse/inkjs) | Blue's conversation on Home | A branching conversation stays readable as text. It is compiled at build time, so only the player ships, after the first paint |
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | Text | Served from the app through [Fontsource](https://fontsource.org), so nothing is asked of another server |
+| [Tau Prolog](http://tau-prolog.org) | Runs the pod's Social DNA | ADAM writes Social DNA in Prolog, so the rules here are a real program that can be read and changed, not conditions buried in the interface |
+| [Graphology](https://graphology.github.io) | The graph of who knows whom, and the search a question makes through it | A tested graph and shortest-path search, so only the rules of the question are written here |
 | [Valueflows](https://www.valueflo.ws) | The field names of everything said on the network | An open vocabulary for offers, promises and exchanges that the Holochain world already uses, so nothing had to be invented |
 | [Vitest](https://vitest.dev) | Tests of the rules and scripts | Shares the app's build, so `.ink` files work in tests |
 | [fast-check](https://fast-check.dev) | The rule that credits always come to zero | Tries the rule against seeds and sequences of moves nobody would think to write by hand |

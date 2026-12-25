@@ -3,7 +3,7 @@
 // against the key its author's identifier names.
 import { bal, sumBook } from '../../sim/accounts.ts';
 import { creditLineOf } from '../../sim/trust.ts';
-import type { Entry } from '../../sim/types.ts';
+import type { Category, Entry, Id, Match } from '../../sim/types.ts';
 import { firstDayOf } from '../cycle.ts';
 import { COHORT, neighbourhoodOf, perspectiveOf, rootFor } from '../draft.ts';
 import type { Engine } from '../engine.ts';
@@ -12,6 +12,12 @@ import { verify } from '../keys.ts';
 import { creditIds } from '../languages.ts';
 import { agentByDid, agentOf, headOf } from '../network.ts';
 import { inceptionText } from '../agent.ts';
+import { balanceOf } from '../fuel.ts';
+import { hostingOf } from '../holo.ts';
+import { rank } from '../intelligence.ts';
+import { allowed, allowedGoal, readGoal, rulesFor, SOCIAL_DNA_NAME } from '../social-dna.ts';
+import type { Question } from '../synergy.ts';
+import { trustOf } from '../../sim/trust.ts';
 import { memberAgent } from './member.ts';
 
 type Proof = 'verified' | 'unsigned' | 'failed';
@@ -47,6 +53,8 @@ interface TraceSpace {
   people: number;
   /** The member is one of them. */
   yours: boolean;
+  /** For a shared space: whose devices hold it, how much there is, and what its members pay for that. */
+  hosting?: { hosts: string[]; bytes: number; perDay: number };
 }
 
 interface TraceCredit {
@@ -71,6 +79,22 @@ export interface Trace {
   credits: TraceCredit[];
   /** The member's own account, where the card is about credits, and what every account comes to. */
   ledger: { balance?: number; limit?: number; total: number } | null;
+  /** The member's two fuels, where the card is about them. */
+  fuel: { synergy: number; hosting: number } | null;
+  /** The way a question travelled and what was paid for it. */
+  path: {
+    asked: string;
+    state: Question['state'];
+    hops: Array<{ from: string; to: string; tie: string }>;
+    reached: number;
+    staked: number;
+    paid: Array<{ to: string; fuel: number }>;
+    returned: number;
+  } | null;
+  /** The Social DNA rule that decides it: the goal asked, whether it held, and the lines of the program. */
+  rule: { name: string; goal: string; reading: string; holds: boolean; lines: string[] } | null;
+  /** Why Blue brought it: the reasons behind the match, and the tokens it would draw on. */
+  match: { reasons: Array<{ label: string; note: string; share: number }>; tokens: string[] } | null;
 }
 
 const SHOWN = { expressions: 8, links: 12, credits: 8 };
@@ -118,6 +142,12 @@ interface Scope {
   /** Credit entries, each with the id of the event that says it. */
   entries?: Array<{ entry: Entry; id: string }>;
   ledger?: Trace['ledger'];
+  fuel?: boolean;
+  question?: Question;
+  /** The rule to check: who would give what kind of help to whom. */
+  rule?: { giver: Id; receiver: Id; category: Category };
+  /** The id of the engine's match for this card, when Blue brought it. */
+  matchOf?: (match: Match) => boolean;
 }
 
 const WHEN: Record<string, string> = {
@@ -228,24 +258,31 @@ export async function selectTrace(engine: Engine, subject: string): Promise<Trac
           people: 1,
           yours: space === perspectiveOf(me.id),
         }));
+  const hosting = hostingOf(network);
+  const account = (id: string) => agentOf(network, id)?.name ?? id;
   const shared = held
     .flatMap((space): TraceSpace[] => {
       const n = network.neighbourhoods.find((hood) => hood.id === space);
       if (!n) return [];
       const people = n.members.filter((did) => agentByDid(network, did)?.kind === 'member');
+      const held = hosting.find((h) => h.space === n.id);
       return [
         {
           name: n.name,
           kind: n.scale === 'pod' ? 'Neighborhood pod' : n.scale === 'place' ? 'Place' : 'Community cohort',
           people: people.length,
           yours: n.members.includes(me.did),
+          hosting: held && {
+            hosts: held.hosts.map((id) => account(id)),
+            bytes: held.bytes,
+            perDay: held.perDay,
+          },
         },
       ];
     })
     .sort((x, y) => x.people - y.people || (x.name < y.name ? -1 : 1));
   const spaces = [...perspectives, ...shared];
 
-  const account = (id: string) => agentOf(network, id)?.name ?? id;
   const entries = [...(scope.entries ?? [])].reverse();
   return {
     subject,
@@ -269,7 +306,53 @@ export async function selectTrace(engine: Engine, subject: string): Promise<Trac
       memo: entry.memo ?? '',
     })),
     ledger: scope.ledger ?? (entries.length ? { total: sumBook(world.credits) + 0 } : null),
+    fuel: scope.fuel
+      ? { synergy: balanceOf(engine.synergy.fuel, me.id), hosting: balanceOf(engine.hosting, me.id) }
+      : null,
+    path: scope.question
+      ? {
+          asked: scope.question.text,
+          state: scope.question.state,
+          hops: scope.question.hops.map((hop) => ({
+            from: account(hop.from),
+            to: account(hop.to),
+            tie: hop.tie,
+          })),
+          reached: scope.question.reached,
+          staked: scope.question.staked,
+          paid: scope.question.paid.map((p) => ({ to: account(p.to), fuel: p.fuel })),
+          returned: scope.question.returned,
+        }
+      : null,
+    rule: await ruleOf(engine, scope),
+    match: matchOf(engine, scope),
   };
+}
+
+const partyOf = (engine: Engine, id: Id) => ({
+  trust: trustOf(engine.world, id).level,
+  pod: engine.world.people.find((p) => p.id === id)?.podId,
+});
+
+/** The rule that decides a card, asked of the Social DNA now. A question keeps the answer it was given. */
+async function ruleOf(engine: Engine, scope: Scope): Promise<Trace['rule']> {
+  const asked = scope.question?.rule;
+  const category = scope.rule?.category ?? scope.question?.category;
+  if (!category || (!asked && !scope.rule)) return null;
+  const isPerson = (id: Id) => engine.world.people.some((p) => p.id === id);
+  if (scope.rule && !(isPerson(scope.rule.giver) && isPerson(scope.rule.receiver))) return null;
+  const [giver, receiver] = scope.rule
+    ? [partyOf(engine, scope.rule.giver), partyOf(engine, scope.rule.receiver)]
+    : [];
+  const goal = asked?.goal ?? allowedGoal(giver!, receiver!, category);
+  const holds = asked?.holds ?? (await allowed(giver!, receiver!, category));
+  return { name: SOCIAL_DNA_NAME, goal, reading: readGoal(goal), holds, lines: rulesFor(category) };
+}
+
+function matchOf(engine: Engine, scope: Scope): Trace['match'] {
+  if (!scope.matchOf) return null;
+  const ranked = rank(engine, memberAgent(engine).id).ranked.find((r) => scope.matchOf!(r.match));
+  return ranked ? { reasons: ranked.reasons, tokens: ranked.tokens } : null;
 }
 
 /** Which records a card stands on. A subject is the kind of thing, a colon, and the engine's id for it. */
@@ -300,6 +383,14 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
           ...other.map((p) => rootFor('intent', p)),
           ...agreements.map((a) => rootFor('commitment', a.id)),
         ],
+        question: engine.synergy.questions.find((q) => q.id === `q-${id}`),
+        rule:
+          posting.ownerId === me.id
+            ? undefined
+            : posting.kind === 'offer'
+              ? { giver: posting.ownerId, receiver: me.id, category: posting.category }
+              : { giver: me.id, receiver: posting.ownerId, category: posting.category },
+        matchOf: (match) => match.targetId === id || match.sourceId === id,
       };
     }
     case 'gathering': {
@@ -312,6 +403,7 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
         about: `${first(event.hostId)} offers ${event.capacity} places to the whole cohort, and each person going has said so themselves.`,
         roots: [rootFor('intent', id), ...going.map((p) => rootFor('commitment', `${id}-${p}`))],
         lead: rootFor('intent', id),
+        matchOf: (match) => match.kind === 'event' && match.targetId === id,
       };
     }
     case 'proposal': {
@@ -341,6 +433,25 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
           ...crew.map((c) => rootFor('commitment', c.id)),
         ],
         entries: moved,
+        matchOf: (match) => match.kind === 'project' && match.targetId === projectId,
+      };
+    }
+    case 'question': {
+      const question = engine.synergy.questions.find((q) => q.id === id);
+      if (!question) return null;
+      const mine = question.asker === me.id;
+      const agreement = world.agreements.findLast(
+        (a) => mine && a.receiverId === me.id && a.providerId === question.answerer,
+      );
+      return {
+        title: `“${question.text.replace(/[.!?]+$/, '')}”`,
+        about: `A question ${mine ? 'you' : first(question.asker)} sent round the cohort. It travels through people who know each other, and SynergyFuel is paid only if the pod’s rules allow the answer.`,
+        roots: [
+          rootFor('intent', id.slice(2)),
+          ...(agreement ? [rootFor('commitment', agreement.id), rootFor('intent', agreement.offerId)] : []),
+        ],
+        question,
+        fuel: mine,
       };
     }
     case 'vouch': {
@@ -368,6 +479,7 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
           limit: creditLineOf(world, me.id),
           total: sumBook(world.credits) + 0,
         },
+        fuel: true,
       };
     }
     case 'me':
@@ -382,6 +494,7 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
           .map((link) => link.target)
           .filter((end) => !end.startsWith('did:')),
         inception: true,
+        fuel: true,
       };
     case 'cohort': {
       const pod = world.people.find((p) => p.id === me.id)!.podId;

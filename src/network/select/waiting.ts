@@ -2,12 +2,15 @@
 // gathering that suits them, a place that could use them, and someone to vouch for. Each comes
 // with what saying yes does, in the engine's terms, and what Blue says once it is done.
 import { A } from '../../sim/assumptions.ts';
-import { freeHoursFor, matchesFor } from '../../sim/match.ts';
+import { matchesFor } from '../../sim/match.ts';
 import { findRequirement } from '../../sim/projects.ts';
 import { coworkers } from '../../sim/trust.ts';
-import type { Match } from '../../sim/types.ts';
+import type { Match, World } from '../../sim/types.ts';
+import { OPEN, type Permits } from '../ai.ts';
 import type { Engine, Step } from '../engine.ts';
 import type { FlowStep } from '../flow.ts';
+import { rank, sayWhy } from '../intelligence.ts';
+import type { Question } from '../synergy.ts';
 import { selectGatherings } from './gatherings.ts';
 import { memberAgent } from './member.ts';
 import { faceOf, type Face } from './people.ts';
@@ -28,17 +31,27 @@ export interface Waiting {
   why: string | null;
   /** What to ask the trace for. */
   trace: string;
+  /** The addresses of the Resource Tokens a yes would draw on. */
+  tokens: string[];
 }
 
 const hours = (n: number) => (n === 1 ? 'one hour' : `${n} hours`);
 
-/** The reasons a match scored as it did, strongest first. */
-const reasons = (match: Match) =>
-  [...match.factors]
-    .sort((a, b) => b.weight * b.score - a.weight * a.score)
-    .slice(0, 3)
-    .map((factor) => `${factor.label}: ${factor.note}.`)
-    .join(' ');
+/** Whether the member has already taken up what a question found. */
+export function takenUp(world: World, question: Question): boolean {
+  const me = world.player?.personId;
+  return world.postings.some(
+    (p) =>
+      p.ownerId === me &&
+      p.kind === 'need' &&
+      p.status !== 'open' &&
+      (question.id === `q-${p.id}` || p.title === question.text),
+  );
+}
+
+/** The way a question went, as names with arrows between them. */
+export const pathOf = (engine: Engine, question: Question) =>
+  [question.asker, ...question.hops.map((hop) => hop.to)].map((id) => faceOf(engine, id).first).join(' → ');
 
 const MOST = 4;
 
@@ -46,15 +59,60 @@ const MOST = 4;
 export const selectFits = (engine: Engine) =>
   matchesFor(engine.world, memberAgent(engine).id).projects.filter((match) => !match.gate).length;
 
-export function selectWaiting(engine: Engine, passed: readonly string[] = []): Waiting[] {
+export function selectWaiting(
+  engine: Engine,
+  passed: readonly string[] = [],
+  permits: Permits = OPEN,
+): Waiting[] {
   const { world } = engine;
   const me = memberAgent(engine).id;
   const matches = matchesFor(world, me);
-  const free = freeHoursFor(world, me);
+  const intelligence = rank(engine, me);
+  const { free } = intelligence;
+  const reasons = (match: Match) => {
+    const ranked = intelligence.ranked.find((r) => r.match.id === match.id);
+    return ranked ? sayWhy(ranked) : null;
+  };
+  const tokens = (match: Match) => intelligence.ranked.find((r) => r.match.id === match.id)?.tokens ?? [];
   const items: Waiting[] = [];
 
+  // What a question the member sent round came back with.
+  for (const question of permits.offers ? engine.synergy.questions : []) {
+    if (question.asker !== me || question.state !== 'answered' || !question.answerer) continue;
+    if (takenUp(world, question)) continue;
+    const found = faceOf(engine, question.answerer);
+    const paid = question.paid.reduce((sum, p) => sum + p.fuel, 0);
+    const far = question.hops.length;
+    items.push({
+      id: `asked-${question.id}`,
+      trace: `question:${question.id}`,
+      tokens: [],
+      title: 'I asked around',
+      who: found,
+      lines: [
+        `I asked around for “${question.text.replace(/[.!?]+$/, '')}”. It went ${pathOf(engine, question)}, and ${found.first} holds ${question.holds}.`,
+        `${far === 1 ? 'One hop' : `${far} hops`}, ${question.reached} people reached. ${paid} SynergyFuel went to those who answered and passed it on, and ${question.returned} came back to you.`,
+      ],
+      flow: 'Request',
+      signs: 'Agreement',
+      yes: {
+        label: `Agree with ${found.first}`,
+        step: { type: 'introduce', questionId: question.id },
+        said: `Signed by you and ${found.first}. It is due within the week, and credits move from you to ${found.first} when it is done.`,
+      },
+      no: {
+        label: 'Not this one',
+        step: null,
+        said: 'Understood. The question is closed and nothing else was spent.',
+      },
+      why: question.rule
+        ? `Your pod’s Social DNA allows it. The rule it checked: ${question.rule.goal}.`
+        : null,
+    });
+  }
+
   // People who fit something the member said in a session.
-  for (const match of [...matches.forMyOffers, ...matches.forMyNeeds]) {
+  for (const match of permits.offers ? [...matches.forMyOffers, ...matches.forMyNeeds] : []) {
     if (match.gate) continue;
     const offering = matches.forMyOffers.includes(match);
     // A match always runs from the member's own posting to somebody else's.
@@ -65,6 +123,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     items.push({
       id: `fit-${mine.id}`,
       trace: `post:${mine.id}`,
+      tokens: tokens(match),
       title: 'From what you said',
       who: other,
       lines: [
@@ -92,7 +151,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
   }
 
   // Invitations and proposals other members have sent.
-  for (const proposal of world.proposals) {
+  for (const proposal of permits.schedule ? world.proposals : []) {
     if (proposal.toId !== me || proposal.status !== 'pending') continue;
     const from = faceOf(engine, proposal.fromId);
     const project = world.projects.find((p) => p.id === proposal.projectId);
@@ -107,6 +166,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     items.push({
       id: proposal.id,
       trace: `proposal:${proposal.id}`,
+      tokens: [],
       title: invited ? `${from.first} invited you` : `${from.first} has a proposal`,
       who: from,
       lines: invited
@@ -134,7 +194,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
   }
 
   // The gathering that suits the member best.
-  const gathering = selectGatherings(engine)
+  const gathering = (permits.schedule ? selectGatherings(engine) : [])
     .filter((g) => g.join && g.fit >= 0.6)
     .sort((a, b) => b.fit - a.fit || a.day - b.day)[0];
   const event = gathering && matches.events.find((m) => m.targetId === gathering.id);
@@ -142,6 +202,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     items.push({
       id: gathering.id,
       trace: `gathering:${gathering.id}`,
+      tokens: tokens(event),
       title: gathering.name,
       who: faceOf(engine, world.events.find((e) => e.id === gathering.id)!.hostId),
       lines: [
@@ -161,7 +222,9 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
   }
 
   // A place that could use the member's hours.
-  const place = matches.projects.find((m) => !m.gate && m.score >= 0.55 && free >= 1);
+  const place = permits.schedule
+    ? matches.projects.find((m) => !m.gate && m.score >= 0.55 && free >= 1)
+    : undefined;
   const project = place && world.projects.find((p) => p.id === place.targetId);
   const req =
     project && place?.requirementId ? findRequirement(project, place.requirementId)?.req : undefined;
@@ -176,6 +239,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     items.push({
       id: place.id,
       trace: `place:${project.id}`,
+      tokens: tokens(place),
       title: 'A place that fits you',
       who: faceOf(engine, project.id),
       lines: [
@@ -203,6 +267,7 @@ export function selectWaiting(engine: Engine, passed: readonly string[] = []): W
     items.push({
       id: `vouch-${beside}`,
       trace: `vouch:${beside}`,
+      tokens: [],
       title: `${person.first} worked beside you`,
       who: person,
       lines: [
