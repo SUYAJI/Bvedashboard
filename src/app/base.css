@@ -26,6 +26,12 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* A scrollbar inside the page is a thin line in the color of the words beside it. */
+  body * {
+    scrollbar-color: color-mix(in srgb, currentcolor 32%, transparent) transparent;
+    scrollbar-width: thin;
+  }
+
   h1,
   h2,
   h3 {

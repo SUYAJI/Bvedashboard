@@ -199,7 +199,6 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
   /* The row runs to the edges of the shelf, so a card is cut by the shelf and not short of it. */
   padding: 4px 26px 10px;
   margin: -4px -26px -10px;

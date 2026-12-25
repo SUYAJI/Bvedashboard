@@ -31,8 +31,6 @@
   gap: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
 }
 
 .cc .room-list:focus-visible {
