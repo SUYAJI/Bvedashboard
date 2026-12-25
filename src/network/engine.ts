@@ -1,11 +1,10 @@
 // The engine a visitor runs: the world, the network said from it, and the day it is. Everything is
 // rebuilt from a seed and the list of steps taken, so the same visit always gives the same world.
 import { applyAction } from '../sim/engine.ts';
-import { openRequirements } from '../sim/projects.ts';
 import type { Action, Id, World } from '../sim/types.ts';
 import { generateWorld } from '../sim/world/generate.ts';
 import { MEMBER_NEIGHBORHOOD } from '../sim/world/roster.ts';
-import { CYCLE_LENGTH, firstDayOf, START_DAY, weekOf } from './cycle.ts';
+import { CYCLE_LENGTH, START_DAY, weekOf } from './cycle.ts';
 import { keyringFor } from './keys.ts';
 import { extend, recordsOf, type Network } from './network.ts';
 import { postFrom } from './say.ts';
@@ -33,42 +32,29 @@ export interface Engine {
   network: Network;
 }
 
-const KITCHEN = `pj-open-kitchen-${MEMBER_NEIGHBORHOOD}`;
+/** The member joins their pod. Everything after that is theirs to do. */
+const ARRIVAL: Action = {
+  type: 'arrive',
+  name: 'You',
+  neighborhoodId: MEMBER_NEIGHBORHOOD,
+  skills: ['hosting', 'organizing', 'outreach'],
+  interests: ['food', 'organizing'],
+  schedule: ['weekday-eve', 'weekend'],
+  hoursPerWeek: 6,
+  budget: 'modest',
+  holdings: {},
+};
 
-/** How the member came to be here: they joined their pod on day one and took a shift at the kitchen. */
-function arrival(world: World): Action[] {
-  const kitchen = world.projects.find((p) => p.id === KITCHEN);
-  const shifts = kitchen ? openRequirements(kitchen).filter(({ req }) => req.kind === 'crew') : [];
-  const shift = shifts.find(({ req }) => req.needed - req.committed >= 3) ?? shifts[0];
-  return [
-    {
-      type: 'arrive',
-      name: 'You',
-      neighborhoodId: MEMBER_NEIGHBORHOOD,
-      skills: ['hosting', 'organizing', 'outreach'],
-      interests: ['food', 'organizing'],
-      schedule: ['weekday-eve', 'weekend'],
-      hoursPerWeek: 6,
-      budget: 'modest',
-      holdings: {},
-    },
-    ...(shift
-      ? [{ type: 'commit', projectId: KITCHEN, requirementId: shift.req.id, amount: 3 } satisfies Action]
-      : []),
-  ];
-}
-
-/** The world every visitor starts in: day 34 of the cycle, with the member a month into their pod. */
+/**
+ * The world every visitor starts in: day 1 of the cycle. The cohort and its places are already
+ * there, with what people said before the cycle began, and the member has just joined their pod.
+ */
 export async function startEngine(seed = DEFAULT_SEED): Promise<Engine> {
   const keyring = keyringFor(seed);
-  let world = generateWorld(seed);
-  let network = await extend(null, world, 0, keyring);
-  world = arrival(world).reduce(applyAction, world);
-  network = await extend(network, world, 1, keyring);
-  for (let week = 1; week <= weekOf(START_DAY); week++) {
-    world = applyAction(world, { type: 'advance-week' });
-    network = await extend(network, world, Math.min(firstDayOf(week + 1) - 1, START_DAY), keyring);
-  }
+  const before = generateWorld(seed);
+  const cohort = await extend(null, before, 0, keyring);
+  const world = applyAction(before, ARRIVAL);
+  const network = await extend(cohort, world, START_DAY, keyring);
   return { seed, steps: [], today: START_DAY, world, network };
 }
 

@@ -78,12 +78,14 @@ export function Bucket() {
           ))}
         </fieldset>
         <button className="cc-pill is-action" disabled={!pick}>
-          {pick ? `Fund with ${pick.credits} credits` : 'Nothing left to put in'}
+          {pick ? `Fund with ${pick.credits} credits` : 'No credits to put in yet'}
         </button>
       </form>
       <p className="bk-note" aria-live="polite">
         {bucket.backed > 0 ? `You have put in ${bucket.backed} credits. ` : ''}
-        Funding cannot be undone.
+        {pick
+          ? 'Funding cannot be undone.'
+          : `Answering in the session earns ${view.pays.answer} credits and a lesson earns ${view.pays.lesson}.`}
       </p>
       <p className="bk-under">
         <Under subject={bucket.trace} about={bucket.name} />

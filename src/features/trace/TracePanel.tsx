@@ -91,7 +91,7 @@ export default function TracePanel({ subject }: { subject: string }) {
                   {trace.expressions.map((e) => (
                     <li key={e.address}>
                       <p className="tr-kind">
-                        <b>{e.kind}</b> · day {e.day}
+                        <b>{e.kind}</b> · {e.day < 1 ? 'before the cycle began' : `day ${e.day}`}
                         {e.revision > 1 && ` · revision ${e.revision}`}
                       </p>
                       <p className="tr-address">{e.address}</p>
@@ -173,7 +173,7 @@ export default function TracePanel({ subject }: { subject: string }) {
                     <tbody>
                       {trace.credits.map((c, i) => (
                         <tr key={i}>
-                          <td>{c.day}</td>
+                          <td>{Math.max(1, c.day)}</td>
                           <td>{c.from}</td>
                           <td>{c.to}</td>
                           <td>{c.amount}</td>

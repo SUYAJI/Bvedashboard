@@ -1,5 +1,6 @@
 import { array, assert, asyncProperty, constantFrom } from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { monthIn } from '../fixture.ts';
 import { ledgerTotal } from '../credits.ts';
 import { CYCLE_LENGTH } from '../cycle.ts';
 import { replay, startEngine, step, type Engine, type Step } from '../engine.ts';
@@ -14,7 +15,7 @@ import { selectWaiting } from './waiting.ts';
 
 let start: Engine;
 beforeAll(async () => {
-  start = await startEngine();
+  start = await monthIn();
 }, 30_000);
 
 const days = async (engine: Engine, n: number) => {
@@ -165,16 +166,28 @@ describe('what the member does', () => {
   });
 
   it('the same steps always lead to the same view', async () => {
+    const first = await startEngine();
     const steps: Step[] = [
-      selectWaiting(start)[0].yes.step,
+      selectWaiting(first)[0].yes.step,
       { type: 'say', kind: 'need', text: 'Childcare on Saturdays' },
       { type: 'next-day' },
       { type: 'next-day' },
       { type: 'next-day' },
     ];
-    const [a, b] = await Promise.all([replay(start.seed, steps), replay(start.seed, steps)]);
+    const [a, b] = await Promise.all([replay(first.seed, steps), replay(first.seed, steps)]);
     expect(selectView(a)).toEqual(selectView(b));
-    expect(a.today).toBe(37);
+    expect(a.steps).toEqual(steps);
+    expect(a.today).toBe(4);
+  }, 30_000);
+
+  it('a visitor arrives on day 1 with no credits, and Blue already has something for them', async () => {
+    const view = selectView(await startEngine());
+    expect(view.cycle).toEqual({ day: 1, length: 90, phase: 'Vision' });
+    expect(view.member).toMatchObject({ credits: 0, trust: 'new' });
+    expect(view.waiting.length).toBeGreaterThan(0);
+    expect(view.stream.length).toBeGreaterThan(3);
+    expect(view.bucket).toMatchObject({ group: 'Montavilla fund', room: 0 });
+    expect(view.pod.members).toHaveLength(12);
   }, 30_000);
 
   it('whatever the member does and however many days pass, the credits still come to zero', async () => {

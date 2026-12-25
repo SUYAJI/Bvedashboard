@@ -36,7 +36,10 @@ for (const { path, title, heading } of SCREENS) {
 
 test('the trace panel is accessible when open', async ({ page }) => {
   await page.goto('/?hold');
-  await page.getByRole('button', { name: /^Under the surface: .*invited you$/ }).click();
+  await page
+    .getByRole('region', { name: 'Blue' })
+    .getByRole('button', { name: /^Under the surface/ })
+    .click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Who can see it' })).toBeVisible();
   const { violations } = await new AxeBuilder({ page })
     .include('dialog')

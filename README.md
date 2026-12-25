@@ -87,7 +87,7 @@ The same seed and actions always give the same world. Each person, project, and 
 - `neighbourhood.ts` : pods, places and the cohort as shared perspectives that only their members can read
 - `resource-tree.ts` : the Community Resource Tree. Every thing, skill, service and block of time is a token with one owner, nested by sector and kind
 - `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
-- `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. It starts on day 34
+- `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. Every visitor starts on day 1, as the newest member of their pod
 - `say.ts` : turns what a member types into an offer or a request the model can match
 - `select/` : what each screen reads, gathered into one plain record in `select/view.ts`
 - `worker.ts` : runs all of it in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), off the page's own thread

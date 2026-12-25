@@ -14,7 +14,7 @@ const plain = (text: string) =>
     .replace(/[^a-z]/gi, '')
     .toLowerCase();
 
-/** Going back to day 34 undoes everything the member did, so it asks once before it does. */
+/** Going back to day 1 undoes everything the member did, so it asks once before it does. */
 function StartOver() {
   const [asking, setAsking] = useState(false);
 
@@ -32,7 +32,7 @@ function StartOver() {
         setAsking(!asking);
       }}
     >
-      {asking ? 'Back to day 34?' : 'Start over'}
+      {asking ? 'Back to day 1?' : 'Start over'}
     </button>
   );
 }

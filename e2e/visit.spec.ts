@@ -30,50 +30,63 @@ const credits = (page: Page) => page.locator('.cc-top-credits b');
 
 test('saying yes to Blue changes the world, and the world is remembered', async ({ page }) => {
   await page.goto('/?hold');
+  await expect(credits(page)).toHaveText('0');
   const blue = page.getByRole('region', { name: 'Blue' });
-  await expect(blue).toContainText('3 waiting for you');
+  await expect(blue).toContainText('2 waiting for you');
   await blue.getByRole('button', { name: 'Why me?' }).click();
-  await expect(blue).toContainText('your blueprint lists hosting');
-  await blue.getByRole('button', { name: 'Join' }).click();
-  await expect(blue).toContainText('You are on the crew at');
-  await expect(blue).toContainText('2 waiting for you');
+  await expect(blue).toContainText('Schedule: When you are free.');
+  await blue.getByRole('button', { name: 'I’ll be there' }).click();
+  await expect(blue).toContainText('You are on the list');
   await page.reload();
-  await expect(blue).toContainText('2 waiting for you');
-  await expect(blue).not.toContainText('invited you');
+  // The next thing Blue has is put in its place. What was answered does not come back.
+  await expect(blue).toContainText('waiting for you');
+  await expect(blue.getByRole('button', { name: 'Why me?' })).toBeVisible();
+  await expect(blue).not.toContainText('Listening session is');
 });
 
-test('answering a request and funding a bucket both show at once', async ({ page }) => {
+test('helping a neighbour shows at once, and is not something the member said', async ({ page }) => {
   await page.goto('/?hold');
-  await expect(credits(page)).toHaveText('90');
   const around = page.getByRole('region', { name: 'Around you' });
   await around.getByRole('button', { name: 'Requests' }).click();
   await around.getByRole('button', { name: 'I can help' }).first().click();
   await expect(around).toContainText('You are helping');
-  await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
-  await expect(credits(page)).toHaveText('70');
-  await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
-  // Helping someone is an answer, not something the member said for themselves.
   await page.reload();
   await expect(page.getByRole('region', { name: 'Blue' })).toContainText('waiting for you');
   await expect(page.getByRole('region', { name: 'Blue' })).not.toContainText('in the session');
 });
 
-test('what the member says in the session reaches Home', async ({ page }) => {
+test('what the member says in the session earns credits, reaches Home, and can fund the bucket', async ({
+  page,
+}) => {
+  await page.goto('/?hold');
+  await expect(page.getByRole('button', { name: 'No credits to put in yet' })).toBeDisabled();
   await page.goto('/studio?t=42&hold');
   await page.locator('.bp-answer').first().click();
-  await expect(credits(page)).toHaveText('110');
+  await expect(credits(page)).toHaveText('20');
   await page.getByRole('link', { name: 'CACOON, home' }).click();
   const blue = page.getByRole('region', { name: 'Blue' });
   await expect(blue).toContainText('You said “');
   await expect(blue).toContainText('in the session');
+  await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
+  await expect(credits(page)).toHaveText('0');
+  await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
+  // The movement is on the cohort's ledger the moment it is made.
+  await page.locator('.cc-top-credits').click();
+  const ledger = page.getByRole('dialog', { name: 'Your credits' });
+  await expect(ledger.getByRole('table')).toContainText('backing');
+  await expect(ledger).toContainText('You hold 0 and may go 50 below zero.');
+  await expect(ledger).toContainText('Every account in the cohort added together comes to 0.');
+  await ledger.getByRole('button', { name: 'Close' }).click();
+  await expect(ledger).toHaveCount(0);
 });
 
 test('any card opens what is under its surface, by keyboard, and hands focus back', async ({ page }) => {
   await page.goto('/?hold');
-  const opener = page.getByRole('button', { name: /^Under the surface: .*invited you$/ });
+  const blue = page.getByRole('region', { name: 'Blue' });
+  const opener = blue.getByRole('button', { name: /^Under the surface/ });
   await opener.focus();
   await page.keyboard.press('Enter');
-  const trace = page.getByRole('dialog', { name: /invitation$/ });
+  const trace = page.getByRole('dialog', { name: 'Listening session' });
   await expect(trace.getByRole('heading', { name: /^What was said/ })).toBeVisible();
   await expect(trace.getByRole('heading', { name: /^How it is linked/ })).toBeVisible();
   await expect(trace.getByRole('heading', { name: 'Who can see it' })).toBeVisible();
@@ -82,19 +95,11 @@ test('any card opens what is under its surface, by keyboard, and hands focus bac
   await page.keyboard.press('Escape');
   await expect(trace).toHaveCount(0);
   await expect(opener).toBeFocused();
-});
-
-test('the trace follows what the member does', async ({ page }) => {
-  await page.goto('/?hold');
-  await page.getByRole('button', { name: 'Fund with 20 credits' }).click();
-  await expect(page.getByText('You have put in 20 credits.')).toBeVisible();
-  await page.getByRole('button', { name: /^20 credits|70 credits/ }).click();
-  const credits = page.getByRole('dialog', { name: 'Your credits' });
-  await expect(credits.getByRole('table')).toContainText('backing');
-  await expect(credits).toContainText('You hold 70 and may go 50 below zero.');
-  await expect(credits).toContainText('Every account in the cohort added together comes to 0.');
-  await credits.getByRole('button', { name: 'Close' }).click();
-  await expect(credits).toHaveCount(0);
+  // After a yes, the member's own promise is the newest record under the same card.
+  await blue.getByRole('button', { name: 'I’ll be there' }).click();
+  await expect(blue).toContainText('You are on the list');
+  await opener.click();
+  await expect(trace.locator('.tr-said li').nth(1)).toContainText('You · did:key');
 });
 
 test('every card on Home and in the session has a way under the surface', async ({ page }) => {
@@ -116,8 +121,8 @@ test('every card on Home and in the session has a way under the surface', async 
 test('days go by on their own until the member holds them', async ({ page }) => {
   await page.goto('/');
   const cycle = page.getByRole('heading', { name: /^Day \d+ of 90/ });
-  await expect(cycle).toContainText('Day 34');
-  await expect(cycle).toContainText('Day 35', { timeout: 30_000 });
+  await expect(cycle).toContainText('Day 1 of');
+  await expect(cycle).toContainText('Day 2 of', { timeout: 30_000 });
   await page.getByRole('button', { name: 'Hold the day' }).click();
   await expect(page.getByRole('button', { name: 'Let days pass' })).toHaveAttribute('aria-pressed', 'true');
 });

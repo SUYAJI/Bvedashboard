@@ -84,7 +84,7 @@ describe('an expression', () => {
     const byAddress = new Map(expressions.map((e) => [e.address, e]));
     expect(byAddress.size).toBe(expressions.length);
     const revisions = expressions.filter((e) => e.supersedes);
-    expect(revisions.length).toBeGreaterThan(100);
+    expect(revisions.length).toBeGreaterThan(60);
     for (const revision of revisions) {
       const previous = byAddress.get(revision.supersedes!)!;
       expect(rootOf(revision.address)).toBe(rootOf(previous.address));
@@ -201,7 +201,7 @@ describe('a token', () => {
   it('has exactly one owner, who signed it', () => {
     for (const { network } of both()) {
       const dats = headsOf<Dat>(network, 'dat');
-      expect(dats.length).toBeGreaterThan(800);
+      expect(dats.length).toBeGreaterThan(700);
       for (const dat of dats) {
         expect(agentByDid(network, dat.data.owner), dat.address).toBeDefined();
         expect(dat.author).toBe(dat.data.owner);
@@ -220,7 +220,7 @@ describe('a token', () => {
       expect(inTree).toHaveLength(dats.filter((dat) => !dat.data.spent).length);
       expect(new Set(inTree.map((dat) => dat.address)).size).toBe(inTree.length);
       const nested = inTree.filter((dat) => dat.data.containedIn);
-      expect(nested.length).toBeGreaterThan(50);
+      expect(nested.length).toBeGreaterThan(40);
       for (const dat of nested) {
         expect(headOf(network, dat.data.containedIn!)!.data).toMatchObject({ owner: dat.data.owner });
       }
@@ -244,8 +244,8 @@ describe('a token', () => {
 describe('the engine', () => {
   it('gives the same world and the same signatures for the same seed', async () => {
     expect(await startEngine()).toEqual(start);
-    expect(start.today).toBe(34);
-    expect(start.world.week).toBe(4);
+    expect(start.today).toBe(1);
+    expect(start.world.week).toBe(0);
   }, 30_000);
 
   it('can be rebuilt from its seed and its steps', async () => {
@@ -254,8 +254,8 @@ describe('the engine', () => {
   }, 30_000);
 
   it('moves the world on a week when the days cross into one', () => {
-    expect(later.today).toBe(48);
-    expect(later.world.week).toBe(6);
+    expect(later.today).toBe(15);
+    expect(later.world.week).toBe(2);
   });
 
   it('leaves everything as it was when the world refuses a step', async () => {

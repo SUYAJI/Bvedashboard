@@ -2,8 +2,8 @@
 // places each week's records on days. Day 1 is the first day of week 0.
 export const CYCLE_LENGTH = 90;
 
-/** Where a visitor's world begins: the sixth day of the fifth week. */
-export const START_DAY = 34;
+/** Every visitor's world begins on the first day of the cycle. */
+export const START_DAY = 1;
 
 const PHASES = [
   { name: 'Vision', from: 1 },

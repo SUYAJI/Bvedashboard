@@ -123,7 +123,7 @@ export function trace(subject: string): Promise<Trace | null> {
 export const pauseDays = () => set({ running: false });
 export const resumeDays = () => set({ running: true });
 
-/** Go back to day 34 with nothing done. */
+/** Go back to day 1 with nothing done. */
 export function startOver() {
   keep(null);
   resetAsides();

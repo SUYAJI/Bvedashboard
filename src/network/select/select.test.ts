@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { startEngine, type Engine } from '../engine.ts';
+import { monthIn } from '../fixture.ts';
+import type { Engine } from '../engine.ts';
 import { visibleTo } from '../neighbourhood.ts';
 import { rootOf } from '../expression.ts';
 import { headsOf } from '../network.ts';
@@ -9,11 +10,11 @@ import { selectStream } from './stream.ts';
 
 let engine: Engine;
 beforeAll(async () => {
-  engine = await startEngine();
+  engine = await monthIn();
 }, 30_000);
 
 describe('what the screens read', () => {
-  it('finds the member a month into the cycle, with what they have earned', () => {
+  it('finds the member a month in, with what they have earned', () => {
     expect(selectCycle(engine)).toEqual({ day: 34, length: 90, phase: 'Build' });
     const me = selectMember(engine);
     expect(me).toMatchObject({ name: 'You', role: 'Connector' });

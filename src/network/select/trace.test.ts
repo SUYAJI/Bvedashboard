@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { monthIn } from '../fixture.ts';
 import { startEngine, step, type Engine } from '../engine.ts';
 import { keyringFor } from '../keys.ts';
 import { selectBucket } from './bucket.ts';
@@ -9,7 +10,7 @@ import { selectWaiting } from './waiting.ts';
 
 let start: Engine;
 beforeAll(async () => {
-  start = await startEngine();
+  start = await monthIn();
 }, 30_000);
 
 const read = async (engine: Engine, subject: string) => (await selectTrace(engine, subject))!;
@@ -154,7 +155,7 @@ describe('under the surface of a card', () => {
           )) as typeof crypto.subtle.importKey;
     try {
       keyringFor(11);
-      const trace = await read(await startEngine(11), 'credits');
+      const trace = await read(await startEngine(11), 'cohort');
       expect(trace.expressions.length).toBeGreaterThan(0);
       expect(new Set(proofs(trace))).toEqual(new Set(['unsigned']));
     } finally {

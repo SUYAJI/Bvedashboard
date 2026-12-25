@@ -7,7 +7,7 @@ import type { Action, World } from '../sim/types.ts';
 import { generateWorld } from '../sim/world/generate.ts';
 import { A } from '../sim/assumptions.ts';
 import { issued, ledgerTotal, overdrawn, statementOf } from './credits.ts';
-import { startEngine } from './engine.ts';
+import { monthIn } from './fixture.ts';
 
 const arrive: Action = {
   type: 'arrive',
@@ -71,7 +71,7 @@ describe('community credits', () => {
   });
 
   it('pay ten for an hour of work', async () => {
-    const { world } = await startEngine();
+    const { world } = await monthIn();
     const { entries, balance } = statementOf(world, world.player!.personId);
     expect(entries.length).toBeGreaterThan(0);
     for (const entry of entries) {
