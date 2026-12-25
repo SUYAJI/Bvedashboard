@@ -1,13 +1,12 @@
 // An episode at its address under its series. One episode is in production; any other address
 // leads back to its series.
-import { lazy, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { POINTS } from '../studio/episode.ts';
 import { session } from '../studio/session.ts';
+import Studio from '../studio/Studio.tsx';
 import { seriesOf } from './catalog.ts';
 import { LIVE } from './live.ts';
-
-const Studio = lazy(() => import('../studio/Studio.tsx'));
 
 export default function EpisodeRoute() {
   const { series, episode } = useParams();

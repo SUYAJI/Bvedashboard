@@ -379,3 +379,23 @@ test('an interaction point that went by can be gone back to from the session', a
     blue.getByRole('heading', { name: 'What do you have that your neighborhood could use?' }),
   ).toBeVisible();
 });
+
+test('the other screens are already here when the network goes', async ({ page }) => {
+  await page.goto('/learn');
+  await page.waitForFunction(() => {
+    const here = performance.getEntriesByType('resource').map((file) => file.name);
+    const files = ['Home', 'SeriesPage', 'EpisodeRoute'].flatMap((name) => [`${name}-.*js`, `${name}-.*css`]);
+    return [...files, 'talk-.*js'].every((file) => here.some((name) => new RegExp(`/${file}$`).test(name)));
+  });
+  await page.route(/\/assets\/.*\.(js|css)$/, (route) => route.abort());
+  await page
+    .getByRole('region', { name: /Stone Soup/ })
+    .getByRole('link', { name: 'The Orchestrator Podcast' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'The Orchestrator Podcast' })).toBeVisible();
+  await page.getByRole('link', { name: 'Join the live episode' }).click();
+  await expect(page.getByRole('complementary', { name: 'Blue' })).toBeVisible();
+  await page.getByRole('link', { name: 'Home', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});

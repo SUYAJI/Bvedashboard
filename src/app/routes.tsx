@@ -1,18 +1,11 @@
-// Routes. Every screen is its own chunk, so opening one does not load the others.
-import { lazy, Suspense } from 'react';
+// Routes. Every screen is its own chunk, so the first one is not held up by the others.
+import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { livePath } from '../features/learn/live.ts';
 import { TraceHost } from '../features/trace/TraceHost.tsx';
 import { BootGate } from '../show/BootGate.tsx';
-
-const Home = lazy(() => import('../features/home/Home.tsx'));
-const Learn = lazy(() => import('../features/learn/Learn.tsx'));
-const SeriesPage = lazy(() => import('../features/learn/SeriesPage.tsx'));
-const EpisodeRoute = lazy(() => import('../features/learn/EpisodeRoute.tsx'));
-const LessonRoute = lazy(() => import('../features/academy/LessonRoute.tsx'));
-const Blue = lazy(() => import('../features/blue/Blue.tsx'));
-const Me = lazy(() => import('../features/me/Me.tsx'));
-const Show = lazy(() => import('../show/Show.tsx').then((m) => ({ default: m.Show })));
+import { OtherScreens } from './OtherScreens.tsx';
+import { Blue, EpisodeRoute, Home, Learn, LessonRoute, Me, SeriesPage, Show } from './screens.ts';
 
 /** Sends an old address to its new one, keeping whatever followed the question mark. */
 function Moved({ to }: { to: string }) {
@@ -47,6 +40,7 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <TraceHost />
+      <OtherScreens />
     </Suspense>
   );
 }

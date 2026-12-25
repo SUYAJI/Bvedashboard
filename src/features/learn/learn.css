@@ -111,6 +111,18 @@
   text-wrap: balance;
 }
 
+/* A wide card shows a shallow slice of the picture : keep both heads in it, and put the bar on the
+   wall between the two people. */
+@media (min-width: 1200px) {
+  .ln-live img {
+    object-position: 50% 9%;
+  }
+  .ln-live-bar {
+    left: 34%;
+    right: 20%;
+  }
+}
+
 /* Join covers the whole bar, and the picture is a way in too. The link to the series stays on top. */
 .ln-join::after {
   content: '';

@@ -43,7 +43,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 
 ## How it's built
 
-The app is organised by feature. Each area is its own chunk that loads when it is opened, with its styles beside it.
+The app is organised by feature. Each area is its own chunk with its styles beside it. The first screen loads alone, and the others are fetched once the browser is idle, so moving between them does not wait on the network.
 
 - `src/app` : the routes and the page defaults
 - `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
