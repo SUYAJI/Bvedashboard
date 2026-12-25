@@ -63,6 +63,7 @@
   gap: 8px;
   font-size: 0.9375rem;
   color: var(--cc-apricot);
+  text-wrap: balance;
 }
 
 .bp-note,

@@ -51,10 +51,10 @@ function blueNow(prompt: PromptView | null, asking: string | null): { state: Orb
   }
   if (prompt.kind === 'quiz')
     return prompt.picked === null
-      ? { state: 'listening', line: 'has a question about the story' }
+      ? { state: 'listening', line: 'has a question' }
       : { state: 'speaking', line: 'heard your answer' };
   if (prompt.kind === 'poll') return { state: 'thinking', line: 'is counting the room' };
-  if (prompt.kind === 'commit') return { state: 'speaking', line: 'is counting the first cohort' };
+  if (prompt.kind === 'commit') return { state: 'speaking', line: 'is counting who is in' };
   return { state: 'idle', line: 'kept what you said tonight' };
 }
 

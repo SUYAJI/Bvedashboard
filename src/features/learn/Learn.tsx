@@ -65,7 +65,8 @@ export default function Learn() {
   );
   // The member's own: anything they put on their list, and the live series once they have taken part.
   const listed = others.filter((series) => saved.includes(series.id));
-  const mine = actions.length > 0 || listed.length > 0 ? [live, ...listed] : [];
+  const started = actions.length > 0;
+  const mine = started ? [live, ...listed] : listed;
   const rest = others.filter((series) => !saved.includes(series.id));
   const lineFor = (series: Series) => shelfLine(series, blueprint);
   const cards = (list: Series[]) => (
@@ -76,7 +77,8 @@ export default function Learn() {
             series={series}
             line={lineFor(series)}
             saved={saved.includes(series.id)}
-            progress={series === live ? Math.min(1, t / SHOW.length) : undefined}
+            at={series === live && started ? t : undefined}
+            alone={list.length === 1}
           />
         </li>
       ))}

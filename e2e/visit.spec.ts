@@ -334,7 +334,12 @@ test('from the shelf to a series, its episode, an interaction point and back, wi
   await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
   await expect(page).toHaveURL(/\/learn$/);
   await expect(bar).toContainText('Live');
-  await expect(page.getByRole('region', { name: 'Continue' })).toContainText('The Orchestrator Podcast');
+  // Continue says where the member is, and goes back into the episode.
+  const carryOn = page.getByRole('region', { name: 'Continue' }).getByRole('link');
+  await expect(carryOn).toContainText('The Orchestrator Podcast');
+  await expect(carryOn).toContainText(/Part \d of 5/);
+  await carryOn.click();
+  await expect(page).toHaveURL(/\/learn\/orchestrator\/stone-soup$/);
 });
 
 test('a series can be put on the member’s list, and an episode that is not out leads back to its series', async ({

@@ -3,7 +3,7 @@
 // went by.
 import { Glyph } from '../../ui/glyphs.tsx';
 import type { PointState } from './broadcast.ts';
-import { SEGMENTS, SHOW, type Point } from './episode.ts';
+import { partAt, SEGMENTS, SHOW, type Point } from './episode.ts';
 import { PointBadge } from './PointBadge.tsx';
 import './timeline.css';
 
@@ -17,7 +17,7 @@ interface TimelineProps {
 }
 
 export function Timeline({ t, points, onSeek }: TimelineProps) {
-  const now = SEGMENTS.findLastIndex((segment) => segment.at <= t);
+  const now = partAt(t);
   const open = points.find((point) => point.state === 'now');
   const next = open ?? points.find((point) => point.state === 'ahead');
 

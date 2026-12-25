@@ -112,6 +112,9 @@ export const SEGMENTS: Segment[] = [
   { id: 'agree', title: 'Agree', at: 192, topics: ['Cohort of 144'] },
 ];
 
+/** Which part of the session a moment falls in, counted from 0. */
+export const partAt = (t: number) => SEGMENTS.findLastIndex((segment) => segment.at <= t);
+
 export const ASKS: Ask[] = [
   {
     id: 'have',
