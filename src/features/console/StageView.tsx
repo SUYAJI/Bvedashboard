@@ -19,7 +19,7 @@ import streets from './media/streets.webp';
 import { Stage, whereIs } from './stage/Stage.ts';
 import { time } from './time.ts';
 
-/** On a narrow window, the room the names of an area take at either side, in pixels. */
+/** The room the names of an area take at either side of its subject, in pixels. */
 const ROOM: Partial<Record<AreaId, readonly [left: number, right: number]>> = {
   layers: [8, 84],
   communities: [44, 30],
@@ -90,10 +90,11 @@ export function StageView({ area, data, weeks, panel, foot, side, children }: St
       const under = foot.current?.getBoundingClientRect();
       const areas = side.current?.getBoundingClientRect();
       const beside = words && words.width < width * 0.62;
+      const names = ROOM[area]?.[1] ?? 0;
       if (beside)
         stage.leave({
-          left: words.right / width,
-          right: areas ? (width - areas.left) / width : 0,
+          left: (words.right + (ROOM[area]?.[0] ?? 0)) / width,
+          right: (names + (areas ? width - areas.left : 0)) / width,
           top: Math.min(0.4, (words.top + window.scrollY - 24) / height),
           bottom: under ? Math.max(0, height - under.top) / height : 0,
         });
