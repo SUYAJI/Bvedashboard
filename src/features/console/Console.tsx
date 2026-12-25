@@ -58,14 +58,14 @@ export default function Console() {
     strip.scrollLeft += on.left + on.width / 2 - box.left - box.width / 2;
   }, [area?.id]);
 
-  // The first time it opens, the cycle plays from today. Without motion it opens on the last day.
+  // It opens on day 1 and plays the whole cycle. Without motion it opens on the last day.
   const ready = Boolean(data);
   useEffect(() => {
     if (!ready || begun.current) return;
     begun.current = true;
     if (reduced() || new URLSearchParams(search).has('hold')) time.go(90);
     else {
-      time.go(data!.today);
+      time.go(1);
       time.play();
     }
     return () => undefined;

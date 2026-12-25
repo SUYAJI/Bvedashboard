@@ -33,7 +33,7 @@ export function Economics({ data, weeks, without, setWithout }: PanelProps) {
     setWithout(without.includes(part) ? without.filter((p) => p !== part) : [...without, part]);
   return (
     <>
-      <p className="co-lead">What people give each other, as it moves across the city.</p>
+      <p className="co-lead">What people give each other.</p>
       <dl className="co-kinds">
         {KINDS.map(({ id, label }) => (
           <div key={id} className={`is-${id}`}>

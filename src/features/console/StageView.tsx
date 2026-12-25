@@ -94,7 +94,7 @@ export function StageView({ area, data, weeks, panel, foot, side, children }: St
         stage.leave({
           left: words.right / width,
           right: areas ? (width - areas.left) / width : 0,
-          top: Math.min(0.4, 150 / height),
+          top: Math.min(0.4, (words.top + window.scrollY - 24) / height),
           bottom: under ? Math.max(0, height - under.top) / height : 0,
         });
       // On a narrow window the words come after the stage, which has what lies between the areas and

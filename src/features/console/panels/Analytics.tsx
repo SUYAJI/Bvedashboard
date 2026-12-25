@@ -47,9 +47,7 @@ export function Analytics({ data, weeks }: PanelProps) {
   const most = mostGiving(data, weeks);
   return (
     <>
-      <p className="co-lead">
-        Each ridge is one pod, and how much its people gave on each of the ninety days.
-      </p>
+      <p className="co-lead">Each ridge is one pod’s ninety days.</p>
       <div className="co-blue">
         <Orb />
         <ul>
