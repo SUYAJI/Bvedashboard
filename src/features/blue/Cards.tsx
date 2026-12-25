@@ -249,8 +249,13 @@ const CARDS: Record<CardKind, (view: View) => JSX.Element> = {
   permits: Permits,
 };
 
+/** What only tells the member something stays as it was when Blue said it, like the words above it. */
+const TOLD: readonly CardKind[] = ['report', 'week'];
+
 export function Card({ kind }: { kind: CardKind }) {
-  const view = useView();
+  const now = useView();
+  const [then] = useState(now);
+  const view = TOLD.includes(kind) ? then : now;
   const Body = CARDS[kind];
   if (!view) return null;
   return (
