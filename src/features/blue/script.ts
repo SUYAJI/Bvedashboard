@@ -84,17 +84,21 @@ export const topicFor = (message: string): Topic | null => {
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 const things = (n: number) => (n === 1 ? 'One thing has' : `${n} things have`);
 
+/** Nobody has agreed anything yet, so there is nothing to compare or add up. */
+export const early = ({ ecosystem }: View) => ecosystem.agreements === 0;
+
 /** How the last whole week compares with the one before it. */
 export function changeOf(growth: number): string {
   if (growth === 0) return 'level with the week before';
   return `${growth > 0 ? 'up' : 'down'} ${Math.abs(growth)}% on the week before`;
 }
 
-export function greeting({ member, pod, cycle }: View, hour: number): Reply {
+export function greeting({ member, pod, cycle }: View, hour: number, permits: Permits): Reply {
   const part = GREETING[daypart(hour)].replace('.', '');
   return {
     topic: 'greeting',
-    text: `${part}. You are a ${member.role} in the ${pod.name}, and it is day ${cycle.day} of ${cycle.length}. I can show you the cycle, write up where the cohort stands, suggest what to try, or tell you who to meet.`,
+    text: `${part}. You are a ${member.role} in the ${pod.name}, and it is day\u00a0${cycle.day}\u00a0of\u00a0${cycle.length}.${permits.schedule ? ' This is what is in front of you.' : ''}`,
+    card: permits.schedule ? 'week' : undefined,
   };
 }
 
@@ -112,13 +116,17 @@ export function reply(topic: TopicId, view: View, permits: Permits): Reply {
     case 'visualize':
       return {
         topic,
-        text: `Here is the cycle so far. ${money(ecosystem.circulation)} has moved between neighbours, and the last whole week was ${changeOf(ecosystem.growth)}.`,
+        text: early(view)
+          ? 'Nothing has moved between neighbors yet. The pale bars are the ninety days as I expect them, from what people have said so far.'
+          : `Here is the cycle so far. ${money(ecosystem.circulation)} has moved between neighbors, and the last whole week was ${changeOf(ecosystem.growth)}. The pale bars are what I expect from here.`,
         card: 'chart',
       };
     case 'report':
       return {
         topic,
-        text: `Where the Portland cohort stands today. ${ecosystem.cooperation}% of agreements are between people in different pods, and ${ecosystem.agreementsKept}% of those that came due were kept.`,
+        text: early(view)
+          ? 'The first agreements are still being made, so this is who is here and what they are starting with.'
+          : `Where the Portland cohort stands today. ${ecosystem.cooperation}% of agreements are between people in different pods, and ${ecosystem.agreementsKept}% of those that came due were kept.`,
         card: 'report',
       };
     case 'ideas':

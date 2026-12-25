@@ -6,6 +6,7 @@
 
 .nw .po-body {
   grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  padding-bottom: 28px;
 }
 
 /* The bars sit over streets, so their glass is a little fuller here. */
@@ -16,8 +17,8 @@
 .nw-side {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 26px 28px 28px;
+  gap: 16px;
+  padding: 22px 28px 26px;
   border-radius: 40px;
 }
 
@@ -154,7 +155,7 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  height: 116px;
+  height: 104px;
   overflow: hidden;
   border-radius: 24px;
   color: #ffffff;

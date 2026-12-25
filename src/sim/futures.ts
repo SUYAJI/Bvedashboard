@@ -19,7 +19,7 @@ export interface FutureSpec {
   note?: string;
 }
 
-export interface WeekMetrics {
+interface WeekMetrics {
   week: number;
   meals: number;
   rooms: number;
@@ -38,7 +38,7 @@ export interface WeekMetrics {
   steppedBack: number;
 }
 
-export interface ProjectTrack {
+interface ProjectTrack {
   id: Id;
   name: string;
   weeks: Array<{
@@ -70,23 +70,6 @@ export interface FutureResult {
     steppedBack: number;
   };
 }
-
-export const METRICS: Array<{
-  key: keyof WeekMetrics;
-  label: string;
-  unit: string;
-  better: 'up' | 'down';
-  kind: 'measured' | 'indicator';
-}> = [
-  { key: 'meals', label: 'Meals shared', unit: 'meals a week', better: 'up', kind: 'measured' },
-  { key: 'rooms', label: 'Rooms lived in', unit: 'rooms', better: 'up', kind: 'measured' },
-  { key: 'running', label: 'Places running', unit: 'places', better: 'up', kind: 'measured' },
-  { key: 'fund', label: 'Fund balance', unit: 'simulated $', better: 'up', kind: 'measured' },
-  { key: 'needsMet', label: 'Needs met so far', unit: 'needs', better: 'up', kind: 'measured' },
-  { key: 'repairs', label: 'Repairs and tool loans', unit: 'a week', better: 'up', kind: 'measured' },
-  { key: 'creditsOut', label: 'Credits held', unit: 'credits', better: 'up', kind: 'measured' },
-  { key: 'coop', label: 'Cooperation index', unit: 'index', better: 'up', kind: 'indicator' },
-];
 
 const sumOut = (w: World, pred: (unit: string) => boolean) =>
   w.projects.reduce((s, p) => {
@@ -194,7 +177,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * record and bottlenecks, and the later rounds.
  */
 /** Lower-case a label such as "The panel’s draft" or "Your choice" where it falls mid-sentence. */
-export function midCase(text: string, labels: string[]) {
+function midCase(text: string, labels: string[]) {
   let out = text;
   for (const l of labels) {
     if (!/^(The|Your) /.test(l)) continue;

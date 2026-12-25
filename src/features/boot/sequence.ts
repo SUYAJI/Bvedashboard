@@ -32,13 +32,13 @@ export function bootSteps(view: View | null): BootStep[] {
       at: 1500,
     },
     {
-      layer: 'Neighbourhood',
+      layer: 'Neighborhood',
       label: `Joining ${pod?.name ?? 'your pod'}`,
       detail: pod ? `${pod.peers} of ${pod.of} peers in sync` : '',
       at: 2550,
     },
     {
-      layer: 'Neighbourhood',
+      layer: 'Neighborhood',
       label: 'Loading social DNA',
       detail: `${SOCIAL_DNA.name} · ${SOCIAL_DNA.signals.join(' / ').toLowerCase()}`,
       at: 3500,

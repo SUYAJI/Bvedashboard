@@ -36,13 +36,13 @@ export function personName(w: World, id: Id): string {
 }
 
 /** 1 same, 0.7 adjacent, 0.4 two hops, 0.15 elsewhere; plus the ride-dispatch bonus when it runs. */
-export function proximity(w: World, a: Id, b: Id, bonus = 0): { score: number; hops: number } {
+function proximity(w: World, a: Id, b: Id, bonus = 0): { score: number; hops: number } {
   const h = hops(w, a, b);
   const base = h === 0 ? 1 : h === 1 ? 0.7 : h === 2 ? 0.4 : 0.15;
   return { score: Math.min(1, base + (h > 0 ? bonus : 0)), hops: h };
 }
 
-export function scheduleOverlap(a?: Schedule[], b?: Schedule[]): number {
+function scheduleOverlap(a?: Schedule[], b?: Schedule[]): number {
   if (!a?.length || !b?.length) return 0.5;
   return a.some((s) => b.includes(s)) ? 1 : 0;
 }
@@ -110,7 +110,7 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
       label: 'Fit',
       weight: MATCH_WEIGHTS.fit,
       score: Math.max(fit.score, offer.category === need.category ? 0.5 : 0),
-      note: fit.shared.length ? `Shares ${fit.shared.join(', ')}` : 'Same kind of thing, different specifics',
+      note: fit.shared.length ? `It is about ${fit.shared.join(', ')}` : 'It is the same kind of thing',
     },
     {
       label: 'Nearness',
@@ -118,10 +118,10 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
       score: prox.score,
       note:
         prox.hops === 0
-          ? `Both in ${hoodName(w, need.neighborhoodId)}`
+          ? `You are both in ${hoodName(w, need.neighborhoodId)}`
           : prox.hops === 1
             ? `${hoodName(w, offer.neighborhoodId)} is next to ${hoodName(w, need.neighborhoodId)}`
-            : `${hoodName(w, offer.neighborhoodId)} to ${hoodName(w, need.neighborhoodId)}${bonus ? ', rides help' : ''}`,
+            : `It is ${hoodName(w, offer.neighborhoodId)} to ${hoodName(w, need.neighborhoodId)}${bonus ? ', and rides help' : ''}`,
     },
     {
       label: 'Schedule',
@@ -129,10 +129,10 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
       score: sched,
       note:
         sched === 1
-          ? 'Free at the same times'
+          ? 'You are free at the same times'
           : sched === 0.5
-            ? 'Times not shared'
-            : 'Different times of the week',
+            ? 'You have not both said when you are free'
+            : 'You are free at different times',
     },
     {
       label: 'Budget',
@@ -140,18 +140,18 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
       score: budgetScore,
       note:
         price === 0
-          ? 'A gift or swap'
+          ? 'It is a gift or a swap'
           : byCredits
-            ? `Asking $${price}, or ${need.quantity * A.creditPerHour} credits, which fits`
+            ? `It costs $${price}, or ${need.quantity * A.creditPerHour} credits, which fits`
             : budget >= price
-              ? `Asking $${price}, budget allows $${budget}`
-              : `Asking $${price}, budget is $${budget}`,
+              ? `It costs $${price} and the budget is $${budget}`
+              : `It costs $${price} and the budget is only $${budget}`,
     },
     {
       label: 'Amount',
       weight: MATCH_WEIGHTS.quantity,
       score: qty,
-      note: qty >= 1 ? 'Covers the whole need' : `Covers about ${Math.round(qty * 100)}% of it`,
+      note: qty >= 1 ? 'It covers the whole need' : `It covers about ${Math.round(qty * 100)}% of it`,
     },
   ];
   const gate = postingGate(w, offer.ownerId, need.ownerId, need) ?? undefined;
@@ -190,10 +190,10 @@ export function scoreRequirement(
     fitScore = fit.score > 0 ? Math.max(fit.score, 0.5) : interest ? 0.35 : 0;
     if (fitScore === 0) return null;
     capacity = Math.min(1, freeHours / Math.min(remaining, 3));
-    capNote = freeHours > 0 ? `You have ${freeHours} h/week free` : 'No hours left this week';
+    capNote = freeHours > 0 ? `You have ${freeHours} hours a week free` : 'You have no hours left this week';
     fitNote = fit.shared.length
       ? `You bring ${fit.shared.join(', ')}`
-      : `Matches your interest in ${project.category}`;
+      : `It matches your interest in ${project.category}`;
   } else if (req.kind === 'item') {
     const have = stockOf(w, person.id, req.item!);
     if (have <= 0) return null;
@@ -218,10 +218,10 @@ export function scoreRequirement(
       score: prox.score,
       note:
         prox.hops === 0
-          ? `In your neighborhood, ${hoodName(w, project.neighborhoodId)}`
+          ? `It is in your neighborhood, ${hoodName(w, project.neighborhoodId)}`
           : prox.hops === 1
-            ? `${hoodName(w, project.neighborhoodId)}, next door`
-            : `${hoodName(w, project.neighborhoodId)}, across town`,
+            ? `${hoodName(w, project.neighborhoodId)} is next door`
+            : `${hoodName(w, project.neighborhoodId)} is across town`,
     },
     {
       label: 'Schedule',
@@ -229,10 +229,10 @@ export function scoreRequirement(
       score: sched,
       note:
         req.kind !== 'crew'
-          ? 'No schedule needed'
+          ? 'It needs no set time'
           : sched === 1
-            ? 'Runs when you are free'
-            : 'Runs at times you did not list',
+            ? 'It runs when you are free'
+            : 'It runs at times you did not list',
     },
     {
       label: 'Capacity',
@@ -254,7 +254,7 @@ export function scoreRequirement(
   };
 }
 
-export function scoreEvent(w: World, person: Person, ev: CommunityEvent): Match | null {
+function scoreEvent(w: World, person: Person, ev: CommunityEvent): Match | null {
   if (ev.week < w.week) return null;
   if (ev.attendees.includes(person.id) || ev.attendees.length >= ev.capacity) return null;
   const space = w.spaces.find((s) => s.id === ev.spaceId)!;
@@ -268,17 +268,22 @@ export function scoreEvent(w: World, person: Person, ev: CommunityEvent): Match 
       score: Math.max(fit.score, ev.kind === 'listening-session' ? 0.7 : 0.2),
       note:
         ev.kind === 'listening-session'
-          ? 'Where needs get heard'
+          ? 'It is where needs get heard'
           : fit.shared.length
-            ? `About ${fit.shared.join(', ')}`
-            : 'Open to everyone',
+            ? `It is about ${fit.shared.join(', ')}`
+            : 'It is open to everyone',
     },
-    { label: 'Nearness', weight: 0.3, score: prox.score, note: hoodName(w, space.neighborhoodId) },
+    {
+      label: 'Nearness',
+      weight: 0.3,
+      score: prox.score,
+      note: `It is in ${hoodName(w, space.neighborhoodId)}`,
+    },
     {
       label: 'Schedule',
       weight: 0.25,
       score: sched,
-      note: sched === 1 ? 'When you are free' : 'Outside your usual times',
+      note: sched === 1 ? 'It falls when you are free' : 'It is outside your usual times',
     },
   ];
   return {

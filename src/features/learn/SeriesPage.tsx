@@ -51,8 +51,10 @@ export default function SeriesPage() {
             </Link>
             <p className="sr-kind">{series.kind}</p>
             <h1>{series.title}</h1>
-            <p className="sr-host">
-              With {series.host} · Season 1 · {series.episodes.length}&nbsp;episodes
+            <p className="sr-host cc-parts">
+              <span>With {series.host}</span>
+              <span>Season 1</span>
+              <span>{series.episodes.length} episodes</span>
             </p>
             <div className="sr-actions">
               {live ? (

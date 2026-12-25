@@ -9,8 +9,8 @@ export const BLUE_ROLES = ['Personal', 'Community', 'Innovator', 'Orchestrator']
 export type BlueRole = (typeof BLUE_ROLES)[number];
 
 export const ROLE_READS: Record<BlueRole, string> = {
-  Personal: 'your own perspective and the neighbourhoods you have joined',
-  Community: 'one neighbourhood, with its members’ consent',
+  Personal: 'your own perspective and the neighborhoods you have joined',
+  Community: 'one neighborhood, with its members’ consent',
   Innovator: 'the places you work at',
   Orchestrator: 'totals only, and no one’s records',
 };

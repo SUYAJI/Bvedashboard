@@ -11,12 +11,10 @@ import { ITEMS } from './items.ts';
 import { hops } from './geo-graph.ts';
 
 export const STOREHOUSE_PROJECT = 'pj-storehouse';
-
-const r10 = (x: number) => Math.round(x / 10) * 10;
 const r2 = (x: number) => Math.round(x * 100) / 100;
 
 /** Money raised for stages not yet built: held by the place, not available for running costs. */
-export function earmarked(p: Project): number {
+function earmarked(p: Project): number {
   let s = 0;
   for (const ph of p.phases)
     if (ph.status !== 'done') for (const r of ph.requirements) if (r.kind === 'funding') s += r.committed;
@@ -32,7 +30,7 @@ export function runs(p: Project): boolean {
   return p.stage === 'operating' || p.stage === 'paused';
 }
 
-export function upkeepNow(w: World, p: Project): number {
+function upkeepNow(w: World, p: Project): number {
   return r2(p.operation.upkeep * (p.operation.heated ? heatingFactor(w.week) : 1));
 }
 
@@ -345,12 +343,12 @@ export function fadeCredits(w: World) {
   }
 }
 
-export function offersAt(w: World, p: Project): CreditOffer[] {
+function offersAt(w: World, p: Project): CreditOffer[] {
   if (!w.policy.credits || p.stage !== 'operating') return [];
   return p.operation.offers ?? [];
 }
 
-export function usesThisWeek(w: World, p: Project, key: string): number {
+function usesThisWeek(w: World, p: Project, key: string): number {
   const u = p.offerUses[key];
   return u && u.week === w.week ? u.n : 0;
 }
@@ -415,9 +413,3 @@ export function canPayCredits(w: World, receiverId: Id, hours: number): boolean 
   if (!w.people.some((p) => p.id === receiverId)) return false;
   return bal(w, 'credits', receiverId) - hours * A.creditPerHour >= -creditLineOf(w, receiverId);
 }
-
-export function creditsOutstanding(w: World): number {
-  return r2(-bal(w, 'credits', COMMONS));
-}
-
-export { r10 };

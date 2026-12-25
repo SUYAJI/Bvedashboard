@@ -5,13 +5,6 @@ import type { World, Id, Category } from './types.ts';
 import { A } from './assumptions.ts';
 
 export type TrustLevel = 'new' | 'known' | 'trusted' | 'steward';
-
-export const TRUST_LABEL: Record<TrustLevel, string> = {
-  new: 'New',
-  known: 'Known',
-  trusted: 'Trusted',
-  steward: 'Steward',
-};
 export const TRUST_SCORE: Record<TrustLevel, number> = { new: 0, known: 0.34, trusted: 0.67, steward: 1 };
 
 /** How far below zero a member may go, as a multiple of the starting line. Trust widens it. */
@@ -26,16 +19,16 @@ export interface TrustInfo {
   next: string | null;
 }
 
-export function vouchersOf(w: World, id: Id): Id[] {
+function vouchersOf(w: World, id: Id): Id[] {
   return [...new Set(w.vouches.filter((v) => v.toId === id).map((v) => v.fromId))];
 }
 
-export function completedExchanges(w: World, id: Id): number {
+function completedExchanges(w: World, id: Id): number {
   return w.agreements.filter((a) => a.status === 'completed' && (a.providerId === id || a.receiverId === id))
     .length;
 }
 
-export function weeksOnProjects(w: World, id: Id): number {
+function weeksOnProjects(w: World, id: Id): number {
   let best = 0;
   for (const c of w.commitments)
     if (c.personId === id && c.unit === 'hours/week') best = Math.max(best, w.week - c.week);

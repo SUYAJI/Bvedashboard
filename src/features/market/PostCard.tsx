@@ -34,14 +34,17 @@ export function PostCard({ post, named = false }: PostCardProps) {
       <div className="pc-words">
         <h3>{post.title}</h3>
         {post.detail && <p>{post.detail}</p>}
-        <p className="pc-by">
+        <p className="pc-by cc-parts">
           {named && (
             <>
-              <Link to={`/people/${post.who.id}`}>{post.who.first}</Link>
-              {post.others ? ` and ${post.others} more` : ''} · {post.hood} ·{' '}
+              <span>
+                <Link to={`/people/${post.who.id}`}>{post.who.first}</Link>
+                {post.others ? ` and ${post.others} more` : ''}
+              </span>
+              <span>{post.hood}</span>
             </>
           )}
-          {post.amount}
+          <span>{post.amount}</span>
         </p>
       </div>
       <div className="pc-do">

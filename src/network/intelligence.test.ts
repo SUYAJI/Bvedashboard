@@ -21,7 +21,8 @@ describe('the Community Intelligence Engine', () => {
       expect(match.reasons.map((r) => r.share)).toEqual(
         match.reasons.map((r) => r.share).sort((a, b) => b - a),
       );
-      expect(sayWhy(match)).toMatch(/^\w[\w ]*: .+\.$/);
+      expect(sayWhy(match)).toMatch(/^[A-Z].+\.$/);
+      expect(sayWhy(match)).toContain(match.reasons[0].note);
     }
   });
 

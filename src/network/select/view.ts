@@ -4,7 +4,6 @@ import { A } from '../../sim/assumptions.ts';
 import { reachOf, ROLE_READS, type Permits } from '../ai.ts';
 import type { Engine } from '../engine.ts';
 import { balanceOf } from '../fuel.ts';
-import { MAX_HOPS } from '../synergy.ts';
 import { syncOn, type Neighbourhood } from '../neighbourhood.ts';
 import { agentByDid } from '../network.ts';
 import { selectBucket } from './bucket.ts';
@@ -17,7 +16,7 @@ import { memberAgent, selectCycle, selectMember, selectPod } from './member.ts';
 import { faceOf } from './people.ts';
 import { selectPortals } from './portals.ts';
 import { selectStream } from './stream.ts';
-import { pathOf, selectFits, selectWaiting, takenUp } from './waiting.ts';
+import { selectFits, selectWaiting, takenUp } from './waiting.ts';
 
 /** The people in the studio for the live session, by their id in the world. */
 const STUDIO_GUESTS = ['p-mara', 'p-theo'] as const;
@@ -107,12 +106,12 @@ function noteOn(engine: Engine, open: string | undefined): string | null {
     const asked = `I asked around for ${quoted(question.text)}.`;
     if (question.state === 'refused' && question.answerer) {
       const found = faceOf(engine, question.answerer).first;
-      return `${asked} It went ${pathOf(engine, question)}, and ${found} holds ${question.holds}. Your pod’s Social DNA asks for more trust between you first, so nobody was paid and your stake came back.`;
+      return `${asked} ${found} could help, and your pod’s Social DNA asks for more trust between you first.`;
     }
     if (question.state === 'unanswered')
-      return `${asked} It reached ${question.reached} people within ${MAX_HOPS} hops and nobody holds it yet. Your stake came back.`;
+      return `${asked} It reached ${question.reached} people, and none of them can help yet.`;
     if (question.state === 'unfunded')
-      return `You do not hold enough SynergyFuel to send ${quoted(question.text)} round. Answering or passing on other people’s questions earns it.`;
+      return `I could not send ${quoted(question.text)} round. You have asked as much as you can for now, and passing on other people’s questions lets you ask more.`;
     if (question.state === 'answered') return null;
   }
   return open

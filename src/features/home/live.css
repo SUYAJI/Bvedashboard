@@ -3,7 +3,7 @@
 .hl {
   grid-area: live;
   position: relative;
-  min-height: 540px;
+  min-height: var(--first);
   border-radius: 48px;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.5);
@@ -132,9 +132,14 @@
     border-radius: 32px;
   }
 
+  /* The picture is cut to one of the two people, not to the wall between them. */
+  .hl-player video {
+    object-position: 12% 30%;
+  }
+
   .hl-bar {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 12px;
     border-radius: 24px;
     padding: 16px 18px;
@@ -144,5 +149,16 @@
 @media (max-width: 480px) {
   .hl-live span {
     display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hl-bar > div {
+    flex-basis: 100%;
+  }
+
+  .hl-bar .cc-under {
+    order: 1;
+    margin-right: 0;
   }
 }

@@ -58,6 +58,14 @@ function blueNow(prompt: PromptView | null, asking: string | null): { state: Orb
   return { state: 'idle', line: 'kept what you said tonight' };
 }
 
+/** Something is being asked of the member right now, so everything else keeps small. */
+const isWaiting = (prompt: PromptView | null) =>
+  prompt !== null &&
+  ((prompt.kind === 'ask' && !prompt.answer) ||
+    (prompt.kind === 'quiz' && prompt.picked === null) ||
+    prompt.kind === 'poll' ||
+    prompt.kind === 'commit');
+
 export default function Studio() {
   const role = useRole();
   const world = useView();
@@ -90,6 +98,7 @@ export default function Studio() {
   const speaker = view.caption ? PEOPLE[SPEAKERS[view.caption.who].person] : null;
   const blue = blueNow(view.prompt, asking);
   const point = pointOf(view.prompt);
+  const wanted = isWaiting(view.prompt);
   const points = useMemo(() => pointsAt(view.t, actions), [view.t, actions]);
   const guests = world?.guests ?? [];
 
@@ -129,32 +138,39 @@ export default function Studio() {
           <section className="ep-lower cc-glass" aria-labelledby="ep-title">
             <p className="ep-live">
               <i className={view.ended ? 'is-off' : ''} aria-hidden="true" />
-              <span>
-                {view.ended ? 'Session ended' : clock.running ? 'Live' : 'Paused, behind live'} ·{' '}
-                <Link to={liveSeriesPath}>{SHOW.series}</Link> · Season {SHOW.season}, episode {SHOW.episode}
+              <span className="cc-parts">
+                <span>{view.ended ? 'Session ended' : clock.running ? 'Live' : 'Paused, behind live'}</span>
+                <span>
+                  <Link to={liveSeriesPath}>{SHOW.series}</Link>
+                </span>
+                <span>
+                  Season {SHOW.season}, episode {SHOW.episode}
+                </span>
               </span>
             </p>
             <h1 id="ep-title">{SHOW.title}</h1>
-            <p className="ep-meta">
-              {guests.length > 0 ? (
-                guests.map((guest, i) => (
-                  <span key={guest.id}>
-                    {i > 0 && ' and '}
-                    <button
-                      type="button"
-                      className="ep-guest"
-                      onClick={() => setGuestId(guest.id)}
-                      aria-haspopup="dialog"
-                      aria-label={`${guest.name}: their network`}
-                    >
-                      {guest.name}
-                    </button>
-                  </span>
-                ))
-              ) : (
-                <>Mara Quinn and Theo Vance</>
-              )}{' '}
-              · {view.viewers} watching from 12 pods
+            <p className="ep-meta cc-parts">
+              <span>
+                {guests.length > 0 ? (
+                  guests.map((guest, i) => (
+                    <span key={guest.id}>
+                      {i > 0 && ' and '}
+                      <button
+                        type="button"
+                        className="ep-guest"
+                        onClick={() => setGuestId(guest.id)}
+                        aria-haspopup="dialog"
+                        aria-label={`${guest.name}: their network`}
+                      >
+                        {guest.name}
+                      </button>
+                    </span>
+                  ))
+                ) : (
+                  <>Mara Quinn and Theo Vance</>
+                )}
+              </span>
+              <span>{view.viewers} watching from 12 pods</span>
             </p>
             <Timeline t={view.t} points={points} onSeek={seek} />
             <div className="ep-controls">
@@ -216,7 +232,7 @@ export default function Studio() {
             onReplay={replay}
           />
           <div className="ep-bucket">
-            <Bucket />
+            <Bucket brief={wanted} />
           </div>
         </aside>
       </main>

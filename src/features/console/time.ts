@@ -2,7 +2,7 @@
 // not move the member's day. The stage reads it on every frame, and the words once a day.
 import { useSyncExternalStore } from 'react';
 
-const LENGTH = 90;
+export const LENGTH = 90;
 /** Seconds the whole cycle takes to play. */
 const SECONDS = 30;
 

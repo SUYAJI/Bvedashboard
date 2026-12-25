@@ -18,7 +18,7 @@ import { A } from './assumptions.ts';
 import { post, bal, FUND } from './accounts.ts';
 import { makeRng, subSeed } from './rng.ts';
 import { hops } from './geo-graph.ts';
-import { cashOf, expectedNet, runs, upkeepNow, STOREHOUSE_PROJECT, priceOf, buy } from './economy.ts';
+import { cashOf, expectedNet, runs, STOREHOUSE_PROJECT, priceOf, buy } from './economy.ts';
 import { harvestFactor } from './calendar.ts';
 import { openPhase, buildProgress, findRequirement } from './projects.ts';
 
@@ -36,12 +36,6 @@ export function currentRound(w: World): FundRound | undefined {
   return r && r.status === 'open' ? r : undefined;
 }
 
-export function lastDecided(w: World): FundRound | undefined {
-  for (let i = w.fund.rounds.length - 1; i >= 0; i--)
-    if (w.fund.rounds[i].status === 'decided') return w.fund.rounds[i];
-  return undefined;
-}
-
 /** What the fund could allocate if the round were decided now. */
 export function fundAvailable(w: World): { balance: number; floor: number; spendable: number } {
   const balance = Math.round(Math.max(0, bal(w, 'money', FUND)));
@@ -50,7 +44,7 @@ export function fundAvailable(w: World): { balance: number; floor: number; spend
 }
 
 /** Proposals come from the state of the places, not from a script. */
-export function generateProposals(w: World, n: number): FundProposal[] {
+function generateProposals(w: World, n: number): FundProposal[] {
   const out: FundProposal[] = [];
   const decides = w.week + A.roundWeeks;
   const id = (s: string) => `fp-${n}-${s}`;
@@ -185,7 +179,7 @@ export function generateProposals(w: World, n: number): FundProposal[] {
 }
 
 /** Members who take part in deciding: dues payers and anyone active in the last eight weeks. */
-export function voters(w: World): Person[] {
+function voters(w: World): Person[] {
   return w.people.filter(
     (p) =>
       !p.isPlayer &&
@@ -196,7 +190,7 @@ export function voters(w: World): Person[] {
 }
 
 /** How much a member values a proposal being fully funded. */
-export function memberScore(w: World, m: Person, prop: FundProposal): number {
+function memberScore(w: World, m: Person, prop: FundProposal): number {
   if (prop.kind === 'match') return 1 + (m.budget !== 'tight' ? 0.6 : 0);
   const p = w.projects.find((x) => x.id === prop.projectId);
   if (!p) return 1;
@@ -222,7 +216,7 @@ export function memberScore(w: World, m: Person, prop: FundProposal): number {
 }
 
 /** How strongly a member wants money kept in reserve (0..4). A fixed trait per person. */
-export function prudence(m: Person): number {
+function prudence(m: Person): number {
   return ((hashStr(m.id) % 1000) / 1000) * 4;
 }
 
@@ -233,7 +227,7 @@ export function prudence(m: Person): number {
  */
 const gain = (dollars: number) => Math.pow(Math.max(0, dollars) / 100, 0.6);
 
-export function utility(
+function utility(
   w: World,
   m: Person,
   round: FundRound,
@@ -545,9 +539,4 @@ export function outcomeOf(
     status: avg >= 0.6 ? (funded ? 'achieved' : 'not funded') : funded ? 'missed' : 'not funded',
     note,
   };
-}
-
-export function upkeepNote(w: World, p: Project): string {
-  const n = expectedNet(w, p);
-  return `$${Math.round(n.income + n.sponsor)} in, $${Math.round(upkeepNow(w, p))} out a week`;
 }

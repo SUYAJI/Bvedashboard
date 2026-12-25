@@ -74,13 +74,13 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  height: min(74dvh, 760px);
-  min-height: 460px;
+  height: clamp(460px, calc(var(--screen) - 230px), 760px);
   border-radius: 44px;
   padding: 28px 30px 26px;
 }
 
 .blue-log {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -89,7 +89,7 @@
   padding-right: 6px;
 }
 
-.blue-log ol {
+.blue-log > ol {
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -99,12 +99,12 @@
   border-radius: 16px;
 }
 
-.blue-log li {
+.blue-log > ol > li {
   display: flex;
   gap: 14px;
 }
 
-.blue-log li > div {
+.blue-log > ol > li > div {
   flex: 1;
   min-width: 0;
 }
@@ -265,14 +265,44 @@
   }
 
   .blue-talk {
-    height: auto;
-    min-height: 60dvh;
+    height: max(440px, calc(var(--screen) - 420px));
     border-radius: 30px;
     padding: 20px 18px;
   }
 
   .blue-text {
     font-size: 1.25rem;
+  }
+
+  /* Once they are talking, Blue steps aside and the conversation takes the window. */
+  .is-talking .blue-side {
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .is-talking .blue-big {
+    width: 56px;
+  }
+
+  .is-talking :is(.blue-reads, .blue-under, .blue-kept) {
+    display: none;
+  }
+
+  .is-talking .blue-talk {
+    height: max(440px, calc(var(--screen) - 330px));
+  }
+
+  /* One row that scrolls, so the conversation keeps its room. */
+  .blue-asks {
+    flex-wrap: nowrap;
+    margin: 0 -18px;
+    padding: 0 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .blue-asks .cc-pill {
+    flex: none;
   }
 }
 

@@ -149,6 +149,26 @@
     right: 16px;
     bottom: auto;
   }
+
+  /* What is done keeps its name, and the one under way has its detail beneath it. */
+  .boot-log li {
+    display: block;
+  }
+
+  .boot-log li span,
+  .boot-log li span:last-child {
+    display: block;
+    text-align: left;
+  }
+
+  .boot-log li:not(.is-current) span + span {
+    display: none;
+  }
+
+  .boot-lights {
+    gap: 6px 8px;
+    font-size: 0.75rem;
+  }
 }
 
 @media (min-width: 1800px) {

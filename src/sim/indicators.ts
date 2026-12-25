@@ -9,7 +9,7 @@ import { STOREHOUSE_ID } from './world/portland.ts';
 import { bal, COMMONS, FUND } from './accounts.ts';
 
 /** How much weekly output counts as "enough" for one neighborhood. */
-export const BASELINE: Record<'food' | 'repair' | 'care' | 'housing', number> = {
+const BASELINE: Record<'food' | 'repair' | 'care' | 'housing', number> = {
   food: 60,
   repair: 18,
   care: 40,
@@ -25,25 +25,6 @@ export const INDICATOR_KEYS = [
   'trust',
 ] as const;
 export type IndicatorKey = (typeof INDICATOR_KEYS)[number];
-export const INDICATOR_LABEL: Record<IndicatorKey, string> = {
-  coop: 'Cooperation',
-  food: 'Food access',
-  housing: 'Housing access',
-  repair: 'Repair and tools',
-  care: 'Care',
-  participation: 'Participation',
-  trust: 'Trust',
-};
-export const INDICATOR_HELP: Record<IndicatorKey, string> = {
-  coop: '35% participation, 40% the mean of food, housing, repair and care access, 25% trust.',
-  food: 'Meals from running Open Kitchens within reach, against 60 a week, blended with the share of food needs met here.',
-  housing: 'HAUS rooms lived in within reach, against 3, blended with the share of housing needs met here.',
-  repair:
-    'Repairs, tool loans and workshop sessions within reach, against 18 a week, blended with repair needs met.',
-  care: 'Care hours covered within reach, against 40 a week, blended with care needs met.',
-  participation: 'Share of neighbors with an active commitment, a recent event or a recent exchange.',
-  trust: 'Average trust level of the people who live here.',
-};
 
 const hopWeight = (h: number) => (h === 0 ? 1 : h === 1 ? 0.5 : h === 2 ? 0.2 : 0);
 
@@ -72,7 +53,7 @@ function metShare(w: World, hood: Id, cat: Category): number {
   return needs.filter((p) => p.status === 'fulfilled').length / needs.length;
 }
 
-export function hoodIndicators(w: World, hood: Id): HoodSnapshot {
+function hoodIndicators(w: World, hood: Id): HoodSnapshot {
   const people = w.people.filter((p) => p.neighborhoodId === hood);
   const active = people.filter(
     (p) =>

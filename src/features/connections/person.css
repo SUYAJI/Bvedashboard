@@ -194,6 +194,36 @@ a.ps-step:hover {
   gap: 18px;
 }
 
+/* A single post lies on its side and takes the row. */
+@media (min-width: 700px) {
+  .ps-posts li:only-child {
+    grid-column: 1 / -1;
+  }
+
+  .ps-posts li:only-child .pc-post {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .ps-posts li:only-child .pc-photo {
+    grid-row: 1 / -1;
+  }
+
+  .ps-posts li:only-child .pc-photo img {
+    height: 100%;
+    min-height: 260px;
+    max-height: 300px;
+  }
+
+  .ps-posts li:only-child .pc-price {
+    bottom: 16px;
+  }
+
+  .ps-posts li:only-child .pc-words {
+    align-content: center;
+  }
+}
+
 .ps-places a {
   position: relative;
   display: flex;

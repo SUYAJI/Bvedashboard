@@ -8,11 +8,6 @@ export function openPhase(p: Project): Phase | undefined {
   return p.phases.find((ph) => ph.status === 'open');
 }
 
-export function phaseIndex(p: Project): number {
-  const i = p.phases.findIndex((ph) => ph.status === 'open');
-  return i < 0 ? p.phases.length : i;
-}
-
 /** Share of a phase done: items, funding and labor weighted equally across what it asks for. */
 export function phaseProgress(ph: Phase): number {
   const parts: number[] = [];
@@ -59,15 +54,15 @@ export function allRequirements(p: Project): Requirement[] {
   return [...p.phases.flatMap((ph) => ph.requirements), ...p.operation.crew];
 }
 
-export function lastOutput(p: Project) {
+function lastOutput(p: Project) {
   return p.output[p.output.length - 1];
 }
 
-export function projectsAt(w: World, spaceId: Id): Project[] {
+function projectsAt(w: World, spaceId: Id): Project[] {
   return w.projects.filter((p) => p.spaceId === spaceId);
 }
 
-export type ZoneState = 'unbuilt' | 'building' | 'built' | 'running' | 'short' | 'idle';
+type ZoneState = 'unbuilt' | 'building' | 'built' | 'running' | 'short' | 'idle';
 
 export interface ZoneView extends PlanZone {
   state: ZoneState;

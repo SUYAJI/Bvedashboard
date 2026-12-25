@@ -127,7 +127,7 @@
   grid-column: 1;
   font-size: 0.875rem;
   color: #45474f;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .me-module-foot {
@@ -573,11 +573,13 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .me-page {
-    padding: 20px 16px 40px;
+    padding: 24px 16px 40px;
   }
+}
 
+@media (max-width: 640px) {
   .me-head h1 {
     font-size: 2.375rem;
   }
@@ -614,7 +616,7 @@
   .me > .cc-top,
   .me > .cc-live,
   .me-page {
-    zoom: 1.5;
+    zoom: 1.6;
   }
 }
 

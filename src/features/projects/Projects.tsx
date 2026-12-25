@@ -77,7 +77,7 @@ export default function Projects() {
     <PortalPage portal="projects" className="pj">
       <OnPhoto className="po-head">
         <h1>Projects</h1>
-        <p>Places people here are building together. The colour rises as each one is built.</p>
+        <p>Places people here are building together. The color rises as each one is built.</p>
       </OnPhoto>
       <ul className="pj-street" aria-busy={!projects}>
         {places.map((place) => (

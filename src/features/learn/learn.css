@@ -131,10 +131,15 @@
   z-index: 0;
 }
 
-.ln .ln-live-bar .ln-kind a {
+.ln-live-bar .ln-kind {
   position: relative;
   z-index: 1;
+  pointer-events: none;
+}
+
+.ln .ln-live-bar .ln-kind a {
   color: #ffffff;
+  pointer-events: auto;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -379,8 +384,11 @@
 }
 
 .ln-shelf > header a {
-  color: var(--cc-blue);
+  color: var(--cc-ink);
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--cc-blue);
+  text-underline-offset: 3px;
 }
 
 /* ---------- widths ---------- */

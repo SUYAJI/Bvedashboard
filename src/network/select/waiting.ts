@@ -49,9 +49,9 @@ export function takenUp(world: World, question: Question): boolean {
   );
 }
 
-/** The way a question went, as names with arrows between them. */
-export const pathOf = (engine: Engine, question: Question) =>
-  [question.asker, ...question.hops.map((hop) => hop.to)].map((id) => faceOf(engine, id).first).join(' → ');
+/** Who passed a question on, before it reached the one who can answer it. */
+const throughOf = (engine: Engine, question: Question) =>
+  question.hops.slice(0, -1).map((hop) => faceOf(engine, hop.to).first);
 
 const MOST = 4;
 
@@ -81,8 +81,7 @@ export function selectWaiting(
     if (question.asker !== me || question.state !== 'answered' || !question.answerer) continue;
     if (takenUp(world, question)) continue;
     const found = faceOf(engine, question.answerer);
-    const paid = question.paid.reduce((sum, p) => sum + p.fuel, 0);
-    const far = question.hops.length;
+    const through = throughOf(engine, question);
     items.push({
       id: `asked-${question.id}`,
       trace: `question:${question.id}`,
@@ -90,8 +89,10 @@ export function selectWaiting(
       title: 'I asked around',
       who: found,
       lines: [
-        `I asked around for “${question.text.replace(/[.!?]+$/, '')}”. It went ${pathOf(engine, question)}, and ${found.first} holds ${question.holds}.`,
-        `${far === 1 ? 'One hop' : `${far} hops`}, ${question.reached} people reached. ${paid} SynergyFuel went to those who answered and passed it on, and ${question.returned} came back to you.`,
+        `I asked around for “${question.text.replace(/[.!?]+$/, '')}”. ${found.first} can help.`,
+        through.length
+          ? `The question went through ${through.join(' and ')}, and reached ${question.reached} people on the way.`
+          : `You already know ${found.first}, so the question went straight there.`,
       ],
       flow: 'Request',
       signs: 'Agreement',
@@ -106,7 +107,7 @@ export function selectWaiting(
         said: 'Understood. The question is closed and nothing else was spent.',
       },
       why: question.rule
-        ? `Your pod’s Social DNA allows it. The rule it checked: ${question.rule.goal}.`
+        ? `${found.first} holds ${question.holds}, and your pod’s Social DNA allows this between you.`
         : null,
     });
   }

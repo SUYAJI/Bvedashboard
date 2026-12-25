@@ -2154,7 +2154,7 @@ function proposalsForPlayer(w: World, me: Person) {
       const from = q.ownerId;
       const reason =
         post.kind === 'need'
-          ? `${personName(w, from).split(' ')[0]} can help: ${q.title.toLowerCase()}. ${m!.factors[0].note}; ${m!.factors[1].note.toLowerCase()}. They ${reach.why}.${canPay ? ` It would cost you ${post.quantity * A.creditPerHour} credits, ${A.creditPerHour} for each hour.` : ''}`
+          ? `${personName(w, from).split(' ')[0]} can help: ${q.title.toLowerCase()}. ${m!.factors[0].note}. ${m!.factors[1].note}. They ${reach.why}.${canPay ? ` It would cost you ${post.quantity * A.creditPerHour} credits, ${A.creditPerHour} for each hour.` : ''}`
           : `${personName(w, from).split(' ')[0]} needs ${q.title.toLowerCase()} and saw your offer. ${m!.factors[1].note}. They ${reach.why}.`;
       w.proposals.push({
         id: newId(w, 'pr'),

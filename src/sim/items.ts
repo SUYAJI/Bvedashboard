@@ -141,11 +141,6 @@ export const ITEMS: Record<ItemKey, ItemDef> = {
 
 export const ITEM_KEYS = Object.keys(ITEMS) as ItemKey[];
 
-export function stockValue(s: Stock | undefined): number {
-  if (!s) return 0;
-  return Object.entries(s).reduce((sum, [k, q]) => sum + (q ?? 0) * ITEMS[k as ItemKey].value, 0);
-}
-
 export function stockCount(s: Stock | undefined): number {
   if (!s) return 0;
   return Object.values(s).reduce((a, b) => a + (b ?? 0), 0);

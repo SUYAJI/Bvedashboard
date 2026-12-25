@@ -13,8 +13,10 @@ VAR role = "Connector"
 VAR circulation = ""
 VAR change = ""
 VAR cooperation = 0
+VAR starting = ""
 VAR fits = 0
 VAR in_step = ""
+VAR early = false
 VAR asked_why = false
 VAR told_heard = false
 
@@ -56,9 +58,14 @@ VAR told_heard = false
 + [What have you noticed?] -> noticed
 
 === noticed ===
-Three things from this cycle. # beat:noticed
-{circulation} has moved between neighbours so far, {change}.
-{cooperation}% of agreements cross from one pod to another.
+{ early:
+    It is early, and nobody has agreed anything yet. # beat:noticed
+    {starting}
+- else:
+    Three things from this cycle. # beat:noticed
+    {circulation} has moved between neighbors so far, {change}.
+    {cooperation}% of agreements cross from one pod to another.
+}
 { fits > 0: {fits} open asks around the cohort fit a {role}. That is why I keep coming to you. | Nothing open right now needs a {role} in particular. }
 + [Back to what is waiting] -> hub
 

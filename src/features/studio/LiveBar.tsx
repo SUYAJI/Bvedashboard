@@ -34,6 +34,7 @@ export function LiveBar({ tone }: { tone: 'day' | 'night' }) {
         {view.ended ? 'Ended' : running ? 'Live' : 'Paused'}
         <span>· {view.viewers} watching</span>
       </p>
+      <p className="cc-live-title">{SHOW.title.split(':')[0]}</p>
       <p className="cc-live-said">
         {speaker ? (
           <>

@@ -2,12 +2,13 @@
 .fc .po-body {
   gap: 0;
   align-content: stretch;
+  padding-bottom: 28px;
 }
 
 .fc-next {
   max-width: 600px;
   min-height: 236px;
-  margin: 22px 14px 0;
+  margin: 14px 14px 0;
 }
 
 /* Wide, so the water comes back into focus slowly. */
@@ -45,9 +46,11 @@
 
 /* ---------- the week ---------- */
 .fc-water {
+  /* The sky a light has over its day. */
+  --over: clamp(60px, calc(var(--screen) * 0.14 - 56px), 84px);
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 12px 0 30px;
+  margin: 12px 0 20px;
 }
 
 /* A light stands on the water over its day, with its reflection below and its name under that. */
@@ -55,7 +58,7 @@
   position: relative;
   display: grid;
   grid-template-areas: 'over' 'day' 'under' 'names';
-  grid-template-rows: 84px 30px 62px auto;
+  grid-template-rows: var(--over) 30px 62px auto;
   justify-items: center;
   align-content: start;
 }
@@ -63,7 +66,7 @@
 .fc-water li::before {
   content: '';
   position: absolute;
-  top: 98px;
+  top: calc(var(--over) + 14px);
   right: 0;
   left: 0;
   height: 2px;

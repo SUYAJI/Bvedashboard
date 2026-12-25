@@ -16,7 +16,7 @@ export const MODULES: Record<ModuleId, { title: string; line: string }> = {
     title: 'Economic Identity Test',
     line: 'Find your core identity: Helper, Builder, Connector, Creator, Steward.',
   },
-  pod: { title: 'Pod Introduction Room', line: 'Meet the members of your 12-person pod.' },
+  pod: { title: 'Pod Introduction Room', line: 'Meet the eleven other people in your pod.' },
   summary: { title: 'Identity Summary Preview', line: 'See your active identity pattern.' },
 };
 

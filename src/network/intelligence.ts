@@ -99,9 +99,17 @@ export function rank(engine: Engine, memberId: Id): Intelligence {
   return { free: freeHoursFor(world, memberId), ranked };
 }
 
-/** A match's reasons as a sentence or two, strongest first. */
-export const sayWhy = (ranked: Ranked, most = 3) =>
-  ranked.reasons
+/** Below this share of the score, a reason is not one Blue would give. */
+const WORTH_SAYING = 0.12;
+
+/** A match's strongest reasons, as Blue would say them. */
+export function sayWhy({ reasons }: Ranked, most = 3): string {
+  const [first, ...others] = reasons
+    .filter((reason, i) => i === 0 || reason.share >= WORTH_SAYING)
     .slice(0, most)
-    .map((reason) => `${reason.label}: ${reason.note}.`)
-    .join(' ');
+    .map((reason) => reason.note);
+  const rest = others.map((note, i) =>
+    i > 0 ? note.replace(/^(It|You)\b/, (word) => word.toLowerCase()) : note,
+  );
+  return `${first}.${rest.length ? ` ${rest.join(', and ')}.` : ''}`;
+}

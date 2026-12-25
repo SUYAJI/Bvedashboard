@@ -77,6 +77,8 @@
 }
 
 .hm-grid {
+  /* Blue's card and the live one end inside the window, with their buttons in sight. */
+  --first: clamp(440px, calc(var(--screen) - 410px), 560px);
   display: grid;
   grid-template-columns: minmax(0, 460px) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
@@ -126,9 +128,15 @@
   }
 }
 
+@media (max-width: 900px) {
+  .hm-body {
+    padding: 24px 16px 28px;
+  }
+}
+
 @media (max-width: 760px) {
   .hm-body {
-    padding: 20px 16px 28px;
+    padding-top: 20px;
   }
 
   .hm-greet {

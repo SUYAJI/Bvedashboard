@@ -28,8 +28,11 @@ function Signed({ by, did, proof }: { by: string; did?: string; proof: Proof }) 
   return (
     <p className={`tr-proof is-${proof}`}>
       <i aria-hidden="true" />
-      {by}
-      {did && <span> · {did}</span>} · {PROOF[proof]}
+      <span className="cc-parts">
+        <span>{by}</span>
+        {did && <span>{did}</span>}
+        <span>{PROOF[proof]}</span>
+      </span>
     </p>
   );
 }

@@ -12,7 +12,7 @@ export interface Assumption {
   why: string;
 }
 
-export const ASSUMPTIONS = {
+const ASSUMPTIONS = {
   shadowHourValue: {
     key: 'shadowHourValue',
     group: 'value',
@@ -483,31 +483,4 @@ export const A = Object.fromEntries(Object.entries(ASSUMPTIONS).map(([k, v]) => 
   number
 >;
 
-export const GROUP_LABEL: Record<Assumption['group'], string> = {
-  value: 'Value and shadow prices',
-  projects: 'Places',
-  people: 'People',
-  trust: 'Trust',
-  network: 'Effects between places',
-  economy: 'Running costs',
-  credits: 'Community Credits',
-  fund: 'Cooperation Fund',
-};
-
 export const MATCH_WEIGHTS = { fit: 0.4, proximity: 0.25, schedule: 0.15, budget: 0.1, quantity: 0.1 };
-
-export const TRUST_RULES = [
-  { level: 'known', rule: 'At least one vouch, or one completed exchange.' },
-  {
-    level: 'trusted',
-    rule: 'Vouches from two different people, plus one completed exchange or two weeks on a project.',
-  },
-  { level: 'steward', rule: 'Vouches from six or more people and two completed exchanges.' },
-] as const;
-
-export const GATED_CATEGORIES = {
-  housing:
-    'Housing exchanges and HAUS rooms need both people to be trusted, or both known and in the same pod.',
-  care: 'Childcare and care work need both people to be trusted, or both known and in the same pod.',
-  wellness: 'Bodywork and wellness sessions need both people to be at least known.',
-} as const;

@@ -20,8 +20,11 @@ export function PlaceCard({ offer }: { offer: Market['places'][number] }) {
       <div className="pc-words">
         <h3>{offer.title}</h3>
         <p>{offer.detail}</p>
-        <p className="pc-by">
-          <Link to={`/projects/${offer.projectId}`}>{offer.who.name}</Link> · {offer.hood}
+        <p className="pc-by cc-parts">
+          <span>
+            <Link to={`/projects/${offer.projectId}`}>{offer.who.name}</Link>
+          </span>
+          <span>{offer.hood}</span>
         </p>
       </div>
       <div className="pc-do">

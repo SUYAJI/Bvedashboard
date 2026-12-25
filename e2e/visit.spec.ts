@@ -80,7 +80,7 @@ test('saying yes to Blue changes the world, and the world is remembered', async 
   const blue = page.getByRole('region', { name: 'Blue' });
   await expect(blue).toContainText('2 waiting for you');
   await blue.getByRole('button', { name: 'Why me?' }).click();
-  await expect(blue).toContainText('Schedule: When you are free.');
+  await expect(blue).toContainText('It falls when you are free');
   await blue.getByRole('button', { name: 'I’ll be there' }).click();
   await expect(blue).toContainText('You are on the list');
   await page.reload();
@@ -105,7 +105,8 @@ test('what the member says in the session earns credits, reaches Home, and can f
   page,
 }) => {
   await page.goto('/?hold');
-  await expect(page.getByRole('button', { name: 'No credits to put in yet' })).toBeDisabled();
+  await expect(page.getByText('You need credits to put in.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Fund with/ })).toHaveCount(0);
   // The address the session had before Learn still leads to it.
   await page.goto('/studio?t=42&hold');
   await expect(page).toHaveURL(/\/learn\/orchestrator\/stone-soup\?t=42&hold$/);
@@ -147,7 +148,7 @@ test('any card opens what is under its surface, by keyboard, and hands focus bac
   await blue.getByRole('button', { name: 'I’ll be there' }).click();
   await expect(blue).toContainText('You are on the list');
   await opener.click();
-  await expect(trace.locator('.tr-said li').nth(1)).toContainText('You · did:key');
+  await expect(trace.locator('.tr-said li').nth(1)).toContainText(/You\s*did:key/);
 });
 
 test('every card on Home and in the session has a way under the surface', async ({ page }) => {
@@ -188,7 +189,7 @@ test('the live picture plays and pauses, and Join opens the session', async ({ p
 test('Blue answers a question on its own page', async ({ page }) => {
   await page.goto('/blue');
   await page.getByRole('button', { name: 'Visualize this cycle' }).click();
-  await expect(page.getByRole('log')).toContainText('has moved between neighbours');
+  await expect(page.getByRole('log')).toContainText('between neighbors');
 });
 
 test('the session can be listened to, watched and joined in', async ({ page }) => {
@@ -213,7 +214,7 @@ test('a typed need is asked around, and its way through the network can be opene
   await page.getByRole('textbox').fill('zebra husbandry');
   await page.keyboard.press('Enter');
   await expect(log).toContainText('I asked around for “zebra husbandry”');
-  await expect(log).toContainText('Your stake came back');
+  await expect(log).toContainText('none of them can help yet');
 
   await page.goto('/?hold');
   const blue = page.getByRole('region', { name: 'Blue' });
@@ -384,6 +385,8 @@ test('the other screens are already here when the network goes', async ({ page }
     const files = ['Home', 'SeriesPage', 'EpisodeRoute'].flatMap((name) => [`${name}-.*js`, `${name}-.*css`]);
     return [...files, 'talk-.*js'].every((file) => here.some((name) => new RegExp(`/${file}$`).test(name)));
   });
+  // The guided experiences are fetched too: let them land before the network goes.
+  await page.waitForLoadState('networkidle');
   await page.route(/\/assets\/.*\.(js|css)$/, (route) => route.abort());
   await page
     .getByRole('region', { name: /Stone Soup/ })

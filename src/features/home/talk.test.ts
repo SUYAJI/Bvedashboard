@@ -80,8 +80,18 @@ describe('Blue’s conversation on the home screen', () => {
     expect(clear.tags.beat).toBe('clear');
     expect(clear.lines[0]).toContain('Twelve of twelve');
     const noticed = pick(talk, clear, 'What have you noticed?').lines.join(' ');
-    expect(noticed).toContain('$13,059 has moved between neighbours so far, down 13% on the week before.');
+    expect(noticed).toContain('$13,059 has moved between neighbors so far, down 13% on the week before.');
     expect(noticed).toContain('83% of agreements');
     expect(noticed).toContain('7 open asks around the cohort fit a Builder.');
+  });
+
+  it('says how things stand when nobody has agreed anything yet', () => {
+    const talk = homeTalk({ early: true, starting: '10 places are being built.', fits: 0, role: 'Builder' });
+    const { lines } = pick(talk, talk.next(), 'What have you noticed?');
+    expect(lines).toEqual([
+      'It is early, and nobody has agreed anything yet.',
+      '10 places are being built.',
+      'Nothing open right now needs a Builder in particular.',
+    ]);
   });
 });

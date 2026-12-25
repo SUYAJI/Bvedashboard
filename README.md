@@ -2,7 +2,7 @@
 
 A demonstration of a cooperation network for Portland, Oregon: what it would feel like to open it as a member of a pod, mid-cycle, with things waiting for you.
 
-It opens on a boot sequence that brings up your agent, your perspective, your neighbourhood and Blue. Home shows the session that is live right now, the cards Blue has for you, the Portland cohort of 144 in its 12 pods, what the people around you are doing, and where the 90-day cycle stands. Each of Blue's cards is one signature on a flow that runs from intent to evidence, and credits are minted only when your pod co-signs.
+It opens on a boot sequence that brings up your agent, your perspective, your neighborhood and Blue. Home shows the session that is live right now, the cards Blue has for you, the Portland cohort of 144 in its 12 pods, what the people around you are doing, and where the 90-day cycle stands. Each of Blue's cards is one signature on a flow that runs from intent to evidence, and credits are minted only when your pod co-signs.
 
 The Studio is a live session of The Orchestrator Podcast. Four studio cameras are cut by a script, the room talks in the chat, and the hosts ask three things along the way: what you have, what would help, and whether you are in for the next 90 days. Your Blueprint DNA role decides how the question is put to you and which answers are offered. What you say is read out, the room replies, and it is saved to your perspective and waiting on Home when the session ends.
 
@@ -12,7 +12,7 @@ The Console is the same community seen from above, for the people who look after
 
 Learn holds the series and the live episode, and its guided experiences teach the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
-Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks, and every screen reads from it.
+Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighborhoods they have joined. The engine has its own tests and checks, and every screen reads from it.
 
 This is a prototype in development. Nothing talks to a server, and everyone but you is written. “Under the surface”, on any card, shows the records and rules behind it.
 
@@ -20,9 +20,9 @@ This is a prototype in development. Nothing talks to a server, and everyone but 
 
 ## Where it comes from
 
-Blue Voice and the CACOON concept are Michkael Baker's. The session script follows his Stone Soup Ecosystem Session document: the story, the "I AM CREATOR" questions, the four cooperation networks, the 90-day cycle of Vision, Build, Test and Launch, and the first Portland cohort of 144. The nine Blueprint DNA roles come from his 2015 card, and the chain from intent to evidence comes from the Personal OS document. His own definition of the minimum product is the Orchestrator interactive podcast, which is why the Studio is the centre of this.
+Blue Voice and the CACOON concept are Michkael Baker's. The session script follows his Stone Soup Ecosystem Session document: the story, the "I AM CREATOR" questions, the four cooperation networks, the 90-day cycle of Vision, Build, Test and Launch, and the first Portland cohort of 144. The nine Blueprint DNA roles come from his 2015 card, and the chain from intent to evidence comes from the Personal OS document. His own definition of the minimum product is the Orchestrator interactive podcast, which is why the Studio is the center of this.
 
-The real build is designed for the [ADAM Layer](https://coasys.org/ad4m) from Coasys: a member is an agent with their own perspective, a pod is a neighbourhood, a pod's rules are its social DNA, an agreement is a flow, and credits follow the design of [Synergy](https://coasys.org/synergy).
+The real build is designed for the [ADAM Layer](https://coasys.org/ad4m) from Coasys: a member is an agent with their own perspective, a pod is a neighborhood, a pod's rules are its social DNA, an agreement is a flow, and credits follow the design of [Synergy](https://coasys.org/synergy).
 
 The interaction design, the identity, the broadcast engine and the simulation are mine. [docs/ORIGINS.md](docs/ORIGINS.md) lists which parts of the simulation come from the 2018 brief and which I added.
 
@@ -41,16 +41,16 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 - `typecheck` and `lint` : strict TypeScript, ESLint with the React hooks and accessibility rules, and formatting
 - `unused` : no unused files, exports or packages
 - `test` : the rules of the network (below), the rules of the four experiences in the Ecosystem Simulator, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
-- `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, every claim Blue makes matches the world it describes, and a traced week agrees with the engine
+- `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, and the fund, the Storehouse and trust keep their rules
 - `build` and `size` : a first visit to Home stays under 100 kB of compressed JavaScript and 30 kB of CSS, and every other screen adds at most 60 kB
 - `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, a visitor's way through works, each experience is played to its end by mouse and keyboard, and every line of text laid over a photograph or glass is compared with the pixels behind it
 
 ## How it's built
 
-The app is organised by feature. Each area is its own chunk with its styles beside it. The first screen loads alone, and the others are fetched once the browser is idle, so moving between them does not wait on the network.
+The app is organized by feature. Each area is its own chunk with its styles beside it. The first screen loads alone, and the others are fetched once the browser is idle, so moving between them does not wait on the network.
 
 - `src/app` : the routes, the page defaults, and what is shown in place of a screen that fails
-- `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
+- `src/identity` : the CACOON colors, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
 - `src/features/boot` : the boot sequence, and the three questions a new member is asked at the end of it : what do you have, what do you want, what is your project
 - `src/features/me` : Blueprint DNA, the member's own page. Six modules read from what the member holds, the Economic Identity Test, their branch of the Resource Tree, and who may see each part
 - `src/features/home` : Blue's conversation, the live card, the stream around the member and the cycle
@@ -91,8 +91,7 @@ The simulation lives in `src/sim`, in plain TypeScript: one world object, `apply
 - `match.ts` : scoring, with the reason behind each factor
 - `engine.ts` : actions and the weekly tick
 - `metrics.ts` : neighborhood stats, the cooperation graph, and circulation
-- `trace.ts` : one week of one place, with every input and result
-- `blue.ts` : Blue's answers
+- `futures.ts` : the same world run forward under different choices, with the same luck in each
 - `assumptions.ts` : every number the model uses, with the reason for it
 
 The same seed and actions always give the same world. Each person, project, and event draws from its own random stream every week, so comparing your choices against just watching is a fair comparison.
@@ -118,7 +117,7 @@ The same seed and actions always give the same world. Each person, project, and 
 - `select/` : what each screen reads, gathered into one plain record in `select/view.ts`
 - `worker.ts` : runs all of it in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API), off the page's own thread
 
-Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighbourhood is read only by its members, every token has exactly one owner, and credits always come to zero. So do both fuels: every unit staked or paid leaves one account and reaches another. The Prolog rules are checked against the model's own trust rules across every combination of trust, pod and kind of help, and a property test confirms no agreement can skip a step. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
+Each rule is a test: an identifier never changes, an expression is never edited, both ends of every link exist, a neighborhood is read only by its members, every token has exactly one owner, and credits always come to zero. So do both fuels: every unit staked or paid leaves one account and reaches another. The Prolog rules are checked against the model's own trust rules across every combination of trust, pod and kind of help, and a property test confirms no agreement can skip a step. The keys of the 144 are derived from the seed, so the same visit always gives the same signatures. A real member's key would be made on their own device.
 
 ### How the screens read it
 
@@ -144,7 +143,7 @@ An episode has interaction points of three kinds. A quiz checks what was just sa
 
 ### Ecosystem Simulator
 
-Four short experiences, each played on a photograph taken from above. It starts under cold mist, and the ground comes back where the member does something : a [fragment shader](https://en.wikipedia.org/wiki/Shader#Pixel_shaders) keeps a small map of where it is awake, lets that spread along the detail of the photograph, and draws the colour from it. Without WebGL 2 the photograph is shown under a still mist.
+Four short experiences, each played on a photograph taken from above. It starts under cold mist, and the ground comes back where the member does something : a [fragment shader](https://en.wikipedia.org/wiki/Shader#Pixel_shaders) keeps a small map of where it is awake, lets that spread along the detail of the photograph, and draws the color from it. Without WebGL 2 the photograph is shown under a still mist.
 
 - **Cooperation Builder** : eight people of the member's own pod, with skills read from the engine. Each needs what exactly one of the others can do. The member makes three introductions, and everyone who was helped goes on to help
 - **Local Economy** : $100 at a chain store, then the same $100 through a town whose lines the member draws. A fifth leaves at every place, and the rest is followed from hand to hand until less than a dollar is moving
@@ -164,7 +163,7 @@ A portal is a round lens on Home that another place is seen through. It opens wi
 - **Networks** : the twelve pods on an aerial photograph, each where its neighborhood is. `city.ts` turns latitude and longitude into a point on the [Web Mercator](https://en.wikipedia.org/wiki/Web_Mercator_projection) image and fits all twelve to any window. A thread between two pods is as thick as the number of people who know each other across it
 - **Creator** : an offer, a request or a gathering in the member's own words. While they type, the engine applies the words to a copy of the world to find who they already fit. Posting mints the token. A gathering takes a real room at a time it is free, people from the pod sign up at once, and more do each week until it is held
 - **Resources** : the Community Resource Tree drawn as a tree. A seeded branching rule grows a limb for each sector, as strong as what it holds, and hangs a leaf for every token somebody has shared with the member. Their own leaves are blue
-- **Projects** : every place, its photograph in colour as high as it has been built. Inside, the mist over the place lifts with its progress, and what it is waiting for can be given : seats of an hour a week, things, and credits
+- **Projects** : every place, its photograph in color as high as it has been built. Inside, the mist over the place lifts with its progress, and what it is waiting for can be given : seats of an hour a week, things, and credits
 - **Marketplace** : what people and places give for Community Credits, and what people are looking for. Hours are taken a few at a time and the rest stays open. A place that has not opened shows what it will offer, and leads to helping it open
 - **Focus** : the one thing to do next, the week with what stands on each day, and the member's hours, lit where they are promised
 
@@ -190,7 +189,7 @@ A need typed to Blue is sent round the cohort as a question. It moves through pe
 
 ### Under the surface
 
-Every card has the same button. It names what the card stands on (a post, an invitation, a gathering, a place, the member's credits) and the worker answers with a trace from `select/trace.ts`: the expressions that were said, newest first, with each revision; the links that tie them to people, and which perspectives and neighbourhoods hold a copy; who can read it, and whether the member is one of them; and the credit movements, with what every account in the cohort comes to. A match shows why Blue brought it. A question shows each hand it passed through and the fuel staked, paid and returned. Anything a rule decided shows the goal put to the Social DNA, whether it held, the same thing in words, and the lines of the program that decided it. Each signature shown is verified against the key its author's identifier names at the moment the panel opens, so a record changed after signing shows as not matching.
+Every card has the same button. It names what the card stands on (a post, an invitation, a gathering, a place, the member's credits) and the worker answers with a trace from `select/trace.ts`: the expressions that were said, newest first, with each revision; the links that tie them to people, and which perspectives and neighborhoods hold a copy; who can read it, and whether the member is one of them; and the credit movements, with what every account in the cohort comes to. A match shows why Blue brought it. A question shows each hand it passed through and the fuel staked, paid and returned. Anything a rule decided shows the goal put to the Social DNA, whether it held, the same thing in words, and the lines of the program that decided it. Each signature shown is verified against the key its author's identifier names at the moment the panel opens, so a record changed after signing shows as not matching.
 
 What the member has just done is said the same day. What a week's turn produced is said on its own day of that week.
 

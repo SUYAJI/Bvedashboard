@@ -3,82 +3,97 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { togglePermit, useAsides } from '../../show/asides.ts';
-import { take, useView, type View } from '../../show/live.ts';
+import { take, usePage, useView, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
 import { livePath } from '../learn/live.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
-import { PERMIT_LABEL, type CardKind, type Permit } from './script.ts';
+import { early, PERMIT_LABEL, type CardKind, type Permit } from './script.ts';
 import './cards.css';
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-function Chart({ ecosystem }: View) {
-  const { weekly, circulation, cooperation } = ecosystem;
-  const top = Math.max(1, ...weekly);
+/** What moves in each week of the cycle: what has gone by, this week, and what the engine expects. */
+function Chart(view: View) {
+  const { ecosystem } = view;
+  const cycle = usePage({ name: 'console', without: [] });
+  if (!cycle) return <span className="cc-wait is-line" aria-label="Reading the cycle" />;
+  const now = Math.floor((cycle.today - 1) / 7);
+  const weeks = cycle.weeks.map((week) => Math.round(week.moves.reduce((sum, move) => sum + move.worth, 0)));
+  const top = Math.max(1, ...weeks);
   const ring = 2 * Math.PI * 30;
-  const pitch = 234 / Math.max(1, weekly.length);
   return (
-    <div className="bc-chart">
+    <div className={`bc-chart${early(view) ? ' is-early' : ''}`}>
       <figure>
-        <svg
-          viewBox="0 0 240 110"
-          role="img"
-          aria-label={`Value moved between neighbours by week. The most in one week was ${money(top)}`}
+        <ol
+          className="bc-weeks"
+          aria-label={`Value moved between neighbors in each of ${weeks.length} weeks. It is week ${now + 1}`}
         >
-          {weekly.map((value, i) => {
-            const h = (value / top) * 84;
-            return (
-              <g key={i}>
-                <rect
-                  className={i === weekly.length - 1 ? 'is-now' : ''}
-                  x={6 + i * pitch}
-                  y={92 - h}
-                  width={pitch * 0.7}
-                  height={h}
-                  rx="4"
-                />
-                {(weekly.length <= 8 || i % 2 === 0) && (
-                  <text x={6 + i * pitch + pitch * 0.35} y="106">
-                    W{i + 1}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
+          {weeks.map((value, i) => (
+            <li key={i} className={i < now ? undefined : i === now ? 'is-now' : 'is-ahead'}>
+              <i style={{ height: `${(value / top) * 100}%` }} />
+              <span className="cc-sr">{`Week ${i + 1}: ${money(value)}${i > now ? ' expected' : ''}`}</span>
+            </li>
+          ))}
+        </ol>
         <figcaption>
-          <b>{money(circulation)}</b> moved between neighbours this cycle
+          {!early(view) && (
+            <span>
+              <b>{money(ecosystem.circulation)}</b> so far
+            </span>
+          )}
+          <span>
+            <b>{money(cycle.totals.worth)}</b> expected by day {cycle.length}
+          </span>
         </figcaption>
       </figure>
-      <figure>
-        <svg viewBox="0 0 80 80" role="img" aria-label={`${cooperation} percent of agreements cross pods`}>
-          <circle cx="40" cy="40" r="30" className="bc-ring" />
-          <circle
-            cx="40"
-            cy="40"
-            r="30"
-            className="bc-ring is-on"
-            strokeDasharray={`${(cooperation / 100) * ring} ${ring}`}
-            transform="rotate(-90 40 40)"
-          />
-          <text x="40" y="46">
-            {cooperation}
-          </text>
-        </svg>
-        <figcaption>Cooperation index</figcaption>
-      </figure>
+      {!early(view) && (
+        <figure>
+          <svg
+            viewBox="0 0 80 80"
+            role="img"
+            aria-label={`${ecosystem.cooperation} percent of agreements cross pods`}
+          >
+            <circle cx="40" cy="40" r="30" className="bc-ring" />
+            <circle
+              cx="40"
+              cy="40"
+              r="30"
+              className="bc-ring is-on"
+              strokeDasharray={`${(ecosystem.cooperation / 100) * ring} ${ring}`}
+              transform="rotate(-90 40 40)"
+            />
+            <text x="40" y="46">
+              {ecosystem.cooperation}
+            </text>
+          </svg>
+          <figcaption>Cooperation index</figcaption>
+        </figure>
+      )}
+      <Link className="cc-pill" to="/console">
+        Watch it on the map <Glyph name="arrow" size={16} />
+      </Link>
     </div>
   );
 }
 
-function Report({ ecosystem }: View) {
+function Report(view: View) {
+  const { ecosystem } = view;
   const rows: Array<[string, string]> = [
     ['Pods', String(ecosystem.pods)],
     ['Members in step', `${ecosystem.inStep} of ${ecosystem.members}`],
-    ['Circulation', money(ecosystem.circulation)],
-    ['Last week', `${ecosystem.growth > 0 ? '+' : ''}${ecosystem.growth}%`],
-    ['Cooperation', `${ecosystem.cooperation}%`],
-    ['Agreements kept', `${ecosystem.agreementsKept}%`],
+    ...(early(view)
+      ? ([
+          ['Places being built', String(ecosystem.building)],
+          ['Offers open', String(ecosystem.offers)],
+          ['Asks open', String(ecosystem.needs)],
+          ['Gatherings to come', String(view.gatherings.length)],
+        ] as Array<[string, string]>)
+      : ([
+          ['Circulation', money(ecosystem.circulation)],
+          ['Last week', `${ecosystem.growth > 0 ? '+' : ''}${ecosystem.growth}%`],
+          ['Cooperation', `${ecosystem.cooperation}%`],
+          ['Agreements kept', `${ecosystem.agreementsKept}%`],
+        ] as Array<[string, string]>)),
   ];
   return (
     <dl className="bc-report">
@@ -135,8 +150,10 @@ function People({ introductions }: View) {
           </span>
           <p>
             <b>{who.name}</b>
-            <span>
-              {role} · {hood} · holds {holds}
+            <span className="cc-parts">
+              <span>{role}</span>
+              <span>{hood}</span>
+              <span>holds {holds}</span>
             </span>
           </p>
           {asked.includes(who.id) ? (
@@ -177,6 +194,7 @@ function Week({ week, waiting }: View) {
           <span className="bc-when">Waiting</span>
           <p>
             <b>{item.title}</b>
+            <span>{item.lines[0]}</span>
           </p>
           <Link className="cc-pill" to="/">
             Answer <Glyph name="arrow" size={16} />
@@ -186,7 +204,8 @@ function Week({ week, waiting }: View) {
       <li>
         <span className="bc-when">Live now</span>
         <p>
-          <b>The Orchestrator Podcast is asking for haves</b>
+          <b>The Orchestrator Podcast</b>
+          <span>The hosts are asking the room what people have to share.</span>
         </p>
         <Link className="cc-pill" to={livePath}>
           Go <Glyph name="arrow" size={16} />

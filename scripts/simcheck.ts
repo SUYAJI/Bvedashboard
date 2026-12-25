@@ -4,7 +4,6 @@ import { generateWorld } from '../src/sim/world/generate.ts';
 import { applyAction } from '../src/sim/engine.ts';
 import { matchesFor, stockOf, freeHoursFor } from '../src/sim/match.ts';
 import { network, circulation } from '../src/sim/metrics.ts';
-import { blueAnswer, blueGreeting } from '../src/sim/blue.ts';
 import { openPhase, buildProgress, zoneViews } from '../src/sim/projects.ts';
 import { trustOf } from '../src/sim/trust.ts';
 import { activeEffects } from '../src/sim/effects.ts';
@@ -86,7 +85,6 @@ console.log(
     .map((x) => `${x.summary} (${x.score})`)
     .join(' | '),
 );
-console.log(blueGreeting(w));
 
 // Give lumber to HAUS Cully: stock leaves you and lands in the requirement.
 const cully = () => w.projects.find((p) => p.id === 'pj-haus-cully')!;
@@ -309,15 +307,6 @@ console.log(
   }),
 );
 console.log('hidden from you:', hiddenFromPlayer(sim).postings.length);
-for (const id of ['place-needs', 'place-if'])
-  console.log(`\n[${id} @ Cully]`, blueAnswer(sim, id, { page: 'place', placeId: 'sp-cully-house' }).text);
-for (const id of ['place-if'])
-  console.log(
-    `\n[${id} @ kitchen]`,
-    blueAnswer(sim, id, { page: 'place', placeId: 'sp-hollow-oak-kitchen' }).text,
-  );
-for (const id of ['visibility', 'trust', 'hood-needs', 'my-impact'])
-  console.log(`\n[${id}]`, blueAnswer(sim, id).text);
 console.log(
   '\nlog tail:\n' +
     sim.log

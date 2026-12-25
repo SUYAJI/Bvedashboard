@@ -13,26 +13,60 @@
 .bc-chart {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 130px;
-  gap: 24px;
+  gap: 18px 24px;
   align-items: end;
+}
+
+.bc-chart.is-early {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .bc-chart figure {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
-.bc-chart rect {
-  fill: rgb(26 31 219 / 0.28);
+.bc-chart > .cc-pill {
+  justify-self: start;
 }
 
-.bc-chart rect.is-now {
-  fill: var(--cc-blue);
+.bc-weeks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 132px;
+}
+
+.bc-weeks li {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.bc-weeks i {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 6px;
+  background: rgb(26 31 219 / 0.55);
+}
+
+.bc-weeks .is-now i {
+  background: var(--cc-blue);
+}
+
+.bc-weeks .is-ahead i {
+  background: rgb(26 31 219 / 0.16);
+}
+
+.bc-chart figure:first-child figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
 }
 
 .bc-chart text {
-  fill: #5f6168;
-  font: 500 9px var(--cc-text);
   text-anchor: middle;
 }
 
@@ -166,5 +200,32 @@
   .bc-switch,
   .bc-switch i {
     transition: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* The card starts under Blue's mark, and each row puts its label above its words. */
+  .bc {
+    margin-left: -44px;
+    padding: 16px;
+  }
+
+  .bc-list li {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+
+  .bc-list li + li {
+    padding-top: 12px;
+    border-top: 1px solid rgb(21 22 28 / 0.1);
+  }
+
+  .bc-when {
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+
+  .bc-list p {
+    flex: 1 1 9rem;
   }
 }

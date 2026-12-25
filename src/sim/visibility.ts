@@ -4,14 +4,8 @@
 import type { World, Id, Posting, Person, Visibility } from './types.ts';
 import { coworkers } from './trust.ts';
 
-export const VIS_LABEL: Record<Visibility, string> = {
-  me: 'Only me',
-  pod: 'My pod',
-  network: 'The whole network',
-};
-
 /** Was this posting raised aloud at a listening session the viewer attended, in the last two weeks? */
-export function heardAtSession(w: World, posting: Posting, viewerId: Id): boolean {
+function heardAtSession(w: World, posting: Posting, viewerId: Id): boolean {
   if (posting.raisedWeek === undefined || w.week - posting.raisedWeek > 2) return false;
   return w.events.some(
     (e) =>
@@ -22,7 +16,7 @@ export function heardAtSession(w: World, posting: Posting, viewerId: Id): boolea
   );
 }
 
-export function personById(w: World, id: Id): Person | undefined {
+function personById(w: World, id: Id): Person | undefined {
   return w.people.find((p) => p.id === id);
 }
 

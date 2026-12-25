@@ -9,7 +9,6 @@ import type {
   Schedule,
   Initiative,
   ItemKey,
-  Unit,
   CreditOffer,
 } from '../types.ts';
 
@@ -114,7 +113,7 @@ export const NEIGHBORHOODS: Neighborhood[] = [
   },
   {
     id: 'downtown',
-    name: 'Old Town / Downtown',
+    name: 'Downtown',
     quadrant: 'SW',
     x: 37,
     y: 60,
@@ -130,68 +129,6 @@ export const NEIGHBORHOODS: Neighborhood[] = [
     adjacent: ['downtown', 'kenton'],
     character: 'Industrial district turned apartments, with the forested hills behind it.',
   },
-];
-
-export const LABEL_SIDE: Record<string, 'below' | 'above' | 'left' | 'right'> = {
-  'st-johns': 'below',
-  kenton: 'above',
-  cully: 'above',
-  alberta: 'above',
-  hollywood: 'below',
-  montavilla: 'above',
-  buckman: 'below',
-  'foster-powell': 'below',
-  lents: 'below',
-  sellwood: 'below',
-  downtown: 'below',
-  nw: 'above',
-};
-
-/** The Willamette, south to north. */
-export const RIVER: [number, number][] = [
-  [47, 104],
-  [47.5, 95],
-  [46, 84],
-  [45.5, 74],
-  [46.5, 66],
-  [45.5, 57],
-  [44, 49],
-  [41, 40],
-  [35, 32],
-  [27, 27],
-  [16, 21],
-  [9, 12],
-  [5, 0],
-];
-/** The Columbia along the northern edge. */
-export const COLUMBIA: [number, number][] = [
-  [-4, 1],
-  [12, 5],
-  [30, 7],
-  [50, 7],
-  [70, 6],
-  [88, 8],
-  [104, 7],
-];
-/** Columbia Slough, a thin line south of the Columbia. */
-export const SLOUGH: [number, number][] = [
-  [14, 14],
-  [28, 15],
-  [42, 14],
-  [58, 16],
-  [74, 18],
-  [90, 17],
-  [104, 18],
-];
-/** The rough edge of the simulated city (convex, used to clip neighborhood regions). */
-export const CITY_OUTLINE: [number, number][] = [
-  [6, 9],
-  [40, 10],
-  [98, 12],
-  [99, 97],
-  [44, 99],
-  [14, 70],
-  [8, 40],
 ];
 
 export const ORGS: Org[] = [
@@ -527,7 +464,7 @@ export interface ReqSeed {
   /** Reusable items (site tools) go back to the Storehouse when the stage is built. */
   returns?: boolean;
 }
-export interface PhaseSeed {
+interface PhaseSeed {
   label: string;
   summary: string;
   reqs: ReqSeed[];
@@ -1671,87 +1608,3 @@ export const PROJECT_SEEDS: ProjectSeed[] = [
     },
   },
 ];
-
-export const CATEGORY_LABEL: Record<Category, string> = {
-  food: 'Food',
-  housing: 'Housing',
-  repair: 'Repair and tools',
-  care: 'Care',
-  learning: 'Learning',
-  arts: 'Arts and music',
-  land: 'Land and water',
-  tech: 'Tech',
-  mobility: 'Rides and moving',
-  wellness: 'Wellness',
-  organizing: 'Organizing',
-};
-
-export const SCHEDULE_LABEL: Record<Schedule, string> = {
-  'weekday-day': 'Weekdays, daytime',
-  'weekday-eve': 'Weekday evenings',
-  weekend: 'Weekends',
-};
-
-export const INITIATIVE_INFO: Record<Initiative, { name: string; line: string }> = {
-  'open-kitchen': {
-    name: 'Open Kitchen',
-    line: 'Neighborhoods cooking for themselves once a week in kitchens that would otherwise sit idle.',
-  },
-  haus: {
-    name: 'HAUS',
-    line: 'Existing houses and spaces repurposed, stage by stage, for living, making and short stays.',
-  },
-  cacoon: {
-    name: 'CACOON',
-    line: 'The Creative Action Center network: the Storehouse, the listening sessions, and the projects that start there.',
-  },
-  commons: {
-    name: 'Neighborhood commons',
-    line: 'Shared services run by and for a neighborhood: tools, repair, care, rides, land.',
-  },
-};
-
-export const SKILL_GROUPS: Array<{ label: string; skills: string[] }> = [
-  {
-    label: 'Hands and trades',
-    skills: ['carpentry', 'painting', 'electrical', 'plumbing', 'mechanic', 'bikes', 'sewing', 'gardening'],
-  },
-  { label: 'Food and care', skills: ['cooking', 'childcare', 'first-aid', 'nursing', 'hosting'] },
-  {
-    label: 'Music and arts',
-    skills: ['music', 'guitar', 'piano', 'drums', 'production', 'audio', 'drawing', 'photography'],
-  },
-  {
-    label: 'Organizing and knowledge',
-    skills: ['organizing', 'facilitation', 'teaching', 'translation', 'legal', 'accounting', 'data', 'web'],
-  },
-  { label: 'Moving things', skills: ['driving', 'cycling', 'truck', 'hauling'] },
-];
-
-export const INTEREST_OPTIONS = [
-  'food',
-  'housing',
-  'repair',
-  'care',
-  'learning',
-  'arts',
-  'land',
-  'tech',
-  'mobility',
-  'wellness',
-  'organizing',
-] as Category[];
-
-export const HOLDING_OPTIONS: Array<{ item: ItemKey; label: string; qty: number }> = [
-  { item: 'tools', label: 'A few tools', qty: 4 },
-  { item: 'kitchenware', label: 'Spare pots and knives', qty: 2 },
-  { item: 'instruments', label: 'An instrument you rarely play', qty: 1 },
-  { item: 'furniture', label: 'Furniture you could part with', qty: 2 },
-  { item: 'bedding', label: 'A spare bed', qty: 1 },
-  { item: 'lumber', label: 'Leftover lumber', qty: 3 },
-  { item: 'paint', label: 'Half-used paint', qty: 2 },
-  { item: 'supplies', label: 'Books and toys the kids outgrew', qty: 3 },
-  { item: 'plants', label: 'Plant starts', qty: 12 },
-];
-
-export type { Unit };

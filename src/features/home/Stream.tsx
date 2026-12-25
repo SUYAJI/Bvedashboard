@@ -85,7 +85,10 @@ export function Stream() {
             </span>
             <p>
               <span className={`hs-kind is-${post.kind}`}>{WORDS[post.kind].label}</span>
-              <Author who={post.who} /> · {post.where}
+              <span className="hs-from cc-parts">
+                <Author who={post.who} />
+                <span>{post.where}</span>
+              </span>
               <span className="hs-text">{post.text}</span>
             </p>
             <Answer post={post} />

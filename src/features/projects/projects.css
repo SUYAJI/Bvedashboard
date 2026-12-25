@@ -11,7 +11,7 @@
 .pj-street {
   display: flex;
   gap: 10px;
-  height: max(500px, calc(var(--screen) - 368px));
+  height: max(460px, calc(var(--screen) - 368px));
 }
 
 .pj-door {
@@ -160,7 +160,7 @@
 .pj-inside p {
   font-size: 0.9375rem;
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .pj-inside p:first-child {

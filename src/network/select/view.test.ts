@@ -177,10 +177,9 @@ describe('what the member does', () => {
     });
     const item = selectWaiting(said).find((w) => w.id.startsWith('asked-'))!;
     expect(item.lines[0]).toMatch(
-      /^I asked around for “Help translating a flyer into Spanish”\. It went You → /,
+      /^I asked around for “Help translating a flyer into Spanish”\. \S+ can help\.$/,
     );
-    expect(item.lines[1]).toContain('SynergyFuel');
-    expect(item.why).toContain('allowed(');
+    expect(item.why).toContain('Social DNA allows this between you.');
     const agreed = await step(said, item.yes.step);
     expect(selectWaiting(agreed).some((w) => w.id === item.id)).toBe(false);
     expect(selectView(agreed).fuel.synergy).toBeLessThan(48);
@@ -191,7 +190,7 @@ describe('what the member does', () => {
     const refused = selectView(await step(first, { type: 'ask', text: 'A massage' }));
     expect(refused.said.note).toContain('Social DNA asks for more trust');
     const nobody = selectView(await step(first, { type: 'ask', text: 'Help with zebra husbandry' }));
-    expect(nobody.said.note).toContain('nobody holds it yet');
+    expect(nobody.said.note).toContain('none of them can help yet');
     expect(nobody.fuel.synergy).toBe(48);
   }, 30_000);
 

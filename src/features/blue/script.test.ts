@@ -9,7 +9,7 @@ const VIEW = {
   member: { role: 'Storyteller' },
   pod: { name: 'Montavilla pod' },
   cycle: { day: 41, length: 90 },
-  ecosystem: { circulation: 13059, growth: -13, cooperation: 83, agreementsKept: 100 },
+  ecosystem: { circulation: 13059, growth: -13, agreements: 40, cooperation: 83, agreementsKept: 100 },
   week: [{ when: 'Each week', what: '3 hours at the kitchen' }],
   waiting: [{ id: 'a' }, { id: 'b' }],
   introductions: [{}],
@@ -52,13 +52,24 @@ describe('what Blue says', () => {
   });
 
   it('takes the role, the pod, the day and every figure from the view', () => {
-    expect(greeting(VIEW, 9).text).toContain(
-      'Good morning. You are a Storyteller in the Montavilla pod, and it is day 41 of 90',
+    expect(greeting(VIEW, 9, OPEN).text).toContain(
+      'Good morning. You are a Storyteller in the Montavilla pod, and it is day\u00a041\u00a0of\u00a090',
     );
     expect(reply('visualize', VIEW, OPEN).text).toContain('$13,059');
     expect(reply('visualize', VIEW, OPEN).text).toContain('down 13% on the week before');
     expect(reply('report', VIEW, OPEN).text).toContain('83% of agreements');
     expect(reply('week', VIEW, OPEN).text).toContain('One thing has your name on it, and 2 more are waiting');
+  });
+
+  it('adds nothing up before anybody has agreed anything', () => {
+    const first = { ...VIEW, ecosystem: { ...VIEW.ecosystem, agreements: 0, circulation: 0 } } as View;
+    expect(reply('visualize', first, OPEN).text).not.toContain('$0');
+    expect(reply('report', first, OPEN).text).not.toContain('0%');
+  });
+
+  it('opens on what is in front of the member, unless their schedule is closed to it', () => {
+    expect(greeting(VIEW, 9, OPEN).card).toBe('week');
+    expect(greeting(VIEW, 9, { ...OPEN, schedule: false }).card).toBeUndefined();
   });
 
   it('reports what came of a question it sent round the cohort', () => {

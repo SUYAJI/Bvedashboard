@@ -428,7 +428,7 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
       return {
         title: project.name,
         about:
-          'A place is an agent with its own key. Its crew’s commitments are shared in its own neighbourhood, and credits that reach it are on the cohort’s ledger.',
+          'A place is an agent with its own key. Its crew’s commitments are shared in its own neighborhood, and credits that reach it are on the cohort’s ledger.',
         roots: [
           ...moved.map(({ id: eventId }) => rootFor('event', eventId)),
           ...crew.map((c) => rootFor('commitment', c.id)),

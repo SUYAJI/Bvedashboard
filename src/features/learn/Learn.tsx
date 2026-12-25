@@ -92,9 +92,12 @@ export default function Learn() {
       <main className="ln-body" id="main-content">
         <OnPhoto className="ln-head">
           <h1>Learn it by doing it.</h1>
-          <p aria-live="polite">
-            Orchestrator Academy · {SERIES.length}&nbsp;series · {finished}&nbsp;of&nbsp;{PLAYABLE.length}{' '}
-            experiences done
+          <p className="cc-parts" aria-live="polite">
+            <span>Orchestrator Academy</span>
+            <span>{SERIES.length} series</span>
+            <span>
+              {finished} of {PLAYABLE.length} experiences done
+            </span>
           </p>
         </OnPhoto>
 
@@ -107,9 +110,14 @@ export default function Learn() {
             <div>
               <p className="ln-kind">
                 <i aria-hidden="true" />
-                <span>
-                  Live now · <Link to={liveSeriesPath}>{SHOW.series}</Link> · Season {SHOW.season}, episode{' '}
-                  {SHOW.episode}
+                <span className="cc-parts">
+                  <span>Live now</span>
+                  <span>
+                    <Link to={liveSeriesPath}>{SHOW.series}</Link>
+                  </span>
+                  <span>
+                    Season {SHOW.season}, episode {SHOW.episode}
+                  </span>
                 </span>
               </p>
               <h2 id="ln-live-title">{SHOW.title}</h2>

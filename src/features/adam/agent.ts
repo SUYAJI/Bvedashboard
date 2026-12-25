@@ -9,5 +9,5 @@ export const SOCIAL_DNA = {
 } as const;
 
 /** The four layers the boot sequence brings up, in order. */
-export const LAYERS = ['Agent', 'Perspective', 'Neighbourhood', 'Blue'] as const;
+export const LAYERS = ['Agent', 'Perspective', 'Neighborhood', 'Blue'] as const;
 export type Layer = (typeof LAYERS)[number];

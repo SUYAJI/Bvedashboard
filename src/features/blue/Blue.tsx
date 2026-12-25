@@ -91,7 +91,7 @@ export default function Blue() {
   // Blue greets the member once it can read the world, from the world as it was at that moment.
   const ready = view !== null;
   const hello = useMemo(
-    () => (view ? greeting(view, new Date().getHours()) : null),
+    () => (view ? greeting(view, new Date().getHours(), me.permits) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the greeting is said once
     [ready],
   );
@@ -131,10 +131,19 @@ export default function Blue() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- Blue answers from the world as it was when asked
   }, [pending, ready, me.permits]);
 
+  // The member's newest question is kept at the top of the log, so the answer is read from its start
+  // while it is written and its card comes in.
   useEffect(() => {
     const el = log.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length, typing, pending]);
+    if (!el) return;
+    const follow = () => {
+      const question = [...el.querySelectorAll<HTMLElement>('.is-you')].at(-1);
+      if (question) el.scrollTop = question.offsetTop;
+    };
+    const watch = new ResizeObserver(follow);
+    watch.observe(el.firstElementChild!);
+    return () => watch.disconnect();
+  }, []);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -164,7 +173,7 @@ export default function Blue() {
       <Ground soft />
       <TopBar tone="day" current={null} />
       <LiveBar tone="day" />
-      <main className="blue-page" id="main-content">
+      <main className={`blue-page${asked.length ? ' is-talking' : ''}`} id="main-content">
         <aside className="blue-side">
           <Orb
             state={pending || !view ? 'thinking' : typing ? 'speaking' : 'listening'}
@@ -176,12 +185,7 @@ export default function Blue() {
             <p className="blue-state" aria-live="polite">
               {pending || !view ? 'Reading your perspective' : typing ? 'Speaking' : 'Listening'}
             </p>
-            <p className="blue-reads">
-              {view
-                ? `${view.member.links.toLocaleString('en-US')} links, on your ${view.member.devices === 1 ? 'device' : `${view.member.devices} devices`}. `
-                : ''}
-              Blue reads what you open and nothing else.
-            </p>
+            <p className="blue-reads">Blue reads only what you leave open to it.</p>
             <p className="blue-under">
               <Under subject="me" about="your agent" />
             </p>

@@ -39,7 +39,7 @@ In September 2018, Michkael sent me a 13-page document of user stories and UX id
 - **Community Credits**, a time-bank record of contribution with a starting line of credit and a slow fade above a working buffer.
 - **The Cooperation Fund**, pooled dues allocated each month by a panel of seven members drawn by lot, with a reserve floor.
 - **The Storehouse economy**, with bulk buying, pooled stock, spoilage, and tools returned after building.
-- **Blue's explanations** : each claim is labeled as an observation, an assumption, a suggestion, or uncertain, and can be traced back to the world it describes.
+- **Under the surface** : any card opens the records, rules and credit movements behind it, and each signature is checked when it opens.
 
 Every number the model uses is listed with its reason in `src/sim/assumptions.ts`.
 
@@ -49,7 +49,7 @@ Every number the model uses is listed with its reason in `src/sim/assumptions.ts
 |---|---|
 | Resource exchange | Postings of needs and offers, proposals, and completed exchanges |
 | Matching by preferences and constraints | Five-factor scoring with visible reasons, limited by visibility and trust |
-| Blue's four jobs | Answers in `src/sim/blue.ts`, each with traceable evidence |
+| Blue's four jobs | Four roles in `src/network/ai.ts`, each reading only what the member leaves open |
 | Community projects | Stages, crews, readiness, production, condition, and running costs |
 | Storehouse Foundation | The Storehouse as pooled stock and a bulk buyer |
 | Local pods | Pods as a boundary for visibility and trust |

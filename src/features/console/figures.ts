@@ -1,5 +1,6 @@
 // What the cycle has come to by a given day, for the words beside the stage.
 import type { Page } from '../../show/live.ts';
+import { LENGTH } from './time.ts';
 
 export type ConsoleData = Page<'console'>;
 export type Week = ConsoleData['weeks'][number];
@@ -42,7 +43,8 @@ export function soFar(weeks: readonly Week[], day: number): SoFar {
   for (const week of weeks) {
     if (week.week > now.week) break;
     // The week being shown counts for as much of it as has gone by.
-    const part = week === now ? (((day - 1) % 7) + 1) / 7 : 1;
+    // The last week of the cycle is a day short.
+    const part = week === now ? (((day - 1) % 7) + 1) / Math.min(7, LENGTH - week.week * 7) : 1;
     hours += week.hours.reduce((sum, n) => sum + n, 0) * part;
     meals += week.meals * part;
     sent += week.granted.reduce((sum, grant) => sum + grant.dollars, 0);

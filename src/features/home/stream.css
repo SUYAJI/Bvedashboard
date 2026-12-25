@@ -79,6 +79,11 @@
   text-underline-offset: 3px;
 }
 
+.hs-from {
+  display: inline-flex;
+  vertical-align: top;
+}
+
 .hs-text {
   display: block;
   font: 500 1.0625rem/1.25 var(--cc-display);

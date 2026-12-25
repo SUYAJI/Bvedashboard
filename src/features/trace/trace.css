@@ -120,8 +120,8 @@
 }
 
 .tr-kind {
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.78);
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.88);
 }
 
 .tr-kind b {
@@ -139,8 +139,7 @@
   display: grid;
   gap: 4px;
   margin: 10px 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
+  font: 400 0.875rem/1.45 var(--cc-text);
 }
 
 .tr-said dl div {
@@ -150,7 +149,7 @@
 }
 
 .tr-said dt {
-  color: rgb(255 255 255 / 0.68);
+  color: rgb(255 255 255 / 0.76);
 }
 
 .tr-said dd {
@@ -159,11 +158,10 @@
 
 .tr-proof {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 4px;
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.78);
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.88);
 }
 
 .tr-proof i {

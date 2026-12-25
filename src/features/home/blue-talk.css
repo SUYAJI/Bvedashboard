@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 520px;
+  min-height: var(--first);
   border-radius: 44px;
   padding: 96px 36px 34px;
 }
@@ -36,8 +36,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 36px;
   font-weight: 600;
   color: #3a3c44;
+}
+
+.hb-topic .cc-under {
+  margin-left: auto;
+  color: var(--cc-ink);
 }
 
 .hb-you {
@@ -52,7 +58,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-height: 7.5rem;
+  min-height: 6.5rem;
 }
 
 .hb-lines p {
@@ -82,9 +88,8 @@
 }
 
 .hb-flow {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
+  display: flex;
+  gap: 5px;
   margin-top: auto;
   font-size: 0.75rem;
   color: #3a3c44;
@@ -93,8 +98,8 @@
 .hb-flow li {
   padding-top: 8px;
   border-top: 3px solid rgb(21 22 28 / 0.14);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* As wide as its name, and an equal share of what is left over. */
+  flex: 1 1 auto;
   transition: border-color 0.5s ease;
 }
 

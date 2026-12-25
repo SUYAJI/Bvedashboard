@@ -35,6 +35,16 @@
   color: var(--bk-ink);
 }
 
+.bk.is-brief h2 {
+  margin-top: 0;
+  font-size: 1.125rem;
+}
+
+.bk.is-brief .bk-bar {
+  height: 6px;
+  margin-top: 10px;
+}
+
 .bk-bar {
   height: 10px;
   margin-top: 14px;

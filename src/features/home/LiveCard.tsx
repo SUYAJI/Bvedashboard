@@ -28,8 +28,11 @@ export function LiveCard() {
       </LivePlayer>
       <div className="hl-bar cc-glass">
         <div>
-          <p>
-            {SHOW.series} · Season {SHOW.season}, episode {SHOW.episode}
+          <p className="cc-parts">
+            <span>{SHOW.series}</span>
+            <span>
+              Season {SHOW.season}, episode {SHOW.episode}
+            </span>
           </p>
           <h2 id="hl-title">{SHOW.title}</h2>
         </div>

@@ -11,7 +11,7 @@ import { pass } from '../../show/asides.ts';
 import { peek, take, useLive, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
 import { Under } from '../trace/Under.tsx';
-import { changeOf } from '../blue/script.ts';
+import { changeOf, early } from '../blue/script.ts';
 import type { Beat, Talk, TalkVars } from '../../lib/talk.ts';
 import './blue-talk.css';
 
@@ -36,8 +36,11 @@ function itemVars(item: Item | undefined, count: number): TalkVars {
 }
 
 /** What Blue has noticed, in the engine's figures. */
-function worldVars({ ecosystem, member, pod, fits, said }: View): TalkVars {
+function worldVars(view: View): TalkVars {
+  const { ecosystem, member, pod, fits, said } = view;
   return {
+    early: early(view),
+    starting: `${ecosystem.building} places are being built, and ${ecosystem.needs} people are asking for something.`,
     role: member.role,
     circulation: money(ecosystem.circulation),
     change: changeOf(ecosystem.growth),
@@ -164,9 +167,9 @@ export function BlueTalk() {
         </Link>
       </header>
 
-      {item && (
+      {view && (
         <p className="hb-topic">
-          {item.who && (
+          {item?.who && (
             <span
               className="cc-face is-small"
               aria-hidden="true"
@@ -175,7 +178,12 @@ export function BlueTalk() {
               {initials(item.who.name)}
             </span>
           )}
-          {item.title}
+          {item?.title}
+          <Under
+            subject={item?.trace ?? (heard ? view.said.noteTrace : null) ?? 'me'}
+            about={item?.title ?? (heard && view.said.noteTrace ? 'what you asked' : 'your agent')}
+            compact
+          />
         </p>
       )}
 
@@ -200,15 +208,6 @@ export function BlueTalk() {
             </li>
           ))}
         </ol>
-      )}
-
-      {view && (
-        <p className="hb-under">
-          <Under
-            subject={item?.trace ?? (heard ? view.said.noteTrace : null) ?? 'me'}
-            about={item?.title ?? (heard && view.said.noteTrace ? 'what you asked' : 'your agent')}
-          />
-        </p>
       )}
 
       {turn && !speaking && !busy && choices.length > 0 && (

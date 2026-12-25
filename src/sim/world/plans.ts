@@ -1,7 +1,7 @@
 // Schematic floor plans for places. Coordinates are on a 100 x 64 sheet.
 // Zone ids match the `zone` fields on project requirements and phases.
 
-export type ZoneKind = 'room' | 'station' | 'outdoor' | 'storage' | 'hall' | 'water';
+type ZoneKind = 'room' | 'station' | 'outdoor' | 'storage' | 'hall' | 'water';
 
 export interface PlanZone {
   id: string;

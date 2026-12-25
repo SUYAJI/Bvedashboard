@@ -23,7 +23,7 @@ export function bal(w: World, cat: AccountCategory, id: Id): number {
 }
 
 /** Accounts allowed to go below zero, and how far. */
-export function floorOf(w: World, cat: AccountCategory, id: Id): number {
+function floorOf(w: World, cat: AccountCategory, id: Id): number {
   if (id === EXT || id === COMMONS) return -Infinity;
   if (cat === 'credits' && w.people.some((p) => p.id === id)) return -creditLineOf(w, id);
   return 0;

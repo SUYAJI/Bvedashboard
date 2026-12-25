@@ -14,7 +14,6 @@ import {
   outcomeOf,
   draftTotal,
 } from '../src/sim/fund.ts';
-import { scenarioWorld } from '../src/sim/scenarios.ts';
 import { runFuture, explain } from '../src/sim/futures.ts';
 import { harvestFactor } from '../src/sim/calendar.ts';
 import { cashOf, runway } from '../src/sim/economy.ts';
@@ -28,6 +27,8 @@ const ok = (cond: unknown, msg: string) => {
 };
 const run = (w: World, actions: Action[]) => actions.reduce((x, a) => applyAction(x, a), w);
 const week: Action = { type: 'advance-week' };
+/** The end of November: a third of October's harvest, and more places asking than the fund can pay for. */
+const winter = () => run(generateWorld(2018), Array<Action>(8).fill(week));
 const t0 = performance.now();
 
 function audit(w: World): string | null {
@@ -177,7 +178,7 @@ ok(issuedOverHours === 0, 'credits issued each week never exceed hours actually 
   const s = support(w, r, pd, pd, spendable);
   ok(s.panel + s.player === s.voters, 'every voting member supports exactly one draft');
   // The panel is a sample: the draft that serves the whole membership should win against it, and doing nothing should not.
-  const sw = scenarioWorld('winter-round')!;
+  const sw = winter();
   const sr = currentRound(sw)!;
   const sf = fundAvailable(sw);
   const spd = panelDraft(sw, sr, sf.spendable);

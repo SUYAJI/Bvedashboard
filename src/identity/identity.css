@@ -14,11 +14,25 @@
   --cc-hairline: rgb(255 255 255 / 0.2);
   --cc-display: 'Brandon Grotesque', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --cc-text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  /* The height of the window in the page's own pixels, which are larger on a large screen. */
+  --screen: 100dvh;
   font-family: var(--cc-text);
   font-size: 1rem;
   line-height: 1.45;
   color: #ffffff;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 1800px) {
+  .cc {
+    --screen: calc(100dvh / 1.25);
+  }
+}
+
+@media (min-width: 2300px) {
+  .cc {
+    --screen: calc(100dvh / 1.6);
+  }
 }
 
 .cc :where(h1, h2, h3, p, ol, ul, dl, dd, figure) {
@@ -42,6 +56,25 @@
   outline: 3px solid var(--cc-sky);
   outline-offset: 2px;
   border-radius: 999px;
+}
+
+/* Facts in a row with a dot between them. At the start of a line the dot is cut off. */
+.cc-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -0.9em;
+  clip-path: inset(-6px -6px -6px 0.6em);
+}
+
+.cc-parts > * {
+  position: relative;
+  padding-left: 0.9em;
+}
+
+.cc-parts > *::before {
+  content: '·' / '';
+  position: absolute;
+  left: 0.3em;
 }
 
 .cc-sr {
@@ -410,11 +443,12 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.28em;
   font-weight: 600;
 }
 
 .cc-live-now i {
+  margin-right: 4px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -450,9 +484,20 @@
   }
 }
 
+.cc-live-title {
+  display: none;
+}
+
+/* A line of speech does not fit here, so the bar says what is on. */
 @media (max-width: 560px) {
-  .cc-live-now span {
+  .cc-live-now span,
+  .cc-live-said {
     display: none;
+  }
+
+  .cc-live-title {
+    display: block;
+    flex: 1;
   }
 }
 

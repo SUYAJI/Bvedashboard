@@ -34,11 +34,7 @@ export function selectConsole(engine: Engine, without: readonly Part[]) {
     length: CYCLE_LENGTH,
     pods: world.pods.map((pod) => ({
       id: pod.id,
-      /** What people call it: "Old Town / Downtown" is Downtown. */
-      hood: world.neighborhoods
-        .find((n) => n.id === pod.neighborhoodId)!
-        .name.split(' / ')
-        .at(-1)!,
+      hood: world.neighborhoods.find((n) => n.id === pod.neighborhoodId)!.name,
       steward: pod.stewardId ?? null,
     })),
     people: world.people.map((person) => ({

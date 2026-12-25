@@ -6,7 +6,7 @@ export { ECONOMIC_IDENTITIES, type EconomicIdentity };
 
 /** What each identity does in a community, in one line. */
 export const IDENTITY_LINE: Record<EconomicIdentity, string> = {
-  Helper: 'Shows up where a neighbour needs a hand.',
+  Helper: 'Shows up where a neighbor needs a hand.',
   Builder: 'Turns a plan into something that stands.',
   Connector: 'Knows who should meet whom.',
   Creator: 'Makes the thing nobody had asked for yet.',
@@ -21,7 +21,7 @@ interface Question {
 
 export const QUESTIONS: Question[] = [
   {
-    ask: 'A neighbour’s fence came down in the storm. You…',
+    ask: 'A neighbor’s fence came down in the storm. You…',
     answers: {
       Helper: 'Go over with gloves that afternoon.',
       Builder: 'Work out how to rebuild it so it lasts.',

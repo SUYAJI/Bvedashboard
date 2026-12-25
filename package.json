@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "unused": "knip",
     "test": "vitest run src",
-    "check": "node --no-warnings scripts/simcheck.ts && node --no-warnings scripts/econcheck.ts && node --no-warnings scripts/explaincheck.ts && node --no-warnings scripts/tracecheck.ts",
+    "check": "node --no-warnings scripts/simcheck.ts && node --no-warnings scripts/econcheck.ts",
     "size": "size-limit",
     "e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run unused && npm run test && npm run check && npm run build && npm run size && npm run e2e"

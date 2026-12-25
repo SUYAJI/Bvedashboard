@@ -47,6 +47,12 @@
   font-weight: 600;
 }
 
+@media (max-width: 480px) {
+  .hu h2 {
+    flex-basis: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hu {
     animation: hm-settle 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) 0.67s backwards;

@@ -22,6 +22,10 @@ export interface Ecosystem {
   agreementsKept: number;
   /** Value circulated in each week of the cycle so far. */
   weekly: number[];
+  agreements: number;
+  building: number;
+  offers: number;
+  needs: number;
 }
 
 const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
@@ -48,6 +52,11 @@ export function selectEcosystem(engine: Engine): Ecosystem {
     inStep: syncOn({ ...cohort, members: people }, today).peers,
     circulation: Math.round(moved.totalValue),
     growth: before > 0 ? Math.round(((last - before) / before) * 100) : 0,
+    agreements: world.agreements.length,
+    /** Places still being built, and what people are offering and asking for now. */
+    building: world.projects.filter((p) => p.stage === 'building').length,
+    offers: world.postings.filter((p) => p.kind === 'offer' && p.status === 'open').length,
+    needs: world.postings.filter((p) => p.kind === 'need' && p.status === 'open').length,
     cooperation: percent(between.length, world.agreements.length),
     agreementsKept: percent(due.filter((a) => a.status === 'completed').length, due.length),
     weekly,

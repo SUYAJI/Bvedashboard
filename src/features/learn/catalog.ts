@@ -211,7 +211,7 @@ export const SERIES: Series[] = [
     roles: ['Developer', 'Designer', 'Builder'],
     about: ['tech', 'data', 'web', 'finance'],
     connects: [
-      { to: 'CEDC', line: 'Community Credits are the currency this series takes apart.' },
+      { to: 'CEDC', line: 'This series takes Community Credits apart.' },
       { to: 'Resource Tree', line: 'Every DDAT you own is a token of the kind it describes.' },
       { to: 'Marketplace', line: 'Prices there are in credits, not dollars.' },
     ],

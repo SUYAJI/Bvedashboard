@@ -99,7 +99,13 @@ export function readWeek(world: World): Week {
     if (kind === 'time' && giver !== undefined) hours[giver] += entry.amount;
     const [from, to] = [pod.get(entry.fromId), pod.get(entry.toId)];
     if (from === undefined || to === undefined) continue;
-    moves.push({ day: dayOf(week, entry.id), from, to, kind, worth: Math.round(entry.estValue) });
+    moves.push({
+      day: Math.min(CYCLE_LENGTH, dayOf(week, entry.id)),
+      from,
+      to,
+      kind,
+      worth: Math.round(entry.estValue),
+    });
   }
   const now = world.history.at(-1)!;
   const decided = world.fund.rounds.find((r) => r.status === 'decided' && r.decidesWeek === week);

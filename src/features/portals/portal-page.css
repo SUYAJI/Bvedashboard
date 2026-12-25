@@ -1,7 +1,5 @@
 /* What the portals have in common: the frame, the name laid on the photograph, and the panel. */
 .po {
-  /* The height of the window in the page's own pixels, which are larger on a large screen. */
-  --screen: 100dvh;
   position: relative;
   isolation: isolate;
   min-height: 100dvh;
@@ -75,10 +73,6 @@
 }
 
 @media (min-width: 1800px) {
-  .po {
-    --screen: calc(100dvh / 1.25);
-  }
-
   .po > .cc-top,
   .po > .cc-live,
   .po-body {
@@ -87,10 +81,6 @@
 }
 
 @media (min-width: 2300px) {
-  .po {
-    --screen: calc(100dvh / 1.6);
-  }
-
   .po > .cc-top,
   .po > .cc-live,
   .po-body {
