@@ -133,7 +133,10 @@ export function BlueTalk() {
     });
   };
 
-  const lines = beat?.lines.filter(Boolean) ?? [];
+  // A day can pass while Blue waits for an answer, so what it brought is worded as of today.
+  const today = view?.waiting.find(({ id }) => id === turn?.item?.id);
+  const asOfToday = (line: string) => today?.lines[turn?.item?.lines.indexOf(line) ?? -1] ?? line;
+  const lines = beat?.lines.filter(Boolean).map(asOfToday) ?? [];
   const choices = beat?.choices ?? [];
   const item = turn?.item ?? null;
   const heard = beat?.tags.beat === 'heard';
@@ -193,7 +196,7 @@ export function BlueTalk() {
         {failed && <p>This browser could not start the network, so there is nothing for me to read here.</p>}
         {signing && <p className="hb-signing">Signing…</p>}
         {lines.slice(0, shown).map((line, i) => (
-          <p key={`${line}-${i}`}>{line}</p>
+          <p key={i}>{line}</p>
         ))}
       </div>
 
