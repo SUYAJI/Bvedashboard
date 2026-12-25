@@ -5,6 +5,7 @@ import { livePath } from '../features/learn/live.ts';
 import { playPath, type PlayId } from '../features/play/catalog.ts';
 import { TraceHost } from '../features/trace/TraceHost.tsx';
 import { BootGate } from '../show/BootGate.tsx';
+import { Caught } from './Caught.tsx';
 import { OtherScreens } from './OtherScreens.tsx';
 import {
   Blue,
@@ -42,45 +43,48 @@ function Moved({ to }: { to: string }) {
 }
 
 export function AppRoutes() {
+  const { pathname } = useLocation();
   return (
-    <Suspense fallback={null}>
-      <Routes>
-        <Route
-          index
-          element={
-            <BootGate>
-              <Home />
-            </BootGate>
-          }
-        />
-        <Route path="learn" element={<Learn />} />
-        <Route path="learn/play" element={<Play />} />
-        <Route path="learn/play/:id" element={<PlayRoute />} />
-        <Route path="learn/:series" element={<SeriesPage />} />
-        <Route path="learn/:series/:episode" element={<EpisodeRoute />} />
-        {/* The addresses these screens had before Learn. */}
-        <Route path="academy" element={<Moved to="/learn" />} />
-        {Object.entries(MOVED).map(([lesson, id]) => (
-          <Route key={lesson} path={`academy/${lesson}`} element={<Moved to={playPath(id)} />} />
-        ))}
-        <Route path="academy/*" element={<Moved to="/learn/play" />} />
-        <Route path="studio" element={<Moved to={livePath} />} />
-        <Route path="connections" element={<Connections />} />
-        <Route path="people/:id" element={<Person />} />
-        <Route path="networks" element={<Networks />} />
-        <Route path="create" element={<Creator />} />
-        <Route path="resources" element={<Resources />} />
-        <Route path="projects" element={<Projects />} />
-        <Route path="projects/:id" element={<Project />} />
-        <Route path="market" element={<Market />} />
-        <Route path="focus" element={<Focus />} />
-        <Route path="console/*" element={<Console />} />
-        <Route path="blue" element={<Blue />} />
-        <Route path="me" element={<Me />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <TraceHost />
-      <OtherScreens />
-    </Suspense>
+    <Caught at={pathname}>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route
+            index
+            element={
+              <BootGate>
+                <Home />
+              </BootGate>
+            }
+          />
+          <Route path="learn" element={<Learn />} />
+          <Route path="learn/play" element={<Play />} />
+          <Route path="learn/play/:id" element={<PlayRoute />} />
+          <Route path="learn/:series" element={<SeriesPage />} />
+          <Route path="learn/:series/:episode" element={<EpisodeRoute />} />
+          {/* The addresses these screens had before Learn. */}
+          <Route path="academy" element={<Moved to="/learn" />} />
+          {Object.entries(MOVED).map(([lesson, id]) => (
+            <Route key={lesson} path={`academy/${lesson}`} element={<Moved to={playPath(id)} />} />
+          ))}
+          <Route path="academy/*" element={<Moved to="/learn/play" />} />
+          <Route path="studio" element={<Moved to={livePath} />} />
+          <Route path="connections" element={<Connections />} />
+          <Route path="people/:id" element={<Person />} />
+          <Route path="networks" element={<Networks />} />
+          <Route path="create" element={<Creator />} />
+          <Route path="resources" element={<Resources />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<Project />} />
+          <Route path="market" element={<Market />} />
+          <Route path="focus" element={<Focus />} />
+          <Route path="console/*" element={<Console />} />
+          <Route path="blue" element={<Blue />} />
+          <Route path="me" element={<Me />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <TraceHost />
+        <OtherScreens />
+      </Suspense>
+    </Caught>
   );
 }

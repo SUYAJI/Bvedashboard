@@ -49,7 +49,7 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 
 The app is organised by feature. Each area is its own chunk with its styles beside it. The first screen loads alone, and the others are fetched once the browser is idle, so moving between them does not wait on the network.
 
-- `src/app` : the routes and the page defaults
+- `src/app` : the routes, the page defaults, and what is shown in place of a screen that fails
 - `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
 - `src/features/boot` : the boot sequence, and the three questions a new member is asked at the end of it : what do you have, what do you want, what is your project
 - `src/features/me` : Blueprint DNA, the member's own page. Six modules read from what the member holds, the Economic Identity Test, their branch of the Resource Tree, and who may see each part

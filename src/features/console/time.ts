@@ -25,8 +25,9 @@ function run() {
   cancelAnimationFrame(frame);
   let last = performance.now();
   const tick = (now: number) => {
-    // A tab that was away does not jump ahead.
-    day = Math.min(LENGTH, day + (Math.min(100, now - last) / 1000 / SECONDS) * (LENGTH - 1));
+    // A tab that was away does not jump ahead, and a first frame stamped before `last` does not go back.
+    const gone = Math.max(0, Math.min(100, now - last));
+    day = Math.min(LENGTH, day + (gone / 1000 / SECONDS) * (LENGTH - 1));
     last = now;
     if (day >= LENGTH) playing = false;
     tell();
