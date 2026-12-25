@@ -19,7 +19,7 @@ interface PortalPageProps {
 }
 
 export function PortalPage({ portal, title, tone = 'day', className, ground, children }: PortalPageProps) {
-  const { label, ground: photo } = portalOf(portal);
+  const { label, lens, ground: photo } = portalOf(portal);
   const name = title ?? label;
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function PortalPage({ portal, title, tone = 'day', className, ground, chi
 
   return (
     <div className={`cc cc-${tone} po ${className}`}>
-      {ground ?? <Ground src={photo} />}
+      {ground ?? <Ground src={photo} first={lens} />}
       <TopBar tone={tone} current="portals" />
       <LiveBar tone={tone} />
       <main className="po-body" id="main-content">

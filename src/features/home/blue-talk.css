@@ -59,7 +59,7 @@
   font-size: 1.0625rem;
   line-height: 1.42;
   color: #3a3c44;
-  text-wrap: pretty;
+  text-wrap: balance;
   animation: hb-in 0.5s ease both;
 }
 

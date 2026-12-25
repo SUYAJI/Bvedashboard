@@ -1,7 +1,9 @@
 /* The tray of portals that opens over any screen. */
+/* It is part of the top bar, and so is already drawn larger with it on a large screen. */
 .pt-panel {
+  --screen: 100dvh;
   width: min(1060px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(var(--screen) - 32px);
   margin: 100px auto auto;
   padding: 38px 34px 34px;
   overflow-y: auto;
@@ -64,13 +66,13 @@
 
 @media (min-width: 1800px) {
   .pt-panel {
-    zoom: 1.25;
+    --screen: calc(100dvh / 1.25);
   }
 }
 
 @media (min-width: 2300px) {
   .pt-panel {
-    zoom: 1.6;
+    --screen: calc(100dvh / 1.6);
   }
 }
 

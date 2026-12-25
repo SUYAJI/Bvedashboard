@@ -65,6 +65,11 @@ test('the portals panel is accessible, can be read, and closes from the keyboard
   const panel = page.getByRole('dialog', { name: 'Portals' });
   await expect(panel.getByRole('link')).toHaveCount(8);
   await page.waitForTimeout(700);
+  const box = (await panel.boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.x, 'inside the window on the left').toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, 'and on the right').toBeLessThanOrEqual(width);
+  expect(box.y + box.height, 'and at the bottom').toBeLessThanOrEqual(height);
   expect(await unreadable(page)).toEqual([]);
   expect(await inaccessible(page, 'dialog')).toEqual([]);
   await page.keyboard.press('Escape');
@@ -203,6 +208,22 @@ test('Focus: one thing at a time, and a yes stands on its day', async ({ page })
   await page.getByLabel('What are you working toward this cycle?').fill('A garden for the block');
   await button(page, 'Set it').click();
   await expect(page.getByRole('region', { name: 'Working toward' })).toContainText('A garden for the block');
+});
+
+test('a photograph that is slow to come is stood in for by the picture in its lens', async ({ page }) => {
+  let send = () => {};
+  const sent = new Promise<void>((resolve) => (send = resolve));
+  await page.route(/connections-(?!lens)[^/]*\.webp$/, async (route) => {
+    await sent;
+    await route.continue();
+  });
+  await page.goto('/connections?hold', { waitUntil: 'commit' });
+  await ready(page);
+  await expect(page.locator('.cc-ground .is-first')).toBeVisible();
+  await expect(page.locator('.cc-ground .is-late')).toHaveCount(1);
+  send();
+  await expect(page.locator('.cc-ground .is-late')).toHaveCount(0);
+  expect(await unreadable(page)).toEqual([]);
 });
 
 test('with less motion, a lens is a plain link', async ({ page }) => {

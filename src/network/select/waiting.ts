@@ -171,8 +171,8 @@ export function selectWaiting(
       who: from,
       lines: invited
         ? [
-            `${from.first} is asking you to give ${hours(amount)} a week to ${project.name}. They need: ${req.label.toLowerCase()}.`,
-            `You have ${hours(free)} a week free. Each hour you work earns ${A.creditPerHour} credits.`,
+            `${from.first} is asking you to give ${hours(amount)} a week to ${project.name}.`,
+            `They need: ${req.label.toLowerCase()}. You have ${hours(free)} a week free, and each one you work earns ${A.creditPerHour} credits.`,
           ]
         : [proposal.reason],
       flow: 'Request',

@@ -317,6 +317,22 @@
   object-position: 50% 40%;
 }
 
+/* A photograph that was not here yet comes up over a softened small picture of the same place. */
+@media (prefers-reduced-motion: no-preference) {
+  .cc-ground img {
+    transition: opacity 0.7s ease;
+  }
+}
+
+.cc-ground img.is-late {
+  opacity: 0;
+}
+
+.cc-ground img.is-first {
+  filter: blur(26px);
+  transform: scale(1.12);
+}
+
 /* Softened, for screens where the photograph should sit further back. */
 .cc-ground.is-soft img {
   filter: blur(18px) saturate(1.1);

@@ -90,6 +90,7 @@
 }
 
 .hl-bar p {
+  text-wrap: balance;
   font-size: 0.9375rem;
   color: var(--cc-soft);
 }

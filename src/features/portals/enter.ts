@@ -3,6 +3,7 @@
 // simply arrive.
 import type { MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { fetched } from '../../identity/photograph.ts';
 import { nextArrival } from './arrival.ts';
 import type { Portal } from './portals.ts';
 import { portalScreens } from './screens.ts';
@@ -13,12 +14,9 @@ const PATIENCE = 1200;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function seen(photograph: string | undefined) {
-  if (!photograph) return;
-  const image = new Image();
-  image.src = photograph;
-  await image.decode().catch(() => undefined);
-}
+/** Fetch what is behind a lens. Called as soon as somebody reaches for one, and again as it opens. */
+export const approach = (portal: Portal) =>
+  Promise.allSettled([portalScreens[portal.id](), portal.ground && fetched(portal.ground)]);
 
 /** Where the lens is, how wide it is, and how far it has to grow to reach the furthest corner. */
 function measure(lens: Element) {
@@ -47,10 +45,7 @@ export function useEnter() {
     const { dataset } = document.documentElement;
     if ('entering' in dataset) return;
     dataset.entering = '';
-    void Promise.race([
-      Promise.allSettled([portalScreens[portal.id](), seen(portal.ground)]),
-      pause(PATIENCE),
-    ]).then(async () => {
+    void Promise.race([approach(portal), pause(PATIENCE)]).then(async () => {
       measure(lens);
       const opening = document.startViewTransition(async () => {
         const there = nextArrival();

@@ -28,7 +28,10 @@
   padding: 0 24px;
 }
 
+/* Over the veil of the greeting beside it. */
 .hm-lenses {
+  position: relative;
+  z-index: 1;
   --lens: 84px;
   display: flex;
   justify-content: space-between;

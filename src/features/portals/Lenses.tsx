@@ -2,7 +2,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useView } from '../../show/live.ts';
-import { useEnter } from './enter.ts';
+import { approach, useEnter } from './enter.ts';
 import { Lens } from './Lens.tsx';
 import { PORTALS } from './portals.ts';
 
@@ -31,7 +31,12 @@ export function Lenses({ lines = false, className }: { lines?: boolean; classNam
     >
       {PORTALS.map((portal) => (
         <li key={portal.id}>
-          <Link to={portal.to} onClick={(e) => enter(e, portal)}>
+          <Link
+            to={portal.to}
+            onPointerEnter={() => void approach(portal)}
+            onFocus={() => void approach(portal)}
+            onClick={(e) => enter(e, portal)}
+          >
             <Lens src={portal.lens} />
             <span>
               <b>{portal.label}</b>

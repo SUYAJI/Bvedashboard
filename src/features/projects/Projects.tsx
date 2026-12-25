@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { OnPhoto } from '../../identity/OnPhoto.tsx';
+import { fetched } from '../../identity/photograph.ts';
 import { usePage, type Page } from '../../show/live.ts';
 import { Face } from '../../ui/Face.tsx';
 import { PortalPage } from '../portals/PortalPage.tsx';
@@ -23,7 +24,7 @@ interface DoorProps {
 }
 
 function Door({ place, open, onOpen }: DoorProps) {
-  const { tall } = photosOf(place.id);
+  const { tall, wide } = photosOf(place.id);
   const more = `pj-${place.id}`;
   return (
     <li
@@ -53,7 +54,12 @@ function Door({ place, open, onOpen }: DoorProps) {
           </span>
           <span>{place.open > 0 ? `${place.open} hours a week still open` : 'Every seat is taken'}</span>
         </div>
-        <Link className="cc-pill is-action" to={`/projects/${place.id}`} aria-label={`Go in: ${place.name}`}>
+        <Link
+          className="cc-pill is-action"
+          to={`/projects/${place.id}`}
+          aria-label={`Go in: ${place.name}`}
+          onPointerEnter={() => void fetched(wide)}
+        >
           Go in
         </Link>
       </div>
