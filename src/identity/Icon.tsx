@@ -27,6 +27,13 @@ const ICONS = {
       <circle cx="16.5" cy="16.5" r="3.75" />
     </>
   ),
+  // A world and the path of something round it.
+  console: (
+    <>
+      <circle cx="12" cy="12" r="4.25" />
+      <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-26 12 12)" />
+    </>
+  ),
   plus: <path d="M12 5.5v13M5.5 12h13" />,
   minus: <path d="M5.5 12h13" />,
   listen: (

@@ -31,6 +31,13 @@ const SCREENS = [
   { path: '/market?hold', title: /^Marketplace/, heading: 'Marketplace' },
   { path: '/focus?hold', title: /^Focus/, heading: /./ },
   { path: '/blue', title: /Blue/, heading: 'Blue' },
+  { path: '/console?hold', title: /^Overview · Console/, heading: 'Restore the Village' },
+  { path: '/console/layers?hold', title: /^Layers · Console/, heading: 'Layers' },
+  { path: '/console/communities?hold', title: /^Communities · Console/, heading: 'Communities' },
+  { path: '/console/economics?hold', title: /^Economics · Console/, heading: 'Economics' },
+  { path: '/console/academy?hold', title: /^Academy · Console/, heading: 'Orchestrator Academy' },
+  { path: '/console/analytics?hold', title: /^Analytics · Console/, heading: 'Analytics' },
+  { path: '/console/settings?hold', title: /^Settings · Console/, heading: 'Settings' },
   { path: '/me?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
   { path: '/learn/play?hold', title: /^Ecosystem Simulator/, heading: 'Ecosystem Simulator' },
   {

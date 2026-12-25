@@ -1,5 +1,6 @@
 // The bar across the top of every area on the new identity: the mark, where you can go, the
-// member's own Blueprint and their credit balance. Portals opens all eight over the screen.
+// member's own Blueprint and their credit balance. Portals opens all eight over the screen, and the
+// console shows the whole system.
 import { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { arrived } from '../features/portals/arrival.ts';
@@ -14,7 +15,7 @@ const AREAS: Array<{ id: 'home' | 'learn'; label: string; to: string; icon: Icon
   { id: 'learn', label: 'Learn', to: '/learn', icon: 'learn' },
 ];
 
-type Area = 'home' | 'learn' | 'portals' | 'me';
+type Area = 'home' | 'learn' | 'portals' | 'console' | 'me';
 
 const PortalsPanel = lazy(() => import('../features/portals/PortalsPanel.tsx'));
 
@@ -51,6 +52,14 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area
           <Icon name="portals" />
           Portals
         </button>
+        <Link
+          className={`cc-pill ${current === 'console' ? 'is-on' : 'is-bare'}`}
+          to="/console"
+          aria-current={current === 'console' ? 'true' : undefined}
+        >
+          <Icon name="console" />
+          Console
+        </Link>
       </nav>
       <div className="cc-top-you">
         <Link

@@ -9,6 +9,7 @@ import { OtherScreens } from './OtherScreens.tsx';
 import {
   Blue,
   Connections,
+  Console,
   Creator,
   EpisodeRoute,
   Focus,
@@ -73,6 +74,7 @@ export function AppRoutes() {
         <Route path="projects/:id" element={<Project />} />
         <Route path="market" element={<Market />} />
         <Route path="focus" element={<Focus />} />
+        <Route path="console/*" element={<Console />} />
         <Route path="blue" element={<Blue />} />
         <Route path="me" element={<Me />} />
         <Route path="*" element={<Navigate to="/" replace />} />

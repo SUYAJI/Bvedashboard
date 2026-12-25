@@ -1,7 +1,9 @@
-// The portals, each read from the engine only while somebody is looking at it. The view every screen
-// shares stays small, and a portal's own reading comes with it.
+// The portals and the console, each read from the engine only while somebody is looking at it. The
+// view every screen shares stays small, and a page's own reading comes with it.
 import type { Engine } from '../engine.ts';
+import type { Part } from '../forecast.ts';
 import { selectConnections } from './connections.ts';
+import { selectConsole } from './console.ts';
 import { selectCreator, type CreatorDraft } from './creator.ts';
 import { selectFocus } from './focus.ts';
 import { selectMarket } from './market.ts';
@@ -21,6 +23,7 @@ interface Asks {
   project: { id: string };
   market: object;
   focus: object;
+  console: { without: Part[] };
 }
 
 const PAGES = {
@@ -33,6 +36,7 @@ const PAGES = {
   project: (engine: Engine, { id }: Asks['project']) => selectProject(engine, id),
   market: selectMarket,
   focus: selectFocus,
+  console: (engine: Engine, { without }: Asks['console']) => selectConsole(engine, without),
 };
 
 export type PageName = keyof Asks;

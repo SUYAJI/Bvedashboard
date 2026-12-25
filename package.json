@@ -23,6 +23,7 @@
     "graphology-shortest-path": "^2.1.0",
     "graphology-types": "^0.24.8",
     "inkjs": "^2.4.1",
+    "ogl": "^1.0.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.5",

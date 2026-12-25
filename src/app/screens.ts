@@ -13,6 +13,7 @@ const load = {
   experience: () => import('../features/play/PlayRoute.tsx'),
   blue: () => import('../features/blue/Blue.tsx'),
   me: () => import('../features/me/Me.tsx'),
+  console: () => import('../features/console/Console.tsx'),
 };
 
 export const Home = lazy(load.home);
@@ -23,6 +24,7 @@ export const Play = lazy(load.play);
 export const PlayRoute = lazy(load.experience);
 export const Blue = lazy(load.blue);
 export const Me = lazy(load.me);
+export const Console = lazy(load.console);
 export const Connections = lazy(load.connections);
 export const Person = lazy(load.person);
 export const Networks = lazy(load.networks);

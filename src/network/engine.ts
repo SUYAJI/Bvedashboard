@@ -8,6 +8,7 @@ import { MEMBER_NEIGHBORHOOD } from '../sim/world/roster.ts';
 import { CYCLE_LENGTH, dayOf, START_DAY, weekOf } from './cycle.ts';
 import { rootFor } from './draft.ts';
 import type { Book } from './fuel.ts';
+import { cycleWithout, readWeek, type Part, type Week } from './forecast.ts';
 import { settleDay } from './holo.ts';
 import { keyringFor } from './keys.ts';
 import { extend, recordsOf, type Network } from './network.ts';
@@ -52,6 +53,8 @@ export interface Engine {
   synergy: Synergy;
   /** What each member owes or is owed for hosting, in HoloFuel. */
   hosting: Book;
+  /** The weeks of the cycle that have gone by, as each one closed. */
+  gone: Week[];
 }
 
 /** The member joins their pod. Everything after that is theirs to do. */
@@ -79,7 +82,7 @@ export async function startEngine(seed = DEFAULT_SEED): Promise<Engine> {
   const network = await extend(cohort, world, START_DAY, keyring);
   // What people asked for in the days before the cycle has already gone round.
   const synergy = await askAround(world, openSynergy(world), (day) => day <= START_DAY);
-  return { seed, steps: [], today: START_DAY, world, network, synergy, hosting: {} };
+  return { seed, steps: [], today: START_DAY, world, network, synergy, hosting: {}, gone: [] };
 }
 
 const questionFor = (postingId: Id) => `q-${postingId}`;
@@ -240,14 +243,17 @@ function answer(world: World, postingId: Id, hours = Infinity): World {
 
 /** Take one step. A step the world or the Social DNA refuses leaves the engine as it was. */
 export async function step(engine: Engine, next: Step): Promise<Engine> {
-  let { world, today, synergy, hosting } = engine;
+  let { world, today, synergy, hosting, gone } = engine;
   const me = world.player?.personId;
   const before = world.postings.length;
   switch (next.type) {
     case 'next-day':
       if (today >= CYCLE_LENGTH) return engine;
       today += 1;
-      if (weekOf(today) > world.week) world = applyAction(world, { type: 'advance-week' });
+      if (weekOf(today) > world.week) {
+        gone = [...gone, readWeek(world)];
+        world = applyAction(world, { type: 'advance-week' });
+      }
       break;
     case 'answer':
       if (!(await dnaAllows(world, next.postingId))) return engine;
@@ -335,8 +341,12 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
       day: today,
     });
   }
-  return { ...engine, steps: [...engine.steps, next], today, world, network, synergy, hosting };
+  return { ...engine, steps: [...engine.steps, next], today, world, network, synergy, hosting, gone };
 }
+
+/** The same cycle from its first day with parts of it taken away. */
+export const rerunWithout = (engine: Engine, parts: readonly Part[]): Week[] =>
+  cycleWithout(engine.seed, (world) => applyAction(world, ARRIVAL), parts);
 
 /** The engine a seed and a list of steps lead to. */
 export async function replay(seed: number | undefined, steps: Step[]): Promise<Engine> {

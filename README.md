@@ -8,11 +8,13 @@ The Studio is a live session of The Orchestrator Podcast. Four studio cameras ar
 
 Eight portals open from Home, each a lens onto another place: the people around you, the city's pods from the air, a wheel where what you say becomes a token, the community's resources as a tree, the places being built, the exchange, and your own week. What you do in one is there in the others.
 
+The Console is the same community seen from above, for the people who look after it, sponsor it or want to start one. Portland lies there at night on its real streets, asleep in blue, and wakes to gold where people help each other as the 90-day cycle plays. Its seven areas (Overview, Layers, Communities, Economics, Academy, Analytics and Settings) stand on that one map and share one line of time, and any part of the system can be taken away to see what the city loses.
+
 Learn holds the series and the live episode, and its guided experiences teach the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
 Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks, and every screen reads from it.
 
-This is a prototype in development. Nothing talks to a server, and everyone but you is written. The How page lists what is staged against what a real build would run on.
+This is a prototype in development. Nothing talks to a server, and everyone but you is written. “Under the surface”, on any card, shows the records and rules behind it.
 
 [Live demo](https://bve-dash.vercel.app)
 
@@ -58,6 +60,7 @@ The app is organised by feature. Each area is its own chunk with its styles besi
 - `src/features/play` : the Ecosystem Simulator. `catalog.ts` lists its experiences, `Experience.tsx` is the frame they share, and each one keeps its rules in a plain TypeScript file beside its component and loads on its own. `ground` draws the photograph an experience is played on, `weave` the threads between people and places, and `blue/play.ink` is everything Blue says
 - `src/features/portals` : the eight portals. `portals.ts` lists them, `Lens.tsx` is the round glass each one is seen through, `enter.ts` opens it, and `PortalPage.tsx` is the frame they share
 - `src/features/connections`, `networks`, `creator`, `resources`, `projects`, `market`, `focus` : one folder for each portal, with its page, its styles and its photographs. Where something is laid out by rule (people around the member, pods on the map, the tree) the rule is a plain function in its own file with its own test
+- `src/features/console` : the Console. `stage` is the one WebGL 2 scene behind its seven areas (the city, the four floors, the country, the steps of the Academy and the pods' ridges), `panels` holds the words for each area, and `time.ts` is the line of time they share
 - `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
@@ -72,6 +75,8 @@ The series covers are free photographs from Unsplash, cropped and served from th
 The simulator is played on four more : [the wood](https://unsplash.com/photos/an-aerial-view-of-a-forest-with-lots-of-trees-JHIIuNDfmo0) by Bernd Dittrich, [the town](https://unsplash.com/photos/aerial-view-of-colorful-autumn-trees-in-a-residential-neighborhood-_lz_LjJDMdc) by Einar H. Reynis, [the ferns](https://unsplash.com/photos/green-leaves-F6Da4r2x5to) by Daniil Silantev and [the delta](https://unsplash.com/photos/winding-green-channels-in-mangroves-OOiygaquXZs) by Curioso Photography.
 
 The portals open onto six : [the birds at dusk](https://unsplash.com/photos/AGPkZMTeGwA) by Nastia Petruk, [the potter](https://unsplash.com/photos/y3W0CzO063w) by Earl Wilcox, [the valley in mist](https://unsplash.com/photos/c2XYbsz-8pM) by Richard Fullbrook, [the workshop window](https://unsplash.com/photos/XfpcUoV49MY) by Daniel Khilchenko, [the harvest](https://unsplash.com/photos/6bykmLxy-3Y) by Alexander Schimmeck and [the still water](https://unsplash.com/photos/PkhnagqXW8k) by Liang Chuang. Networks stands on Portland itself, from [The National Map](https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer) : orthoimagery by the USDA and USGS, in the public domain, graded for the app.
+
+The Console's city is drawn from [OpenStreetMap](https://www.openstreetmap.org/copyright) : its streets, rivers and parks, © OpenStreetMap contributors, read from the vector tiles of [OpenFreeMap](https://openfreemap.org) and drawn once into two pictures the shaders light. The country at night is [Black Marble](https://earthobservatory.nasa.gov/features/NightLights) by NASA's Earth Observatory, from the 2016 VIIRS survey, in the public domain.
 
 The eleven places : [the long table](https://unsplash.com/photos/s3CrWglL_Uw) by Patty Zavala, [the farmhouse](https://unsplash.com/photos/rwj1DFYXquI) by Ella Wimer, [the duplex](https://unsplash.com/photos/M4ohqomVYAA) by Zachary Keimig, [the shelves](https://unsplash.com/photos/kyhdmNAIypY) by Jez Timms, [the tool wall](https://unsplash.com/photos/QpTeO43IAvc) by Matilda Alloway, [the repair](https://unsplash.com/photos/Aw33UesQ7ok) by Community Archives of Belleville and Hastings County, [the studio](https://unsplash.com/photos/nFNlgMWofZM) by Julia Taubitz, [the playroom](https://unsplash.com/photos/S76pM9zZrAE) by Camila Mofsovich, [the heron](https://unsplash.com/photos/ShY2H_y6itc) by Jordan Heinz, [the view over Portland](https://unsplash.com/photos/6Ucss20ITes) by Jonni Lundy and [the cargo bikes](https://unsplash.com/photos/wU5Wzj7jsPQ) by Marek Lumi.
 
@@ -104,6 +109,7 @@ The same seed and actions always give the same world. Each person, project, and 
 - `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
 - `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. Every visitor starts on day 1, as the newest member of their pod
 - `say.ts` : turns what a member types into an offer or a request the model can match
+- `forecast.ts` : the whole cycle a week at a time, for the Console. Weeks that have gone by are kept as they turned, and the rest are run ahead on a copy. It can also run the ninety days again from the first without the Storehouse, the Cooperation Fund, Community Credits or the member
 - `social-dna.ts` : the pod's rules as a [Prolog](https://en.wikipedia.org/wiki/Prolog) program, run by [Tau Prolog](http://tau-prolog.org). It decides the order of an agreement and who may give which kind of help to whom
 - `intelligence.ts` : why Blue brings one match before another, with each reason's share of the score and the Resource Tokens it would draw on
 - `synergy.ts`, `fuel.ts` : a question is passed along a [Graphology](https://graphology.github.io) graph of who knows whom, a [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) four hops deep. The asker stakes SynergyFuel, which is paid to the one who answers and the people who passed it on, or returned
@@ -164,6 +170,20 @@ A portal is a round lens on Home that another place is seen through. It opens wi
 
 The view every screen shares holds one line for each portal and nothing more. A portal's own reading (`src/network/select/pages.ts`) is made in the worker only while somebody is looking at it, and again after everything that changes the world.
 
+### The Console
+
+One scene stands behind all seven areas, so going from one to another moves the camera and never cuts. The line of time at the foot plays the cycle or can be dragged to any day. Days that have gone by are what happened, and the ones ahead are the engine run forward from today.
+
+- **Overview** : the city, its twelve pods and the places being built. A ring closes as a place is built and turns gold when it opens, and an arc crosses the city on the day something is given
+- **Layers** : the four parts of the 2025 console (Restore, Train, Reinvest, Power) as four floors of the same city, each with what the network holds on it
+- **Communities** : up from Portland to the ten communities of the 2025 console, and which place in Portland each could start from
+- **Economics** : what has moved, by kind, and the switches that take a part of the system away
+- **Academy** : the four steps of an orchestrator, with all 144 people standing on the one they have reached
+- **Analytics** : a ridge for every pod across the ninety days, the seven measures the model keeps, and what Blue reads in them
+- **Settings** : sound, the passing of the days, what Blue may read, and the state of the network
+
+Someone who prefers less motion gets the same scene standing still, drawn again when the day changes. Without WebGL 2 the map is a still picture and every figure is still there in words.
+
 ### Asking around
 
 A need typed to Blue is sent round the cohort as a question. It moves through people who have agreed before, vouched for each other, worked together, share a pod, met at a gathering or were introduced. When it reaches someone who holds what was asked for, the Social DNA is asked whether that help may pass between those two people. If it may, Blue brings the introduction to Home with the way the question went; if it may not, or nobody holds it, the stake comes back and Blue says so. Other members' needs travel the same way, a few each day.
@@ -188,6 +208,7 @@ Something is added here when the app needs it and it does the job better than wr
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | Text | Served from the app through [Fontsource](https://fontsource.org), so nothing is asked of another server |
 | [Tau Prolog](http://tau-prolog.org) | Runs the pod's Social DNA | ADAM writes Social DNA in Prolog, so the rules here are a real program that can be read and changed, not conditions buried in the interface |
 | [Graphology](https://graphology.github.io) | The graph of who knows whom, and the search a question makes through it | A tested graph and shortest-path search, so only the rules of the question are written here |
+| [OGL](https://github.com/oframe/ogl) | The WebGL 2 scene behind the Console | It handles the camera, buffers and draw calls in a few kilobytes, and leaves the shaders to be written here |
 | [Valueflows](https://www.valueflo.ws) | The field names of everything said on the network | An open vocabulary for offers, promises and exchanges that the Holochain world already uses, so nothing had to be invented |
 | [Vitest](https://vitest.dev) | Tests of the rules and scripts | Shares the app's build, so `.ink` files work in tests |
 | [fast-check](https://fast-check.dev) | The rule that credits always come to zero | Tries the rule against seeds and sequences of moves nobody would think to write by hand |
