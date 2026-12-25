@@ -508,6 +508,34 @@ export function applyAction(prev: World, action: Action): World {
       if (me && isRole(action.archetype)) me.role = action.archetype;
       return w;
     }
+    case 'add-skills': {
+      const fresh = [...new Set(action.skills)].filter((skill) => skill && !me?.skills.includes(skill));
+      if (!me || fresh.length === 0) return prev;
+      me.skills = [...me.skills, ...fresh];
+      return w;
+    }
+    case 'set-project': {
+      const title = action.title.trim();
+      if (!w.player || !me || !title || w.player.project?.title === title) return prev;
+      w.player.project = { title, category: action.category, tags: action.tags, week: w.week };
+      // What they are working toward is something they care about, so matching leans that way.
+      me.interests = [...new Set([...me.interests, action.category, ...action.tags])];
+      log(w, 'you', `You named your project: ${title}.`);
+      return w;
+    }
+    case 'meet': {
+      const them = w.people.find((p) => p.id === action.personId);
+      if (!w.player || !me || !them || them.id === me.id || them.podId !== me.podId) return prev;
+      if (w.player.met?.includes(them.id)) return prev;
+      w.player.met = [...(w.player.met ?? []), them.id];
+      log(w, 'you', `You introduced yourself to ${them.name}.`, 'person', them.id);
+      return w;
+    }
+    case 'set-identity': {
+      if (!w.player || w.player.identity === action.identity) return prev;
+      w.player.identity = action.identity;
+      return w;
+    }
     case 'set-permission': {
       if (!w.player || !me) return prev;
       w.player.permissions[action.field] = action.level;

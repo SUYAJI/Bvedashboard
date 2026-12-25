@@ -14,6 +14,7 @@ import { agentByDid, agentOf, headOf } from '../network.ts';
 import { inceptionText } from '../agent.ts';
 import { balanceOf } from '../fuel.ts';
 import { hostingOf } from '../holo.ts';
+import type { Dat } from '../resource-tree.ts';
 import { rank } from '../intelligence.ts';
 import { allowed, allowedGoal, readGoal, rulesFor, SOCIAL_DNA_NAME } from '../social-dna.ts';
 import type { Question } from '../synergy.ts';
@@ -157,7 +158,7 @@ const WHEN: Record<string, string> = {
 };
 
 /** A quantity in words: "1 seat", "2 hours a week". */
-function amount(n: number, unit: string): string {
+export function amount(n: number, unit: string): string {
   const [what, per] = unit.split('/');
   const one = what.endsWith('s') ? what.slice(0, -1) : what;
   return `${n} ${n === 1 ? one : what}${per ? ` a ${per}` : ''}`.trim();
@@ -480,6 +481,21 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
           total: sumBook(world.credits) + 0,
         },
         fuel: true,
+      };
+    }
+    case 'dat': {
+      const root = rootFor('dat', id);
+      const token = headOf(network, root) as Expression<Dat> | undefined;
+      if (!token) return null;
+      const mine = token.data.owner === me.did;
+      const holder = agentByDid(network, token.data.owner);
+      return {
+        title: token.data.name,
+        about: mine
+          ? `A token you own. It is linked from you in your own perspective, and from there only as far as you have chosen to share it.`
+          : `A token ${holder?.name ?? 'someone'} owns, shared with a space you are in.`,
+        roots: [root, ...(token.data.containedIn ? [token.data.containedIn] : [])],
+        lead: root,
       };
     }
     case 'me':

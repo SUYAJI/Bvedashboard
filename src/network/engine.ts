@@ -27,10 +27,17 @@ export type Step =
   | { type: 'answer'; postingId: Id }
   /** Something the member typed: a have or a want, in their own words. */
   | { type: 'say'; kind: 'offer' | 'need'; text: string }
+  /**
+   * An answer to one of the questions a member's Blueprint DNA starts from: something they have to
+   * share, a talent, something they want, or the project they are working toward.
+   */
+  | { type: 'declare'; what: Declared; text: string }
   /** A question for the cohort: who holds this? It travels outward from the member. */
   | { type: 'ask'; text: string }
   /** The member takes up the answer a question found: the two of them agree. */
   | { type: 'introduce'; questionId: string };
+
+export type Declared = 'have' | 'talent' | 'want' | 'project';
 
 export interface Engine {
   seed: number;
@@ -156,6 +163,56 @@ function introduce(world: World, question: Question | undefined): World {
   return agreed === offered ? world : agreed;
 }
 
+const clean = (text: string) => text.trim().replace(/\s+/g, ' ').slice(0, 120);
+
+/** A talent in a word or two, for one the engine has no name for: "I can juggle" is kept as "juggle". */
+const named = (text: string) =>
+  clean(text)
+    .toLowerCase()
+    .replace(/^(i can|i am good at|i'm good at|i know how to|i know|i do|i)\s+/, '')
+    .replace(/[^a-z0-9 ]/g, '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 3)
+    .join('-');
+
+/** The skills a line of text names, in the engine's own words for them. */
+function skillsIn(world: World, text: string): string[] {
+  const subject = subjectOf(text);
+  if (!subject.known) return [];
+  const held = new Set(world.people.flatMap((p) => p.skills));
+  const real = subject.tags.filter((tag) => held.has(tag));
+  return real.length > 0 ? real : subject.tags.slice(0, 1);
+}
+
+/** What the member says about themselves becomes part of the world: an offer, a talent, a request or a project. */
+function declare(world: World, what: Declared, said: string): World {
+  const text = clean(said);
+  if (!text) return world;
+  switch (what) {
+    case 'have': {
+      // Something to share is an offer. When its words name a skill, the member holds that skill too.
+      const skilled = applyAction(world, { type: 'add-skills', skills: skillsIn(world, text) });
+      const offered = applyAction(skilled, postFrom('offer', text));
+      return offered === skilled ? world : offered;
+    }
+    case 'talent': {
+      const skills = skillsIn(world, text);
+      return applyAction(world, { type: 'add-skills', skills: skills.length > 0 ? skills : [named(text)] });
+    }
+    case 'want':
+      return applyAction(world, postFrom('need', text));
+    case 'project': {
+      const { category, tags, known } = subjectOf(text);
+      return applyAction(world, { type: 'set-project', title: text, category, tags: known ? tags : [] });
+    }
+  }
+}
+
+/** A want the member says for themselves, which goes out to the cohort as a question. */
+const wantSaid = (next: Step) =>
+  (next.type === 'say' && next.kind === 'need') || (next.type === 'declare' && next.what === 'want');
+
 /** The member answers someone's offer or request: they say their half, and the two are agreed. */
 function answer(world: World, postingId: Id): World {
   const theirs = world.postings.find((p) => p.id === postingId && p.status === 'open');
@@ -206,6 +263,9 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
     case 'say':
       world = applyAction(world, postFrom(next.kind, next.text));
       break;
+    case 'declare':
+      world = declare(world, next.what, next.text);
+      break;
     case 'ask':
       break;
     case 'introduce':
@@ -236,7 +296,7 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
   if (next.type === 'next-day') {
     synergy = await askAround(world, synergy, (day) => day === today);
     hosting = settleDay(hosting, network, today);
-  } else if (me && next.type === 'say' && next.kind === 'need' && world.postings.length > before) {
+  } else if (me && wantSaid(next) && world.postings.length > before) {
     // A want the member says for themselves goes out to the cohort as a question.
     const posting = world.postings.at(-1)!;
     synergy = await ask(world, synergy, {

@@ -128,21 +128,28 @@ export async function ask(world: World, synergy: Synergy, asking: Asking): Promi
   // Outward one ring at a time, so the first person found is one of the nearest.
   const graph = connections(world);
   const person = new Map(world.people.map((p) => [p.id, p]));
-  const seen = new Set<Id>([asking.asker]);
-  let ring: Id[] = [asking.asker];
-  let found: { id: Id; holds: string } | undefined;
-  for (let hop = 1; hop <= MAX_HOPS && !found && ring.length; hop++) {
-    const next: Id[] = [];
-    for (const from of ring)
-      for (const to of graph.neighbors(from)) {
-        if (seen.has(to)) continue;
-        seen.add(to);
-        next.push(to);
-        const holds = person.get(to)!.skills.find((skill) => asking.tags.includes(skill));
-        if (holds && !found) found = { id: to, holds };
-      }
-    ring = next;
-  }
+  const search = (wanted: string[]) => {
+    const seen = new Set<Id>([asking.asker]);
+    let ring: Id[] = [asking.asker];
+    let found: { id: Id; holds: string } | undefined;
+    for (let hop = 1; hop <= MAX_HOPS && !found && ring.length; hop++) {
+      const next: Id[] = [];
+      for (const from of ring)
+        for (const to of graph.neighbors(from)) {
+          if (seen.has(to)) continue;
+          seen.add(to);
+          next.push(to);
+          const holds = person.get(to)!.skills.find((skill) => wanted.includes(skill));
+          if (holds && !found) found = { id: to, holds };
+        }
+      ring = next;
+    }
+    return { found, seen };
+  };
+  // The first tag is the thing itself, the rest are its wider field. Someone who holds the thing
+  // itself is looked for first, anywhere in reach, before someone nearer who holds the field.
+  const exact = search(asking.tags.slice(0, 1));
+  const { found, seen } = exact.found ? exact : search(asking.tags);
   const reached = seen.size - 1;
   if (!found) return refund('unanswered', { reached });
 

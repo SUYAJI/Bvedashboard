@@ -227,8 +227,41 @@
   padding: 6px;
 }
 
+.cc-top-you {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 0;
+}
+
+.cc-top-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  font: 600 0.9375rem var(--cc-text);
+  text-decoration: none;
+}
+
+.cc-top-me.cc-glass {
+  color: #ffffff;
+}
+
+.cc-top-me[aria-current='true'] {
+  background: var(--cc-ink);
+  color: #ffffff;
+}
+
+.cc-top-me.cc-glass[aria-current='true'] {
+  background: #ffffff;
+  color: var(--cc-navy);
+}
+
 .cc-top-credits {
   display: flex;
+  border-radius: 999px;
   align-items: center;
   gap: 6px;
   min-height: 46px;
@@ -456,4 +489,29 @@
 button.cc-top-credits {
   font-family: inherit;
   cursor: pointer;
+}
+
+/* On a phone the Blueprint link keeps its mark and drops the word. */
+@media (max-width: 560px) {
+  /* The mark and the credits keep the first row. The Blueprint link joins the second, beside the nav. */
+  .cc-top-you {
+    display: contents;
+  }
+
+  .cc-top-nav {
+    flex: 1;
+    width: auto;
+  }
+
+  .cc-top-me {
+    order: 4;
+    justify-content: center;
+    width: 58px;
+    min-height: 58px;
+    padding: 0;
+  }
+
+  .cc-top-me span {
+    display: none;
+  }
 }

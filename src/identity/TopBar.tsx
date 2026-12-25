@@ -1,5 +1,5 @@
-// The bar across the top of every area on the new identity: the mark, where you can go, and the
-// member's credit balance.
+// The bar across the top of every area on the new identity: the mark, where you can go, the
+// member's own Blueprint and their credit balance.
 import { Link } from 'react-router-dom';
 import { openTrace } from '../features/trace/store.ts';
 import { useView } from '../show/live.ts';
@@ -12,7 +12,9 @@ const AREAS: Array<{ id: 'home' | 'academy'; label: string; to: string; icon: Ic
   { id: 'academy', label: 'Academy', to: '/academy', icon: 'academy' },
 ];
 
-export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'home' | 'academy' | null }) {
+type Area = 'home' | 'academy' | 'me';
+
+export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area | null }) {
   const view = useView();
   const glass = tone === 'day' ? 'cc-glass-thin' : 'cc-glass';
   return (
@@ -33,22 +35,33 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: 'hom
           </Link>
         ))}
       </nav>
-      <button
-        type="button"
-        className={`cc-top-credits ${glass}`}
-        onClick={() => openTrace('credits')}
-        aria-haspopup="dialog"
-        title="Under the surface of your credits"
-      >
-        <span aria-live="polite">
-          {view ? (
-            <b>{view.member.credits}</b>
-          ) : (
-            <span className="cc-wait" role="img" aria-label="Counting your" />
-          )}{' '}
-          credits
-        </span>
-      </button>
+      <div className="cc-top-you">
+        <Link
+          to="/me"
+          className={`cc-top-me ${glass}`}
+          aria-current={current === 'me' ? 'true' : undefined}
+          aria-label="Your Blueprint DNA"
+        >
+          <Icon name="blueprint" />
+          <span>Blueprint</span>
+        </Link>
+        <button
+          type="button"
+          className={`cc-top-credits ${glass}`}
+          onClick={() => openTrace('credits')}
+          aria-haspopup="dialog"
+          title="Under the surface of your credits"
+        >
+          <span aria-live="polite">
+            {view ? (
+              <b>{view.member.credits}</b>
+            ) : (
+              <span className="cc-wait" role="img" aria-label="Counting your" />
+            )}{' '}
+            credits
+          </span>
+        </button>
+      </div>
     </header>
   );
 }

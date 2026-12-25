@@ -47,7 +47,8 @@ The app is organised by feature. Each area is its own chunk that loads when it i
 
 - `src/app` : the routes and the page defaults
 - `src/identity` : the CACOON colours, type, glass, icons and top bar, and Blue's sphere, a WebGL 2 shader with a CSS sphere underneath it. `OnPhoto` is for words laid straight on a photograph : they measure what is behind them and turn white or ink to suit it
-- `src/features/boot` : the boot sequence
+- `src/features/boot` : the boot sequence, and the three questions a new member is asked at the end of it : what do you have, what do you want, what is your project
+- `src/features/me` : Blueprint DNA, the member's own page. Six modules read from what the member holds, the Economic Identity Test, their branch of the Resource Tree, and who may see each part
 - `src/features/home` : Blue's conversation, the live card, the stream around the member and the cycle
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns. `session.ts` holds the one session every screen shares
 - `src/features/fund` : the bucket a pod fills together
@@ -84,7 +85,7 @@ The same seed and actions always give the same world. Each person, project, and 
 - `expression.ts` : expressions and links, each signed by its author. A change is a new revision that supersedes the last
 - `languages.ts` : how the model's records are said, in the [Valueflows](https://www.valueflo.ws) vocabulary: intents, commitments and economic events
 - `neighbourhood.ts` : pods, places and the cohort as shared perspectives that only their members can read
-- `resource-tree.ts` : the Community Resource Tree. Every thing, skill, service and block of time is a token with one owner, nested by sector and kind
+- `resource-tree.ts` : the Community Resource Tree. Every thing, skill, service and block of time is a token with one owner, nested by sector and kind. What a member asks for, their project and their economic identity are tokens too
 - `credits.ts` : Community Credits as mutual credit, with a limit that follows trust
 - `cycle.ts`, `engine.ts` : the 90-day cycle, and the engine a visitor runs, rebuilt from a seed and the steps taken. Every visitor starts on day 1, as the newest member of their pod
 - `say.ts` : turns what a member types into an offer or a request the model can match
@@ -107,6 +108,12 @@ Everything a visitor does is a step: saying yes to an invitation, answering a re
 A day of the cycle goes by every twenty seconds while the page is in front, until day 90, and the strip at the foot of Home holds or releases it. Opening any address with `?hold` keeps the day still.
 
 A browser without Ed25519 (before 2025 for Chromium) runs the same world with the same identifiers and no signatures.
+
+### The member's Blueprint
+
+Each answer a member gives about themselves is a step the engine applies, and each one mints a token they own. Something they have becomes an offer, and when its words name a skill the member holds that skill too, with the offer nested under it. A talent adds a skill, in the engine's word for it or the member's own. Something they want becomes a request and goes round the cohort as a question. A project adds what it is about to what the member cares about. Matching reads skills and interests, so every answer changes what Blue brings.
+
+Privacy is the model's own : five fields, each shared with only the member, their pod or the cohort. Narrowing a field withdraws the copies of its links from the spaces left out, and the trace of any token shows where it is held now. Nothing that was said is edited.
 
 ### Asking around
 

@@ -6,13 +6,59 @@ import { expect, test } from './test.ts';
 test.describe('arriving for the first time', () => {
   test.use({ booted: false, contextOptions: { reducedMotion: 'no-preference' } });
 
-  test('the boot sequence plays once and hands over to Home', async ({ page }) => {
+  test('the boot sequence asks the three questions once, and the answers reach Home and the Blueprint', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.getByRole('progressbar', { name: 'Starting CACOON' })).toBeVisible();
+    const ask = page.getByRole('form', { name: 'Your Blueprint' });
+    // A quick answer, a typed one, and one taken from the suggestions again.
+    await expect(ask.getByRole('heading', { name: 'What do you have?' })).toBeVisible({ timeout: 30_000 });
+    await expect(ask.getByRole('textbox')).toBeFocused();
+    await ask.getByRole('button', { name: 'I can fix bikes' }).click();
+    await expect(ask.getByRole('heading', { name: 'What do you want?' })).toBeVisible();
+    await ask.getByRole('textbox').fill('Someone to teach me to sew');
+    await page.keyboard.press('Enter');
+    await expect(ask.getByRole('heading', { name: 'What is your project?' })).toBeVisible();
+    await ask.getByRole('button', { name: 'A tool library' }).click();
+    await expect(ask).toContainText('3 DDATs are in your Resource Tree');
+
     await expect(page.getByRole('heading', { level: 1, name: /^Good / })).toBeVisible({ timeout: 30_000 });
-    await page.reload();
+    await expect(page.getByRole('region', { name: 'Blue' })).toContainText('Someone to teach me to sew');
+
+    await page.getByRole('link', { name: 'Your Blueprint DNA' }).click();
+    const tree = page.getByRole('region', { name: 'Your branch of the Resource Tree' });
+    await expect(tree).toContainText('I can fix bikes');
+    await expect(tree).toContainText('Someone to teach me to sew');
+    await expect(tree).toContainText('A tool library');
+
+    await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /^Good / })).toBeVisible();
     await expect(page.getByRole('progressbar', { name: 'Starting CACOON' })).toHaveCount(0);
+  });
+
+  test('the questions can be skipped, and are not asked of a member who has been here before', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/');
+    const ask = page.getByRole('form', { name: 'Your Blueprint' });
+    await expect(ask.getByRole('heading', { name: 'What do you have?' })).toBeVisible({ timeout: 30_000 });
+    await ask.getByRole('button', { name: 'Skip this one' }).click();
+    await expect(ask.getByRole('heading', { name: 'What do you want?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Skip to Home' }).click();
+    const blue = page.getByRole('region', { name: 'Blue' });
+    await expect(blue.getByRole('button', { name: 'I’ll be there' })).toBeVisible({ timeout: 30_000 });
+    await blue.getByRole('button', { name: 'I’ll be there' }).click();
+    await expect(blue).toContainText('You are on the list');
+
+    // A new session in the same browser: the boot plays, the questions do not.
+    const later = await context.newPage();
+    await later.goto('/');
+    await expect(later.getByRole('progressbar', { name: 'Starting CACOON' })).toBeVisible();
+    await expect(later.getByRole('heading', { level: 1, name: /^Good / })).toBeVisible({ timeout: 30_000 });
+    await expect(later.getByRole('form', { name: 'Your Blueprint' })).toHaveCount(0);
+    await later.close();
   });
 });
 
@@ -197,4 +243,53 @@ test('a question the pod’s rule stops shows the rule that decided, and nobody 
   await expect(trace.getByRole('heading', { name: 'The way it went' })).toBeVisible();
   await expect(trace.getByRole('heading', { name: /^The rule that decides/ })).toBeVisible();
   await expect(trace).toContainText('Restore the Village');
+});
+
+test('the Blueprint grows as the member answers, and privacy withdraws what was shared', async ({ page }) => {
+  await page.goto('/me?hold');
+  const journey = page.getByRole('region', { name: 'Your journey' });
+  await expect(journey.getByRole('button', { name: /Personal Resources/ })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+
+  // A talent in the member's own words becomes a token.
+  await journey.getByRole('button', { name: /Talents & Strengths/ }).click();
+  await journey.getByRole('textbox', { name: 'Describe a strength' }).fill('I can juggle');
+  await page.keyboard.press('Enter');
+  await expect(journey.getByRole('status')).toContainText('It is a DDAT you own now');
+  const tree = page.getByRole('region', { name: 'Your branch of the Resource Tree' });
+  await expect(tree).toContainText('Juggle');
+
+  // The identity test: five answers, then the identity is kept.
+  await journey.getByRole('button', { name: /Economic Identity Test/ }).click();
+  for (let question = 0; question < 5; question++)
+    await journey.getByRole('group').getByRole('button').first().click();
+  await journey.getByRole('button', { name: /^Make \w+ mine$/ }).click();
+  await expect(journey.getByRole('button', { name: /Economic Identity Test/ })).toContainText('100%');
+  await expect(tree.locator('.me-kind-name', { hasText: 'Identity' })).toBeVisible();
+
+  // Saying hello to someone in the pod.
+  await journey.getByRole('button', { name: /Pod Introduction Room/ }).click();
+  await journey
+    .getByRole('button', { name: /^Introduce yourself to / })
+    .first()
+    .click();
+  await expect(journey.getByRole('button', { name: /Pod Introduction Room/ })).toContainText('1 of 11 met');
+
+  // A request, kept to the member alone, is held only in their own perspective.
+  await journey.getByRole('button', { name: /Needs & Goals/ }).click();
+  await journey.getByRole('textbox', { name: 'What do you need this season?' }).fill('Help moving a couch');
+  await page.keyboard.press('Enter');
+  await expect(tree).toContainText('Help moving a couch');
+  const privacy = page.getByRole('region', { name: 'Who can see what' });
+  await privacy
+    .getByRole('group', { name: /^What you need/ })
+    .getByRole('radio', { name: 'Only you' })
+    .click();
+  await expect(tree.locator('.me-kind-name', { hasText: 'Requests' })).toContainText('Shared with: only you');
+  await tree.getByRole('button', { name: 'Under the surface: Help moving a couch' }).click();
+  const trace = page.getByRole('dialog');
+  await expect(trace.getByRole('heading', { name: 'Who can see it' })).toBeVisible();
+  await expect(trace.locator('.tr-spaces li')).toHaveCount(1);
 });

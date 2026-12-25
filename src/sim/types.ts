@@ -389,7 +389,16 @@ export interface PlayerProfile {
   earned?: string[];
   /** The member has said they are in for this 90-day cycle. */
   inCycle?: boolean;
+  /** The people of their pod they have introduced themselves to. */
+  met?: Id[];
+  /** Their economic identity, from the test in their Blueprint DNA. */
+  identity?: EconomicIdentity;
+  /** What they are working toward, in their own words. */
+  project?: { title: string; category: Category; tags: string[]; week: number };
 }
+
+export const ECONOMIC_IDENTITIES = ['Helper', 'Builder', 'Connector', 'Creator', 'Steward'] as const;
+export type EconomicIdentity = (typeof ECONOMIC_IDENTITIES)[number];
 
 export interface LogEntry {
   id: Id;
@@ -683,6 +692,27 @@ export interface PermissionAction {
   field: keyof Permissions;
   level: Visibility;
 }
+/** The member names a talent of theirs. */
+export interface AddSkillsAction {
+  type: 'add-skills';
+  skills: string[];
+}
+/** The member says what they are working toward. */
+export interface SetProjectAction {
+  type: 'set-project';
+  title: string;
+  category: Category;
+  tags: string[];
+}
+/** The member introduces themselves to someone in their pod. */
+export interface MeetAction {
+  type: 'meet';
+  personId: Id;
+}
+export interface SetIdentityAction {
+  type: 'set-identity';
+  identity: EconomicIdentity;
+}
 export interface ArchetypeAction {
   type: 'set-archetype';
   archetype: string;
@@ -754,6 +784,10 @@ export type Action =
   | AdvanceAction
   | PermissionAction
   | ArchetypeAction
+  | AddSkillsAction
+  | SetProjectAction
+  | SetIdentityAction
+  | MeetAction
   | WithdrawAction
   | RedeemAction
   | GiveCreditsAction

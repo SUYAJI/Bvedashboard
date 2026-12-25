@@ -1,0 +1,623 @@
+/* Blueprint DNA: the member's own page. Words on the photograph at the top, then the six modules
+   and what the open one holds on light glass, then the tree and the privacy settings side by side. */
+
+.me {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.me-page {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 28px 32px;
+  align-items: start;
+  padding: 36px 40px 56px;
+}
+
+.me-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.me-head h1 {
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.me-lede {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.me-head p {
+  text-wrap: pretty;
+}
+
+.me-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------- the journey ---------- */
+.me-journey {
+  border-radius: 44px;
+  padding: 26px;
+}
+
+.me-modules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.me-module {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px 12px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 18px 16px;
+  border: 1.5px solid rgb(21 22 28 / 0.14);
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.46);
+  color: var(--cc-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    background-color 0.18s;
+}
+
+.me-module:hover {
+  border-color: rgb(21 22 28 / 0.5);
+}
+
+.me-module[aria-expanded='true'] {
+  border-color: var(--cc-blue);
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgb(26 31 219 / 0.16);
+}
+
+.me-module svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 60px;
+  height: 60px;
+}
+
+.me-module circle {
+  fill: none;
+  stroke: rgb(21 22 28 / 0.12);
+  stroke-width: 4;
+}
+
+.me-module circle.is-done {
+  stroke: var(--cc-blue);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 0.5s ease;
+}
+
+.me-module text {
+  fill: var(--cc-ink);
+  font: 700 14px var(--cc-text);
+  text-anchor: middle;
+}
+
+.me-module-title {
+  grid-column: 1;
+  font: 600 1.125rem/1.2 var(--cc-display);
+  text-wrap: balance;
+}
+
+.me-module-line {
+  grid-column: 1;
+  font-size: 0.875rem;
+  color: #45474f;
+  text-wrap: pretty;
+}
+
+.me-module-foot {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(21 22 28 / 0.1);
+  font-size: 0.8125rem;
+  color: #45474f;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.me-module-foot b {
+  color: var(--cc-ink);
+}
+
+/* ---------- the open module ---------- */
+.me-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 22px 24px 24px;
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.62);
+}
+
+.me-panel h3 {
+  font: 600 1.375rem/1.2 var(--cc-display);
+}
+
+.me-panel h4 {
+  font: 600 1rem var(--cc-text);
+}
+
+.me-none {
+  color: #45474f;
+}
+
+.me-tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.me-token {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 8px 6px 16px;
+  border: 1px solid rgb(21 22 28 / 0.12);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.me-token p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.me-token p span {
+  font-size: 0.8125rem;
+  color: #45474f;
+}
+
+.me-say {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.me-say label {
+  font-weight: 600;
+}
+
+.me-say > div {
+  display: flex;
+  gap: 8px;
+}
+
+.me-say input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid rgb(21 22 28 / 0.4);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.8);
+  color: var(--cc-ink);
+  font: 400 1rem var(--cc-text);
+}
+
+.me-say input::placeholder {
+  color: #5f6168;
+}
+
+.me-said {
+  min-height: 1.3em;
+  font-size: 0.875rem;
+  color: #45474f;
+}
+
+.me-blue {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgb(26 31 219 / 0.07);
+  text-wrap: pretty;
+}
+
+.me-blue b {
+  color: var(--cc-blue);
+}
+
+/* The identity test. */
+.me-test {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.me-test legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin-bottom: 12px;
+  font: 300 1.625rem/1.2 var(--cc-display);
+  text-wrap: balance;
+}
+
+.me-test legend span {
+  font: 600 0.8125rem var(--cc-text);
+  color: var(--cc-blue);
+}
+
+.me-test ul {
+  display: grid;
+  gap: 8px;
+}
+
+.me-answer {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1.5px solid rgb(21 22 28 / 0.3);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.7);
+  color: var(--cc-ink);
+  font: 500 1rem var(--cc-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.me-answer:hover {
+  border-color: var(--cc-blue);
+  background: #ffffff;
+}
+
+.me-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.me-lean {
+  font: 300 2rem/1.1 var(--cc-display);
+}
+
+.me-lean b {
+  font-weight: 600;
+  color: var(--cc-blue);
+}
+
+.me-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The pod. */
+.me-pod {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.me-pod li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid rgb(21 22 28 / 0.12);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.me-pod p {
+  flex: 1 1 calc(100% - 52px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The way to say hello sits under the words, so they keep the width of the card. */
+.me-pod .cc-pill {
+  flex: none;
+  min-height: 40px;
+  margin-left: 52px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+.me-pod p span {
+  text-wrap: pretty;
+}
+
+.me-pod p span {
+  font-size: 0.875rem;
+  color: #45474f;
+}
+
+.me-pod .me-tie {
+  color: #0d6b2c;
+  font-weight: 600;
+}
+
+/* The summary. */
+.me-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.me-pattern {
+  font: 300 1.5rem/1.3 var(--cc-display);
+  text-wrap: pretty;
+}
+
+.me-summary a:not(.cc-pill) {
+  color: var(--cc-blue);
+  font-weight: 600;
+}
+
+.me-bringing {
+  display: grid;
+  gap: 8px;
+  align-self: stretch;
+}
+
+.me-bringing li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid rgb(21 22 28 / 0.12);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.6);
+}
+
+.me-bringing p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.me-bringing p span {
+  font-size: 0.875rem;
+  color: #45474f;
+}
+
+/* ---------- the tree and privacy ---------- */
+.me-lower {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.me-tree,
+.me-privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 44px;
+  padding: 28px 30px 30px;
+}
+
+:is(.me-tree, .me-privacy) header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:is(.me-tree, .me-privacy) h2 {
+  font: 600 1.5rem/1.2 var(--cc-display);
+}
+
+:is(.me-tree, .me-privacy) header p {
+  color: #45474f;
+  text-wrap: pretty;
+}
+
+.me-sectors {
+  display: grid;
+  gap: 18px;
+}
+
+.me-sectors h3 {
+  font: 600 1.125rem var(--cc-display);
+  margin-bottom: 6px;
+}
+
+/* A branch is drawn as a line down the left with each kind hanging from it. */
+.me-kind {
+  margin-left: 6px;
+  padding: 4px 0 10px 18px;
+  border-left: 2px solid rgb(26 31 219 / 0.28);
+}
+
+.me-kind-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.me-kind-name span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: #45474f;
+}
+
+.me-kind ul {
+  display: grid;
+  gap: 6px;
+}
+
+.me-held {
+  margin: 6px 0 0 18px;
+  padding-left: 14px;
+  border-left: 2px solid rgb(26 31 219 / 0.18);
+}
+
+.me-privacy fieldset {
+  border: 0;
+  margin: 0;
+  padding: 14px 0 0;
+  min-width: 0;
+  border-top: 1px solid rgb(21 22 28 / 0.1);
+}
+
+.me-privacy legend {
+  float: left;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.me-privacy legend span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #45474f;
+}
+
+.me-levels {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.me-levels label {
+  position: relative;
+  display: inline-flex;
+}
+
+.me-levels input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.me-levels span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(21 22 28 / 0.4);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.me-levels input:checked + span {
+  border-color: var(--cc-ink);
+  background: var(--cc-ink);
+  color: #ffffff;
+}
+
+.me-levels input:focus-visible + span {
+  outline: 2px solid var(--cc-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- widths ---------- */
+@media (max-width: 1180px) {
+  .me-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .me-modules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .me-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .me-page {
+    padding: 20px 16px 40px;
+  }
+
+  .me-head h1 {
+    font-size: 2.375rem;
+  }
+
+  .me-journey,
+  .me-tree,
+  .me-privacy {
+    border-radius: 30px;
+    padding: 16px;
+  }
+
+  .me-modules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .me-panel {
+    padding: 18px 16px;
+  }
+
+  .me-pattern {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1800px) {
+  .me > .cc-top,
+  .me > .cc-live,
+  .me-page {
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 2300px) {
+  .me > .cc-top,
+  .me > .cc-live,
+  .me-page {
+    zoom: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-module,
+  .me-module circle.is-done {
+    transition: none;
+  }
+}

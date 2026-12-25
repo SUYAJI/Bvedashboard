@@ -43,6 +43,10 @@ const ICONS = {
   shrink: <path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5" />,
   under: <path d="M12 4.5l8 4-8 4-8-4zM4 12.5l8 4 8-4M4 16.5l8 4 8-4" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  // Two strands crossing, with the rungs between them.
+  blueprint: (
+    <path d="M7.5 3.5c0 5 9 6 9 11.5 0 2-1 3.8-2.5 5.5M16.5 3.5c0 2.2-1.6 3.6-3.6 5M9.6 12.4C8.3 13.5 7.5 14.8 7.5 16.5c0 1.5.4 2.8 1.2 4M9 6.5h6M9.5 17.5h5" />
+  ),
   interact: <path d="M13 3l-7 10.5h5.5L10.5 21l7.5-11h-5.5z" />,
 } satisfies Record<string, ReactNode>;
 

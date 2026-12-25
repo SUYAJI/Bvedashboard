@@ -9,6 +9,7 @@ const SCREENS = [
   { path: '/studio?t=60', title: /^Live: /, heading: /Stone Soup/ },
   { path: '/academy', title: /^Academy/, heading: 'Learn it by doing it.' },
   { path: '/blue', title: /Blue/, heading: 'Blue' },
+  { path: '/me?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
   { path: '/academy/soup', title: /^Stone Soup/, heading: 'Stone Soup' },
   { path: '/academy/dna', title: /^Find your role/, heading: 'Find your role' },
   { path: '/academy/dollar', title: /^Where a dollar goes/, heading: 'Where a dollar goes' },

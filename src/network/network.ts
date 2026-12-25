@@ -89,8 +89,9 @@ export function recordsOf(network: Network, world: World): Set<string> {
 }
 
 /**
- * Bring a network up to date with the world. Anything new is signed and added, anything that has
- * changed gets a new revision, and nothing already there is touched.
+ * Bring a network up to date with the world. Anything new is signed and added, and anything that
+ * has changed gets a new revision. Nothing said is edited. A copy of a link leaves a shared space
+ * only when its owner stops sharing it there.
  */
 export async function extend(
   before: Network | null,
@@ -164,10 +165,21 @@ export async function extend(
   const made = new Map(await Promise.all([...making].map(async ([key, link]) => [key, await link] as const)));
   const links = copies.map(({ space, key }): Link => ({ ...(signed.get(key) ?? made.get(key)!), space }));
 
+  // Narrowing who something is shared with withdraws its copies from the spaces left out. The
+  // link itself, signed by its author, stays in the spaces that still share it.
+  const shared = new Map<string, Set<string>>();
+  for (const draft of drafts)
+    for (const [source, predicate, target] of draft.links) {
+      const key = linkKey({ source, predicate, target });
+      if (!shared.has(key)) shared.set(key, new Set());
+      for (const space of draft.spaces) shared.get(key)!.add(space);
+    }
+  const kept = (before?.links ?? []).filter((link) => shared.get(linkKey(link))?.has(link.space) ?? true);
+
   return {
     agents,
     expressions: [...(before?.expressions ?? []), ...fresh],
-    links: [...(before?.links ?? []), ...links],
+    links: [...(kept.length === before?.links.length ? before.links : kept), ...links],
     neighbourhoods: neighbourhoodsOf(world, agents, didOf),
   };
 }

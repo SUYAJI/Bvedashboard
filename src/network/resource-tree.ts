@@ -1,7 +1,8 @@
 // The Community Resource Tree. Everything a member, a place or an organization can bring is a
 // Digital Asset Token: a thing they hold, a skill, their time, a service they offer. Tokens are
 // nested by sector, then by kind, and a token can hold others: a member's time holds the hours they
-// have promised, and a skill holds the services offered from it.
+// have promised, and a skill holds the services offered from it. What a member asks for, what they
+// are working toward and how they see their part are tokens too: data about them that they own.
 import { ITEMS } from '../sim/items.ts';
 import type { Category, Id, ItemKey, Visibility, World } from '../sim/types.ts';
 import { compact, quantity, reach, rootFor, type DidOf, type Draft, type Quantity } from './draft.ts';
@@ -18,7 +19,7 @@ const SECTORS = [
 ] as const;
 type Sector = (typeof SECTORS)[number];
 
-const KINDS = ['product', 'service', 'time', 'skill'] as const;
+const KINDS = ['product', 'service', 'time', 'skill', 'need', 'project', 'identity'] as const;
 type DatKind = (typeof KINDS)[number];
 
 export interface Dat {
@@ -164,6 +165,32 @@ export function datDrafts(world: World, didOf: DidOf): Draft[] {
       containedIn: skill && rootFor('dat', `${p.ownerId}/skill/${skill}`),
     });
   }
+
+  // An open request is the asker's own token: a record of what they need, shared as far as they chose.
+  for (const p of world.postings) {
+    if (p.kind !== 'need' || p.resource === 'money' || p.status !== 'open') continue;
+    mint(p.ownerId, `need/${p.id}`, p.visibility, {
+      name: p.title,
+      kind: 'need',
+      sector: SECTOR_OF[p.category],
+      quantity: quantity(p.quantity, p.unit),
+    });
+  }
+
+  // What the member is working toward, and the economic identity they found for themselves.
+  const { player } = world;
+  if (player?.project)
+    mint(player.personId, 'project', player.permissions.needs, {
+      name: player.project.title,
+      kind: 'project',
+      sector: SECTOR_OF[player.project.category],
+    });
+  if (player?.identity)
+    mint(player.personId, 'identity', player.permissions.skills, {
+      name: player.identity,
+      kind: 'identity',
+      sector: 'community',
+    });
   return drafts;
 }
 

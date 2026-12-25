@@ -11,6 +11,7 @@ import { selectBucket } from './bucket.ts';
 import { selectIdeas, selectIntroductions, selectWeek } from './blue.ts';
 import { selectEcosystem } from './ecosystem.ts';
 import { selectGatherings } from './gatherings.ts';
+import { selectMe } from './me.ts';
 import { memberAgent, selectCycle, selectMember, selectPod } from './member.ts';
 import { faceOf } from './people.ts';
 import { selectStream } from './stream.ts';
@@ -121,6 +122,10 @@ export function selectView(engine: Engine, asides: Asides = { passed: [] }) {
     /** False in a browser without Ed25519, where the same records exist unsigned. */
     signed: me.inception.signature !== '',
     member: selectMember(engine),
+    /** Nothing has been done in this world yet: the member has only just arrived. */
+    fresh: engine.steps.length === 0,
+    /** Their Blueprint DNA. */
+    me: selectMe(engine),
     cycle: selectCycle(engine),
     pod: selectPod(engine),
     spaces: selectSpaces(engine),

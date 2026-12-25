@@ -76,11 +76,13 @@ async function unreadable(page: Page) {
 const HOURS = { morning: 9, afternoon: 14, evening: 20 };
 
 for (const [part, hour] of Object.entries(HOURS)) {
-  for (const path of ['/', '/academy', '/blue']) {
+  for (const path of ['/', '/academy', '/blue', '/me']) {
     test(`${path} can be read over the ${part} photograph`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 24, hour, 30));
       await page.goto(`${path}?hold`);
       await expect(page.locator('.cc-on-photo[data-tone]')).toHaveCount(1);
+      // Judged once the engine has answered, so the words are the ones a visitor reads.
+      await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
       if (path === '/') await expect(page.getByRole('button', { name: 'Why me?' })).toBeVisible();
       for (const down of [0, 90, 100_000]) {
         await page.evaluate((y) => window.scrollTo(0, y), down);
@@ -93,15 +95,15 @@ for (const [part, hour] of Object.entries(HOURS)) {
   test.describe('the first visit', () => {
     test.use({ booted: false });
 
-    test(`the boot sequence can be read over the ${part} photograph`, async ({ page }) => {
-      // With the clock stopped the sequence stays on its last line.
+    test(`the first question can be read over the ${part} photograph`, async ({ page }) => {
+      // With the clock stopped nothing moves on by itself.
       const now = new Date(2026, 11, 24, hour, 30);
       await page.clock.install({ time: now });
       await page.clock.pauseAt(now.getTime() + 1000);
       await page.goto('/');
       await expect(page.locator('.boot .cc-on-photo[data-tone]')).toHaveCount(1);
-      // The sequence reports from the engine, so its lines are complete once the engine has started.
-      await expect(page.locator('.boot-log li').first()).toContainText('did:key');
+      // With motion reduced the sequence is over at once, and Blue is asking the first question.
+      await expect(page.getByRole('heading', { name: 'What do you have?' })).toBeVisible();
       await page.waitForTimeout(600);
       expect(await unreadable(page)).toEqual([]);
     });
