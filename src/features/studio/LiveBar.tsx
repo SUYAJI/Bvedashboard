@@ -6,6 +6,7 @@ import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { viewAt } from './broadcast.ts';
 import { SHOW, SPEAKERS } from './episode.ts';
+import { livePath } from '../learn/live.ts';
 import { session, useSession } from './session.ts';
 
 export function LiveBar({ tone }: { tone: 'day' | 'night' }) {
@@ -43,7 +44,7 @@ export function LiveBar({ tone }: { tone: 'day' | 'night' }) {
           SHOW.title
         )}
       </p>
-      <Link className="cc-pill is-on" to="/studio">
+      <Link className="cc-pill is-on" to={livePath}>
         {view.ended ? 'See the session' : 'Join'}
       </Link>
     </aside>

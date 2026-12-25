@@ -4,13 +4,14 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { LAYERS } from '../features/adam/agent.ts';
 import { Orb } from '../identity/orb/Orb.tsx';
 import { sound } from '../lib/sound.ts';
+import { livePath } from '../features/learn/live.ts';
 import { Glyph } from '../ui/glyphs.tsx';
 import './show.css';
 
 const NAV = [
   { to: '/', label: 'Home', glyph: 'home', end: true, live: false },
-  { to: '/studio', label: 'Studio', glyph: 'episode', end: false, live: true },
-  { to: '/academy', label: 'Academy', glyph: 'learn', end: false, live: false },
+  { to: livePath, label: 'Live', glyph: 'episode', end: false, live: true },
+  { to: '/learn', label: 'Learn', glyph: 'learn', end: true, live: false },
 ];
 
 function SoundSwitch() {

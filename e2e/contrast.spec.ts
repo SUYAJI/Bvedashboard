@@ -22,14 +22,23 @@ const readLines = () => {
     const [r, g, b] = style.color.match(/[\d.]+/g)!.map(Number);
     const size = parseFloat(style.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
-    const holder = el.getBoundingClientRect();
+    // What can be seen of it: its own box, cut by every panel it scrolls or is clipped in.
+    const seen = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    for (let up: Element | null = el; up; up = up.parentElement) {
+      if (up !== el && getComputedStyle(up).overflow === 'visible') continue;
+      const edge = up.getBoundingClientRect();
+      seen.left = Math.max(seen.left, edge.left);
+      seen.top = Math.max(seen.top, edge.top);
+      seen.right = Math.min(seen.right, edge.right);
+      seen.bottom = Math.min(seen.bottom, edge.bottom);
+    }
     const range = document.createRange();
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) {
-      const x = Math.max(rect.left, holder.left, 0);
-      const y = Math.max(rect.top, holder.top, 0);
-      const width = Math.min(rect.right, holder.right, innerWidth) - x;
-      const height = Math.min(rect.bottom, holder.bottom, innerHeight) - y;
+      const x = Math.max(rect.left, seen.left);
+      const y = Math.max(rect.top, seen.top);
+      const width = Math.min(rect.right, seen.right) - x;
+      const height = Math.min(rect.bottom, seen.bottom) - y;
       if (width < 4 || height < 8) continue;
       // Text scrolled out of a panel, or under another one, is not on the screen.
       if (!document.elementsFromPoint(x + width / 2, y + height / 2).includes(el)) continue;
@@ -76,11 +85,12 @@ async function unreadable(page: Page) {
 const HOURS = { morning: 9, afternoon: 14, evening: 20 };
 
 for (const [part, hour] of Object.entries(HOURS)) {
-  for (const path of ['/', '/academy', '/blue', '/me']) {
+  for (const path of ['/', '/learn', '/learn/orchestrator', '/learn/bioregional-design', '/blue', '/me']) {
     test(`${path} can be read over the ${part} photograph`, async ({ page }) => {
       await page.clock.setFixedTime(new Date(2026, 11, 24, hour, 30));
       await page.goto(`${path}?hold`);
-      await expect(page.locator('.cc-on-photo[data-tone]')).toHaveCount(1);
+      // Words laid straight on the photograph have measured it. A series page has none: its title is on its cover.
+      if (!/^\/learn\/./.test(path)) await expect(page.locator('.cc-on-photo[data-tone]')).toHaveCount(1);
       // Judged once the engine has answered, so the words are the ones a visitor reads.
       await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
       if (path === '/') await expect(page.getByRole('button', { name: 'Why me?' })).toBeVisible();

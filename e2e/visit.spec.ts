@@ -106,7 +106,9 @@ test('what the member says in the session earns credits, reaches Home, and can f
 }) => {
   await page.goto('/?hold');
   await expect(page.getByRole('button', { name: 'No credits to put in yet' })).toBeDisabled();
+  // The address the session had before Learn still leads to it.
   await page.goto('/studio?t=42&hold');
+  await expect(page).toHaveURL(/\/learn\/orchestrator\/stone-soup\?t=42&hold$/);
   await page.locator('.bp-answer').first().click();
   await expect(credits(page)).toHaveText('20');
   await page.getByRole('link', { name: 'CACOON, home' }).click();
@@ -156,7 +158,7 @@ test('every card on Home and in the session has a way under the surface', async 
   }
   await expect(page.locator('.hm-fund .cc-under')).toBeVisible();
   await expect(page.locator('.hu .cc-under')).toBeVisible();
-  await page.goto('/studio?t=44&hold');
+  await page.goto('/learn/orchestrator/stone-soup?t=44&hold');
   await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
   await expect(page.locator('.ep-lower .cc-under')).toBeVisible();
   await expect(page.locator('.ep-blue > header .cc-under')).toBeVisible();
@@ -180,7 +182,7 @@ test('the live picture plays and pauses, and Join opens the session', async ({ p
   await live.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(live.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await live.getByRole('link', { name: 'Join' }).click();
-  await expect(page).toHaveURL(/\/studio$/);
+  await expect(page).toHaveURL(/\/learn\/orchestrator\/stone-soup$/);
 });
 
 test('Blue answers a question on its own page', async ({ page }) => {
@@ -190,7 +192,7 @@ test('Blue answers a question on its own page', async ({ page }) => {
 });
 
 test('the session can be listened to, watched and joined in', async ({ page }) => {
-  await page.goto('/studio?t=60');
+  await page.goto('/learn/orchestrator/stone-soup?t=60');
   for (const mode of ['Listen', 'Interact', 'Watch']) {
     const button = page.getByRole('button', { name: mode, exact: true });
     await button.click();
@@ -200,6 +202,7 @@ test('the session can be listened to, watched and joined in', async ({ page }) =
 
 test('a lesson moves on when the member acts', async ({ page }) => {
   await page.goto('/academy');
+  await expect(page).toHaveURL(/\/learn$/);
   await page.getByRole('link', { name: /Stone Soup.*3 steps/ }).click();
   await page.getByRole('button', { name: 'Drop in the stone' }).click();
   await expect(page.getByRole('list', { name: 'Step 2 of 3' })).toBeVisible();
@@ -292,4 +295,87 @@ test('the Blueprint grows as the member answers, and privacy withdraws what was 
   const trace = page.getByRole('dialog');
   await expect(trace.getByRole('heading', { name: 'Who can see it' })).toBeVisible();
   await expect(trace.locator('.tr-spaces li')).toHaveCount(1);
+});
+
+test('from the shelf to a series, its episode, an interaction point and back, with the session still running', async ({
+  page,
+}) => {
+  await page.goto('/learn');
+  const bar = page.getByRole('complementary', { name: 'Tonight’s session' });
+  await expect(bar).toContainText('Live');
+
+  // The shelf: what Blue recommends, and a series to open.
+  const recommended = page.getByRole('region', { name: 'Recommended for you' });
+  await expect(recommended.getByRole('link')).toHaveCount(3);
+  await page
+    .getByRole('region', { name: /Stone Soup/ })
+    .getByRole('link', { name: 'The Orchestrator Podcast' })
+    .click();
+  await expect(page).toHaveURL(/\/learn\/orchestrator$/);
+  await expect(bar).toContainText('Live');
+  await expect(page.getByRole('heading', { level: 1, name: 'The Orchestrator Podcast' })).toBeVisible();
+  const episodes = page.getByRole('region', { name: 'Episodes' });
+  await expect(episodes.getByRole('listitem').filter({ hasText: 'Coming this cycle' })).toHaveCount(5);
+
+  // An interaction point of the live episode opens the session at that moment.
+  const points = episodes.getByRole('list', { name: 'Interaction points in this episode' });
+  await expect(points.getByRole('link')).toHaveCount(5);
+  await points.getByRole('link', { name: /Who made the soup\?/ }).click();
+  await expect(page).toHaveURL(/\/learn\/orchestrator\/stone-soup$/);
+  const blue = page.getByRole('complementary', { name: 'Blue' });
+  await expect(blue).toContainText('Quiz interaction point');
+  await blue.getByRole('button', { name: 'The whole village, a little each' }).click();
+  await expect(blue).toContainText('Yes. Nobody had a meal alone.');
+
+  // Back to the series, then the shelf. The session has carried on, and the series is under Continue.
+  await page.getByRole('link', { name: 'The Orchestrator Podcast', exact: true }).click();
+  await expect(page).toHaveURL(/\/learn\/orchestrator$/);
+  await expect(bar).toContainText('Live');
+  await page.getByRole('link', { name: 'Learn', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/learn$/);
+  await expect(bar).toContainText('Live');
+  await expect(page.getByRole('region', { name: 'Continue' })).toContainText('The Orchestrator Podcast');
+});
+
+test('a series can be put on the member’s list, and an episode that is not out leads back to its series', async ({
+  page,
+}) => {
+  await page.goto('/learn/bioregional-design');
+  const add = page.getByRole('button', { name: 'Add to your list' });
+  await add.click();
+  await expect(page.getByRole('button', { name: 'On your list' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/learn');
+  await expect(page.getByRole('region', { name: 'Continue' })).toContainText('Bioregional Design');
+  await page.goto('/learn/bioregional-design/watershed');
+  await expect(page).toHaveURL(/\/learn\/bioregional-design$/);
+  await page.goto('/learn/nothing-here');
+  await expect(page).toHaveURL(/\/learn$/);
+});
+
+test('a guest’s network opens from their name in the episode', async ({ page }) => {
+  await page.goto('/learn/orchestrator/stone-soup?t=4&hold');
+  await page.getByRole('button', { name: 'Theo Vance: their network' }).click();
+  const panel = page.getByRole('dialog', { name: 'Theo Vance' });
+  await expect(panel.getByRole('heading', { name: 'How you are connected' })).toBeVisible();
+  await expect(panel).toContainText('Theo is in your pod.');
+  await panel.getByRole('button', { name: 'Say hello' }).click();
+  await expect(panel).toContainText('you have said hello');
+  await expect(panel.getByRole('heading', { name: /Theo’s network/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  // Someone in another pod is reached through the people in between.
+  await page.getByRole('button', { name: 'Mara Quinn: their network' }).click();
+  await expect(page.getByRole('dialog', { name: 'Mara Quinn' })).toContainText('between you');
+});
+
+test('an interaction point that went by can be gone back to from the session', async ({ page }) => {
+  await page.goto('/learn/orchestrator/stone-soup?t=70&hold');
+  const blue = page.getByRole('complementary', { name: 'Blue' });
+  const points = page.getByRole('list', { name: 'Interaction points in this session' });
+  await expect(points.getByRole('listitem')).toHaveCount(5);
+  await points.getByRole('button', { name: /What do you have\? Go back to/ }).click();
+  await expect(blue).toContainText('Data interaction point');
+  await expect(
+    blue.getByRole('heading', { name: 'What do you have that your neighborhood could use?' }),
+  ).toBeVisible();
 });

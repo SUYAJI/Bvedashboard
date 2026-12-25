@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cohortAt, openAsk, transcriptAt, viewAt, type Action } from './broadcast.ts';
-import { ASKS, COMMIT, CUES, POLL, SEGMENTS, SHOW, SPEAKERS } from './episode.ts';
+import { cohortAt, openAsk, pointOf, pointsAt, transcriptAt, viewAt, type Action } from './broadcast.ts';
+import { ASKS, COMMIT, CUES, POINTS, POLL, QUIZ, SEGMENTS, SHOW, SPEAKERS } from './episode.ts';
 
 const ROLE = 'Builder';
 const STEP = 0.25;
@@ -16,6 +16,7 @@ describe('the script', () => {
 
   it('never has two prompts open at once', () => {
     const windows = [
+      [QUIZ.at, QUIZ.until],
       ...ASKS.map((a) => [a.at, a.until]),
       [POLL.at, POLL.until],
       [COMMIT.at, COMMIT.until],
@@ -171,5 +172,33 @@ describe('the transcript for the Listen view', () => {
     expect(transcriptAt(SHOW.length, answered, ROLE).some((l) => l.text.includes('A cargo bike.'))).toBe(
       true,
     );
+  });
+});
+
+describe('the interaction points', () => {
+  it('has all three kinds, in the order they come', () => {
+    expect(new Set(POINTS.map((p) => p.kind))).toEqual(new Set(['quiz', 'data', 'social']));
+    for (let i = 1; i < POINTS.length; i++) expect(POINTS[i].at).toBeGreaterThan(POINTS[i - 1].at);
+  });
+
+  it('opens each one as the prompt at its own moment', () => {
+    for (const point of POINTS) expect(pointOf(viewAt(point.at + 1, [], ROLE).prompt)?.id).toBe(point.id);
+    expect(pointOf(viewAt(SHOW.length + 1, [], ROLE).prompt)).toBeNull();
+  });
+
+  it('tells what is ahead, open, done and gone by', () => {
+    const states = (t: number, actions: Action[]) => pointsAt(t, actions).map((p) => p.state);
+    expect(states(0, [])).toEqual(['ahead', 'ahead', 'ahead', 'ahead', 'ahead']);
+    expect(states(QUIZ.at + 1, [])).toEqual(['now', 'ahead', 'ahead', 'ahead', 'ahead']);
+    const picked: Action[] = [{ kind: 'quiz', at: QUIZ.at + 1, option: QUIZ.right }];
+    expect(states(ASKS[0].at + 1, picked)).toEqual(['done', 'now', 'ahead', 'ahead', 'ahead']);
+    expect(states(SHOW.length + 1, picked)).toEqual(['done', 'missed', 'missed', 'missed', 'missed']);
+  });
+
+  it('holds an answered quiz long enough to read why, and never into the next question', () => {
+    const late: Action[] = [{ kind: 'quiz', at: QUIZ.until - 0.5, option: 0 }];
+    expect(viewAt(QUIZ.until + 2, late, ROLE).prompt).toMatchObject({ kind: 'quiz', picked: 0, open: false });
+    expect(viewAt(ASKS[0].at + 0.5, late, ROLE).prompt).toMatchObject({ kind: 'ask' });
+    expect(viewAt(QUIZ.until + 0.5, [], ROLE).prompt).toBeNull();
   });
 });

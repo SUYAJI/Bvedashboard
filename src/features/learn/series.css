@@ -1,0 +1,298 @@
+/* One series: its cover across the top with the title laid on it, then what it is and its episodes
+   side by side on light glass. */
+.sr-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(300px, 44dvh, 460px);
+  border-radius: 44px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  box-shadow: 0 34px 80px rgb(46 32 10 / 0.34);
+  background: #14172c;
+  isolation: isolate;
+}
+
+.sr-hero img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The words sit in the lower left, so the picture is darkened there and left alone elsewhere. */
+.sr-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgb(8 10 26 / 0.86), rgb(8 10 26 / 0.55) 45%, rgb(8 10 26 / 0) 78%),
+    linear-gradient(0deg, rgb(8 10 26 / 0.7), rgb(8 10 26 / 0) 60%);
+}
+
+.sr-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 760px;
+  padding: 28px 36px 32px;
+  color: #ffffff;
+}
+
+.sr-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.sr-back svg {
+  transform: scaleX(-1);
+}
+
+.sr-kind {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--cc-sky);
+}
+
+.sr-hero h1 {
+  font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.sr-host {
+  text-wrap: balance;
+  font-size: 1.0625rem;
+  color: var(--cc-soft);
+}
+
+.sr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sr-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sr-about,
+.sr-episodes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: 44px;
+  padding: 28px 30px 30px;
+}
+
+.sr-lede {
+  font: 300 1.375rem/1.35 var(--cc-display);
+  text-wrap: pretty;
+}
+
+.sr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sr-tags li {
+  padding: 5px 13px;
+  border: 1px solid rgb(21 22 28 / 0.3);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sr-about h3 {
+  margin-top: 6px;
+  font: 600 1.125rem var(--cc-display);
+}
+
+.sr-connects {
+  display: grid;
+  gap: 10px;
+}
+
+.sr-connects li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgb(26 31 219 / 0.07);
+  text-wrap: pretty;
+}
+
+.sr-connects b {
+  font-size: 0.8125rem;
+  color: var(--cc-blue);
+}
+
+.sr-episodes > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sr-episodes h2 {
+  font: 600 1.5rem/1.2 var(--cc-display);
+}
+
+.sr-episodes > header p {
+  font-weight: 600;
+  color: #45474f;
+}
+
+.sr-episodes ol {
+  display: grid;
+}
+
+.sr-episodes ol > li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: start;
+  padding: 16px 4px;
+  border-top: 1px solid rgb(21 22 28 / 0.1);
+}
+
+.sr-number {
+  font: 300 1.75rem/1.1 var(--cc-display);
+  color: #5f6168;
+}
+
+.sr-title {
+  font: 600 1.125rem/1.25 var(--cc-display);
+  text-wrap: balance;
+}
+
+.sr .sr-title a {
+  color: var(--cc-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sr-line {
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  color: #45474f;
+  text-wrap: balance;
+}
+
+.sr-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 0.875rem;
+  color: #45474f;
+  white-space: nowrap;
+}
+
+.sr-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: var(--cc-ink);
+}
+
+.sr-now i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c8641a;
+}
+
+.sr-episodes li.is-live {
+  margin: 0 -14px;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.7);
+}
+
+.sr-episodes li.is-live + li {
+  border-top: 0;
+}
+
+.sr-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sr .sr-points a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border: 1px solid rgb(21 22 28 / 0.22);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sr .sr-points a:hover {
+  border-color: var(--cc-ink);
+}
+
+@media (max-width: 1180px) {
+  .sr-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .sr-hero {
+    border-radius: 32px;
+  }
+
+  .sr-hero::after {
+    background: linear-gradient(0deg, rgb(8 10 26 / 0.9), rgb(8 10 26 / 0.6) 70%, rgb(8 10 26 / 0.3));
+  }
+
+  .sr-hero-text {
+    padding: 18px 20px 22px;
+  }
+
+  .sr-about,
+  .sr-episodes {
+    border-radius: 32px;
+    padding: 20px 18px 22px;
+  }
+
+  .sr-lede {
+    font-size: 1.1875rem;
+  }
+
+  .sr-episodes ol > li {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .sr-when {
+    grid-column: 2;
+    margin-top: 6px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+}

@@ -159,6 +159,8 @@ export function selectMe(engine: Engine) {
   return {
     identity,
     project,
+    /** The kind of help the project is about, and the skills it names. */
+    projectAbout: player.project ? [player.project.category, ...player.project.tags] : [],
     modules,
     tree,
     tokens: wallet.length,

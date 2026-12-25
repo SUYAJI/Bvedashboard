@@ -119,6 +119,7 @@
 }
 
 .bk-note {
+  text-wrap: balance;
   margin-top: 10px;
   min-height: 1.3em;
   font-size: 0.875rem;

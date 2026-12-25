@@ -76,6 +76,12 @@ export const session = {
     state = { ...state, actions };
     emit();
   },
+  /** Move to another moment of the session, keeping what the member has done. */
+  seek(t: number) {
+    mark = performance.now();
+    state = { ...state, t: Math.max(0, t) };
+    emit();
+  },
   /** Start the session again from the top with nothing done. */
   restart() {
     mark = performance.now();

@@ -1,0 +1,30 @@
+/* The three kinds of interaction point. Quiz is violet, data is green and social is apricot, as the
+   2023 design drew them, in the identity's own tones. */
+.pt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 0.8125rem var(--cc-text);
+}
+
+.pt i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--cc-ink);
+  font: 700 0.8125rem var(--cc-text);
+}
+
+.pt.is-quiz i {
+  background: #c79be4;
+}
+
+.pt.is-data i {
+  background: var(--cc-have);
+}
+
+.pt.is-social i {
+  background: var(--cc-apricot);
+}

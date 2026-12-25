@@ -11,11 +11,15 @@ import { selectBucket } from './bucket.ts';
 import { selectIdeas, selectIntroductions, selectWeek } from './blue.ts';
 import { selectEcosystem } from './ecosystem.ts';
 import { selectGatherings } from './gatherings.ts';
+import { selectGuests } from './guests.ts';
 import { selectMe } from './me.ts';
 import { memberAgent, selectCycle, selectMember, selectPod } from './member.ts';
 import { faceOf } from './people.ts';
 import { selectStream } from './stream.ts';
 import { pathOf, selectFits, selectWaiting, takenUp } from './waiting.ts';
+
+/** The people in the studio for the live session, by their id in the world. */
+const STUDIO_GUESTS = ['p-mara', 'p-theo'] as const;
 
 const SCALE: Record<Neighbourhood['scale'], string> = {
   pod: 'Neighborhood pod',
@@ -141,6 +145,8 @@ export function selectView(engine: Engine, asides: Asides = { passed: [] }) {
     fits: selectFits(engine),
     stream: selectStream(engine),
     gatherings: selectGatherings(engine),
+    /** The two people in the studio for the live session. */
+    guests: selectGuests(engine, STUDIO_GUESTS),
     bucket: selectBucket(engine),
     ecosystem: selectEcosystem(engine),
     week: selectWeek(engine),

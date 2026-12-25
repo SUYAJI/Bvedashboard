@@ -1,6 +1,6 @@
 // Tonight's session of The Orchestrator Podcast, written as data. Everything the broadcast shows
-// comes from this file: what is said, who is on camera, what the room types, and the three moments
-// where the room is asked something. The engine in broadcast.ts only reads it.
+// comes from this file: what is said, who is on camera, what the room types, and the interaction
+// points where the room is asked something. The engine in broadcast.ts only reads it.
 //
 // The session follows the Stone Soup Ecosystem Session document: the story, three of the
 // "I AM CREATOR" questions, the Open Kitchen network, the 90-day cycle, and the cohort of 144.
@@ -60,6 +60,18 @@ export interface Ask {
   replies: Array<{ after: number; from: PersonId; text: string }>;
 }
 
+/** A question with one right answer, about what has just been said. */
+export interface Quiz {
+  id: string;
+  at: number;
+  until: number;
+  question: string;
+  options: string[];
+  right: number;
+  /** Said once the member has answered, whichever they picked. */
+  because: string;
+}
+
 export interface Poll {
   id: string;
   at: number;
@@ -78,6 +90,9 @@ export interface Commit {
 
 export const SHOW = {
   series: 'The Orchestrator Podcast',
+  /** Where it sits in the series. */
+  season: 1,
+  episode: 1,
   title: 'Stone Soup: what is already in the room?',
   place: 'Blue Voice Studios, Portland',
   /** Seconds from joining to the end. */
@@ -124,6 +139,17 @@ export const ASKS: Ask[] = [
   },
 ];
 
+export const QUIZ: Quiz = {
+  id: 'soup',
+  at: 24.5,
+  until: 33.5,
+  question: 'In the story, who made the soup?',
+  options: ['The travelers, with their stone', 'The whole village, a little each', 'Whoever owned the pot'],
+  right: 1,
+  because:
+    'Nobody had a meal alone. Everyone had one ingredient, and the pot gave them a reason to bring it.',
+};
+
 export const POLL: Poll = {
   id: 'first90',
   at: 106,
@@ -152,6 +178,29 @@ export const COMMIT: Commit = {
     [223.5, 144],
   ],
 };
+
+/**
+ * The three kinds of interaction point. A quiz checks what was just said, a data point asks the
+ * member for something of their own, which becomes a token they hold, and a social point is
+ * something the room decides or does together.
+ */
+export type PointKind = 'quiz' | 'data' | 'social';
+
+export interface Point {
+  id: string;
+  kind: PointKind;
+  at: number;
+  title: string;
+}
+
+/** Every interaction point of the session, in the order it comes. */
+export const POINTS: Point[] = [
+  { id: 'quiz', kind: 'quiz', at: QUIZ.at, title: 'Who made the soup?' },
+  { id: 'have', kind: 'data', at: ASKS[0].at, title: 'What do you have?' },
+  { id: 'poll', kind: 'social', at: POLL.at, title: 'The kitchen’s first 90 days' },
+  { id: 'want', kind: 'data', at: ASKS[1].at, title: 'What would help you?' },
+  { id: 'commit', kind: 'social', at: COMMIT.at, title: 'Are you in?' },
+];
 
 export const BASE_SIGNALS: Record<Signal, number> = { have: 40, want: 22, agree: 61 };
 

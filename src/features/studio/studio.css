@@ -20,7 +20,10 @@
   min-height: 0;
 }
 
+/* Blue's panel can be taller than the window. The episode card then stays in it, at the foot. */
 .ep-left {
+  position: sticky;
+  bottom: 40px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -89,12 +92,6 @@
   margin-top: 10px;
   color: var(--cc-soft);
   text-wrap: pretty;
-}
-
-.ep-part {
-  margin-top: 2px;
-  color: #ffffff;
-  font-weight: 600;
 }
 
 .ep-controls {
@@ -168,6 +165,13 @@
   }
 }
 
+/* On a short laptop screen the title takes one line, so the picture keeps its room. */
+@media (min-width: 901px) and (max-height: 800px) {
+  .ep-lower h1 {
+    font-size: 1.75rem;
+  }
+}
+
 @media (max-width: 1100px) {
   .ep-body {
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -191,6 +195,7 @@
   }
 
   .ep-left {
+    position: static;
     max-width: none;
   }
 
@@ -223,4 +228,37 @@
   .ep-live i {
     animation: none;
   }
+}
+
+/* The series, and the names of the people in the studio, lead somewhere. */
+.ep-live a {
+  color: #ffffff;
+  text-underline-offset: 3px;
+}
+
+.ep-guest {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ep-guest:hover {
+  text-decoration-color: #ffffff;
+}
+
+/* Which kind of interaction point Blue is holding open. */
+.ep-point {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cc-soft);
 }

@@ -85,7 +85,7 @@ export const Stage = memo(function Stage({ camera, next, bursts, sent, running, 
           ref={(el) => {
             videos.current[id] = el;
           }}
-          className={id === camera ? 'is-on' : ''}
+          className={`is-${id}${id === camera ? ' is-on' : ''}`}
           src={loaded.includes(id) ? CAMERAS[id].clip : undefined}
           poster={CAMERAS[id].still}
           muted

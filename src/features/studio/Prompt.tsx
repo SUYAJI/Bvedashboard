@@ -16,6 +16,7 @@ interface PromptProps {
   kept?: { have?: string; want?: string; inCycle: boolean };
   /** Credits an answer earns. */
   pays?: number;
+  onQuiz: (option: number) => void;
   onAnswer: (ask: AskId, text: string) => void;
   onVote: (option: number) => void;
   onCommit: () => void;
@@ -39,6 +40,7 @@ export function Prompt({
   cohort,
   kept,
   pays,
+  onQuiz,
   onAnswer,
   onVote,
   onCommit,
@@ -53,6 +55,39 @@ export function Prompt({
             <li key={topic}>{topic}</li>
           ))}
         </ul>
+      </div>
+    );
+  }
+
+  if (prompt.kind === 'quiz') {
+    const answered = prompt.picked !== null;
+    return (
+      <div className="bp" aria-live="polite">
+        {prompt.open && !answered && <Timer left={prompt.left} />}
+        <h2>{prompt.question}</h2>
+        <ol className="bp-quiz">
+          {prompt.options.map((option, i) => (
+            <li key={option}>
+              <button
+                className={
+                  answered ? (i === prompt.right ? 'is-right' : i === prompt.picked ? 'is-wrong' : '') : ''
+                }
+                onClick={() => onQuiz(i)}
+                disabled={answered || !prompt.open}
+                aria-pressed={prompt.picked === i}
+              >
+                {option}
+                {answered && i === prompt.right && <Glyph name="agree" size={18} stroke={2} />}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {answered && (
+          <p className="bp-earned">
+            {prompt.picked === prompt.right ? 'Yes. ' : 'It was the whole village. '}
+            {prompt.because}
+          </p>
+        )}
       </div>
     );
   }

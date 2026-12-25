@@ -1,0 +1,88 @@
+/* The session's five parts, each with its interaction point under it. */
+.tl {
+  margin-top: 6px;
+}
+
+.tl-now {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  color: var(--cc-soft);
+}
+
+.tl-now b {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.tl ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tl-bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  overflow: hidden;
+}
+
+.tl-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cc-apricot);
+  transform-origin: left;
+}
+
+.tl button,
+.tl-point {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--cc-soft);
+  font: 600 0.875rem var(--cc-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl button {
+  cursor: pointer;
+}
+
+.tl button:hover {
+  color: #ffffff;
+}
+
+.tl-point {
+  color: var(--cc-sky);
+}
+
+/* One that went by unanswered steps back until it is wanted. */
+.tl li.is-missed .pt {
+  opacity: 0.6;
+}
+
+.tl li.is-missed button:hover .pt {
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .tl button,
+  .tl-point {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    font-size: 0.8125rem;
+  }
+}

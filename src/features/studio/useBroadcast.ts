@@ -5,7 +5,7 @@ import { sound } from '../../lib/sound.ts';
 import { peek, take } from '../../show/live.ts';
 import type { RoleId } from '../blueprint/roles.ts';
 import { openAsk, viewAt } from './broadcast.ts';
-import { type AskId, type Signal } from './episode.ts';
+import { QUIZ, type AskId, type Signal } from './episode.ts';
 import { session, useSession } from './session.ts';
 
 export function useBroadcast(role: RoleId) {
@@ -40,6 +40,13 @@ export function useBroadcast(role: RoleId) {
     sound.tone(3);
   }, []);
 
+  const quiz = useCallback((option: number) => {
+    session.act((prev) =>
+      prev.some((a) => a.kind === 'quiz') ? prev : [...prev, { kind: 'quiz', at: session.now(), option }],
+    );
+    sound.tone(option === QUIZ.right ? 5 : 1);
+  }, []);
+
   const signal = useCallback((which: Signal) => {
     session.act((prev) => [...prev, { kind: 'signal', at: session.now(), signal: which }]);
     sound.tone(which === 'have' ? 2 : which === 'want' ? 4 : 5, 0, 0.05);
@@ -60,8 +67,10 @@ export function useBroadcast(role: RoleId) {
     answer,
     say,
     vote,
+    quiz,
     signal,
     commit,
+    seek: session.seek,
     replay: session.restart,
   };
 }

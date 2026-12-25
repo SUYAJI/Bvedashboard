@@ -30,6 +30,15 @@
   transform: scale(1.08);
 }
 
+/* Mara sits on the right of her close-up, where Blue's panel is. Beside the panel the shot slides
+   over so she is in the open part of the picture, and it fades out under the glass. */
+@media (min-width: 901px) {
+  .ep-stage:not(.is-soft) video.is-mara {
+    transform: translateX(-23%);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+}
+
 .ep-stage::after {
   content: '';
   position: absolute;

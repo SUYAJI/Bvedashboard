@@ -52,7 +52,8 @@ export function Bucket() {
         <span style={{ transform: `scaleX(${bucket.raised / bucket.goal})` }} />
       </div>
       <p className="bk-sum" aria-live="polite">
-        {dollars(bucket.raised)} of {dollars(bucket.goal)} · {bucket.funders} funders in the {bucket.group}
+        {dollars(bucket.raised)} of {dollars(bucket.goal)} · {bucket.funders}{' '}
+        {bucket.funders === 1 ? 'funder' : 'funders'} in the {bucket.group}
       </p>
       <form
         className="bk-fund"
@@ -85,7 +86,7 @@ export function Bucket() {
         {bucket.backed > 0 ? `You have put in ${bucket.backed} credits. ` : ''}
         {pick
           ? 'Funding cannot be undone.'
-          : `Answering in the session earns ${view.pays.answer} credits and a lesson earns ${view.pays.lesson}.`}
+          : `Telling Blue what you have or need earns ${view.pays.answer} credits. A guided experience earns ${view.pays.lesson}.`}
       </p>
       <p className="bk-under">
         <Under subject={bucket.trace} about={bucket.name} />

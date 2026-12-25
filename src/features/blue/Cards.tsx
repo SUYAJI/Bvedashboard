@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { togglePermit, useAsides } from '../../show/asides.ts';
 import { take, useView, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
+import { livePath } from '../learn/live.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import { PERMIT_LABEL, type CardKind, type Permit } from './script.ts';
 import './cards.css';
@@ -187,7 +188,7 @@ function Week({ week, waiting }: View) {
         <p>
           <b>The Orchestrator Podcast is asking for haves</b>
         </p>
-        <Link className="cc-pill" to="/studio">
+        <Link className="cc-pill" to={livePath}>
           Go <Glyph name="arrow" size={16} />
         </Link>
       </li>

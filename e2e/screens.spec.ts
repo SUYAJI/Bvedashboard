@@ -5,9 +5,20 @@ import { expect, test } from './test.ts';
 
 const SCREENS = [
   { path: '/?hold', title: 'CACOON', heading: /^Good (morning|afternoon|evening)/ },
-  { path: '/studio?t=5', title: /^Live: /, heading: /Stone Soup/ },
-  { path: '/studio?t=60', title: /^Live: /, heading: /Stone Soup/ },
-  { path: '/academy', title: /^Academy/, heading: 'Learn it by doing it.' },
+  { path: '/learn/orchestrator/stone-soup?t=5', title: /^Live: /, heading: /Stone Soup/ },
+  { path: '/learn/orchestrator/stone-soup?t=27', title: /^Live: /, heading: /Stone Soup/ },
+  { path: '/learn/orchestrator/stone-soup?t=60', title: /^Live: /, heading: /Stone Soup/ },
+  { path: '/learn?hold', title: /^Learn/, heading: 'Learn it by doing it.' },
+  {
+    path: '/learn/orchestrator?hold',
+    title: /^The Orchestrator Podcast/,
+    heading: 'The Orchestrator Podcast',
+  },
+  {
+    path: '/learn/sovereign-ai?hold',
+    title: /^Sovereign AI/,
+    heading: 'Sovereign AI for Community Building',
+  },
   { path: '/blue', title: /Blue/, heading: 'Blue' },
   { path: '/me?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
   { path: '/academy/soup', title: /^Stone Soup/, heading: 'Stone Soup' },

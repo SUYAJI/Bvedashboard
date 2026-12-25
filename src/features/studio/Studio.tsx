@@ -1,28 +1,35 @@
-// The Academy episode: tonight's live session of The Orchestrator Podcast. The studio picture
+// The episode: tonight's live session of The Orchestrator Podcast. The studio picture
 // fills the screen and everything else is glass laid over it. The member can listen, watch or
 // interact, Blue sits on the right with whatever the session is asking for, and tonight's project
 // is under it.
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Icon, type IconName } from '../../identity/Icon.tsx';
 import { Orb } from '../../identity/orb/Orb.tsx';
 import type { OrbState } from '../../identity/orb/states.ts';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { Bucket } from '../fund/Bucket.tsx';
+import { liveSeriesPath } from '../learn/live.ts';
 import { Under } from '../trace/Under.tsx';
 import { useRole, useView } from '../../show/live.ts';
 import { PEOPLE } from '../../show/people.ts';
 import { Glyph } from '../../ui/glyphs.tsx';
 import {
   openAsk,
+  pointOf,
+  pointsAt,
   speakerName,
   transcriptAt,
   upcomingCamera,
   type Prompt as PromptView,
 } from './broadcast.ts';
 import { Chat } from './Chat.tsx';
-import { ASKS, SEGMENTS, SHOW, SPEAKERS } from './episode.ts';
+import { ASKS, SHOW, SPEAKERS } from './episode.ts';
+import { GuestPanel } from './Guests.tsx';
+import { PointBadge } from './PointBadge.tsx';
 import { Prompt } from './Prompt.tsx';
 import { Stage } from './Stage.tsx';
+import { Timeline } from './Timeline.tsx';
 import { Transcript } from './Transcript.tsx';
 import { useBroadcast } from './useBroadcast.ts';
 import './studio.css';
@@ -37,11 +44,15 @@ const MODES: Array<{ id: Mode; label: string; icon: IconName }> = [
 
 /** What Blue is doing, from what the session is asking for. */
 function blueNow(prompt: PromptView | null, asking: string | null): { state: OrbState; line: string } {
-  if (!prompt) return { state: 'idle', line: 'is listening with the room' };
+  if (!prompt) return { state: 'idle', line: 'is listening along' };
   if (prompt.kind === 'ask') {
     if (prompt.answer) return { state: 'speaking', line: 'saved your answer' };
     return { state: 'listening', line: asking ? `${asking} is asking the room` : 'is listening' };
   }
+  if (prompt.kind === 'quiz')
+    return prompt.picked === null
+      ? { state: 'listening', line: 'has a question about the story' }
+      : { state: 'speaking', line: 'heard your answer' };
   if (prompt.kind === 'poll') return { state: 'thinking', line: 'is counting the room' };
   if (prompt.kind === 'commit') return { state: 'speaking', line: 'is counting the first cohort' };
   return { state: 'idle', line: 'kept what you said tonight' };
@@ -50,8 +61,9 @@ function blueNow(prompt: PromptView | null, asking: string | null): { state: Orb
 export default function Studio() {
   const role = useRole();
   const world = useView();
-  const { view, clock, actions, answer, say, vote, signal, commit, replay } = useBroadcast(role);
+  const { view, clock, actions, answer, say, vote, quiz, signal, commit, seek, replay } = useBroadcast(role);
   const [mode, setMode] = useState<Mode>('watch');
+  const [guestId, setGuestId] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = `Live: ${SHOW.series} · CACOON`;
@@ -75,9 +87,11 @@ export default function Studio() {
 
   const waiting = openAsk(view.t, actions);
   const asking = waiting ? speakerName(ASKS.find((a) => a.id === waiting.id)!.asker).split(' ')[0] : null;
-  const part = SEGMENTS.findIndex((s) => s.id === view.segment.id) + 1;
   const speaker = view.caption ? PEOPLE[SPEAKERS[view.caption.who].person] : null;
   const blue = blueNow(view.prompt, asking);
+  const point = pointOf(view.prompt);
+  const points = useMemo(() => pointsAt(view.t, actions), [view.t, actions]);
+  const guests = world?.guests ?? [];
 
   return (
     <div className={`cc ep is-${mode}`}>
@@ -90,7 +104,7 @@ export default function Studio() {
         soft={mode === 'listen'}
       />
 
-      <TopBar tone="night" current="academy" />
+      <TopBar tone="night" current="learn" />
 
       <main className="ep-body" id="main-content">
         <div className="ep-left">
@@ -115,14 +129,34 @@ export default function Studio() {
           <section className="ep-lower cc-glass" aria-labelledby="ep-title">
             <p className="ep-live">
               <i className={view.ended ? 'is-off' : ''} aria-hidden="true" />
-              {view.ended ? 'Session ended' : clock.running ? 'Live' : 'Paused, behind live'} · {SHOW.series},
-              episode 4
+              <span>
+                {view.ended ? 'Session ended' : clock.running ? 'Live' : 'Paused, behind live'} ·{' '}
+                <Link to={liveSeriesPath}>{SHOW.series}</Link> · Season {SHOW.season}, episode {SHOW.episode}
+              </span>
             </p>
             <h1 id="ep-title">{SHOW.title}</h1>
-            <p className="ep-meta">Mara Quinn and Theo Vance · {view.viewers} watching from 12 pods</p>
-            <p className="ep-part">
-              Part {part} of {SEGMENTS.length} · {view.segment.title}
+            <p className="ep-meta">
+              {guests.length > 0 ? (
+                guests.map((guest, i) => (
+                  <span key={guest.id}>
+                    {i > 0 && ' and '}
+                    <button
+                      type="button"
+                      className="ep-guest"
+                      onClick={() => setGuestId(guest.id)}
+                      aria-haspopup="dialog"
+                      aria-label={`${guest.name}: their network`}
+                    >
+                      {guest.name}
+                    </button>
+                  </span>
+                ))
+              ) : (
+                <>Mara Quinn and Theo Vance</>
+              )}{' '}
+              · {view.viewers} watching from 12 pods
             </p>
+            <Timeline t={view.t} points={points} onSeek={seek} />
             <div className="ep-controls">
               <div className="ep-modes" role="group" aria-label="How you take part">
                 {MODES.map((m) => (
@@ -163,8 +197,14 @@ export default function Studio() {
               compact
             />
           </header>
+          {point && (
+            <p className="ep-point">
+              <PointBadge kind={point.kind} /> interaction point
+            </p>
+          )}
           <Prompt
             prompt={view.prompt}
+            onQuiz={quiz}
             role={role}
             topics={view.topics}
             cohort={view.cohort}
@@ -180,6 +220,10 @@ export default function Studio() {
           </div>
         </aside>
       </main>
+      <GuestPanel
+        guest={guests.find((guest) => guest.id === guestId) ?? null}
+        onClose={() => setGuestId(null)}
+      />
     </div>
   );
 }

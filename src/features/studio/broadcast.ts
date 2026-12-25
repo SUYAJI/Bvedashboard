@@ -9,12 +9,15 @@ import {
   BASE_SIGNALS,
   COMMIT,
   CUES,
+  POINTS,
   POLL,
+  QUIZ,
   SEGMENTS,
   SHOW,
   SPEAKERS,
   type AskId,
   type Camera,
+  type Point,
   type SayCue,
   type Segment,
   type Signal,
@@ -26,6 +29,7 @@ export type Action =
   | { kind: 'answer'; at: number; ask: AskId; text: string }
   | { kind: 'chat'; at: number; text: string }
   | { kind: 'vote'; at: number; option: number }
+  | { kind: 'quiz'; at: number; option: number }
   | { kind: 'signal'; at: number; signal: Signal }
   | { kind: 'commit'; at: number };
 
@@ -47,6 +51,16 @@ export type Prompt =
       /** 0 to 1: how much of the window is left. */
       left: number;
       answer: string | null;
+      open: boolean;
+    }
+  | {
+      kind: 'quiz';
+      question: string;
+      options: string[];
+      right: number;
+      because: string;
+      left: number;
+      picked: number | null;
       open: boolean;
     }
   | {
@@ -80,6 +94,7 @@ export interface View {
 const BURST_WINDOW = 2.5;
 const ANSWERED_HOLD = 14;
 const POLL_HOLD = 6;
+const QUIZ_HOLD = 8;
 const COMMIT_HOLD = 8;
 const AFTER_EVERY = 4.5;
 
@@ -248,6 +263,21 @@ function promptAt(t: number, actions: Action[]): Prompt | null {
       };
     }
   }
+  const pick = actions.find((a): a is Extract<Action, { kind: 'quiz' }> => a.kind === 'quiz') ?? null;
+  // An answered quiz stays up long enough to read why, and never into the next question.
+  const quizUntil = pick ? Math.min(Math.max(QUIZ.until, pick.at + QUIZ_HOLD), ASKS[0].at) : QUIZ.until;
+  if (t >= QUIZ.at && t < quizUntil) {
+    return {
+      kind: 'quiz',
+      question: QUIZ.question,
+      options: QUIZ.options,
+      right: QUIZ.right,
+      because: QUIZ.because,
+      left: Math.max(0, (QUIZ.until - t) / (QUIZ.until - QUIZ.at)),
+      picked: pick ? pick.option : null,
+      open: t < QUIZ.until,
+    };
+  }
   if (t >= POLL.at && t < POLL.until + POLL_HOLD) return pollAt(t, actions);
   if (t >= COMMIT.at && t < COMMIT.until + COMMIT_HOLD) {
     return {
@@ -260,6 +290,32 @@ function promptAt(t: number, actions: Action[]): Prompt | null {
     };
   }
   return null;
+}
+
+/** The interaction point a prompt belongs to. The end of the session is not one. */
+export function pointOf(prompt: Prompt | null): Point | null {
+  if (!prompt || prompt.kind === 'outro') return null;
+  const id = prompt.kind === 'ask' ? prompt.id : prompt.kind;
+  return POINTS.find((point) => point.id === id) ?? null;
+}
+
+export type PointState = 'ahead' | 'now' | 'done' | 'missed';
+
+/** Where the member stands with each interaction point: still ahead, open now, taken part in, or gone by. */
+export function pointsAt(t: number, actions: Action[]): Array<Point & { state: PointState }> {
+  const open = pointOf(promptAt(t, actions))?.id;
+  const took = (id: string) =>
+    actions.some((a) =>
+      id === 'have' || id === 'want'
+        ? a.kind === 'answer' && a.ask === id
+        : id === 'poll'
+          ? a.kind === 'vote'
+          : a.kind === id,
+    );
+  return POINTS.map((point) => ({
+    ...point,
+    state: took(point.id) ? 'done' : point.id === open ? 'now' : t < point.at ? 'ahead' : 'missed',
+  }));
 }
 
 export function viewAt(t: number, actions: Action[], role: RoleId): View {

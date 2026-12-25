@@ -36,8 +36,8 @@ export function Lesson({ id, step, done, caption, action, onReplay, children }: 
   return (
     <div className={`lesson is-${id}`}>
       <header className="lesson-head">
-        <Link to="/academy" className="lesson-back">
-          <Glyph name="arrow" size={16} /> Academy
+        <Link to="/learn" className="lesson-back">
+          <Glyph name="arrow" size={16} /> Learn
         </Link>
         <div>
           <p className="bv-eyebrow">{info.principle}</p>
@@ -65,7 +65,7 @@ export function Lesson({ id, step, done, caption, action, onReplay, children }: 
                 Next: {LESSONS[next].title} <Glyph name="arrow" size={18} />
               </Link>
             ) : (
-              <Link className="bv-btn is-primary" to="/academy">
+              <Link className="bv-btn is-primary" to="/learn">
                 Back to the Academy <Glyph name="arrow" size={18} />
               </Link>
             )}

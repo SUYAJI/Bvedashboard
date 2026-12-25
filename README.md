@@ -6,7 +6,7 @@ It opens on a boot sequence that brings up your agent, your perspective, your ne
 
 The Studio is a live session of The Orchestrator Podcast. Four studio cameras are cut by a script, the room talks in the chat, and the hosts ask three things along the way: what you have, what would help, and whether you are in for the next 90 days. Your Blueprint DNA role decides how the question is put to you and which answers are offered. What you say is read out, the room replies, and it is saved to your perspective and waiting on Home when the session ends.
 
-The Academy teaches the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
+Learn holds the series and the live episode, and its guided experiences teach the parts one at a time by having you do them: fill a pot from what neighbors already have, find your Blueprint DNA role in five choices, follow $100 through a chain store and then through three neighbors, and split a surplus that only stands once your pod signs it.
 
 Underneath is an engine in two layers. `src/sim` is a deterministic model of a Portland cohort of 144, in twelve pods of twelve, where pairings, projects and a weekly tick change a shared world. `src/network` says that world the way the ADAM Layer would hold it: every member is an agent with their own key, everything they offer, promise or give is an expression they sign, and what they share sits in the neighbourhoods they have joined. The engine has its own tests and checks, and every screen reads from it.
 
@@ -52,6 +52,7 @@ The app is organised by feature. Each area is its own chunk that loads when it i
 - `src/features/home` : Blue's conversation, the live card, the stream around the member and the cycle
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns. `session.ts` holds the one session every screen shares
 - `src/features/fund` : the bucket a pod fills together
+- `src/features/learn` : the series shelf, the page of one series, and the address of an episode. `catalog.ts` is the seven series written as data, and `connect.ts` is a pure function from a series and a member's Blueprint to what Blue says about it and where it sits on the shelf
 - `src/features/academy` : four guided experiences (Stone Soup, Find your role, Where a dollar goes, Split a surplus). Each keeps its rules in a plain TypeScript file beside its component, and each loads only when opened
 - `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
@@ -61,6 +62,8 @@ The app is organised by feature. Each area is its own chunk that loads when it i
 - `src/lib`, `src/ui` : the store, sound, glyphs and avatars
 
 The studio footage is free stock from one multi-camera shoot on Mixkit, compressed and served from the app.
+
+The series covers are free photographs from Unsplash, cropped and served from the app : [the long table](https://unsplash.com/photos/a-group-of-people-sitting-at-a-long-table-s3CrWglL_Uw) by Patty Zavala, [the circle by the tree](https://unsplash.com/photos/a-group-of-people-sitting-around-a-tree-jtWOuLOVeC0) by Anderson Schmig, [the seedling](https://unsplash.com/photos/two-pairs-of-hands-planting-a-small-green-seedling-OQC1dP2fL80) by Hammilton Ojijo, [the fruit stall](https://unsplash.com/photos/fruit-market-stall-with-peaches-KTNHEnBqXWI) by Filiz Elaerts and [the garden beds](https://unsplash.com/photos/people-tending-to-community-garden-b7wzLHZJ8-A) by Zoshua Colah. The Sovereign AI cover is Blue's own sphere.
 
 ### The model
 
@@ -114,6 +117,14 @@ A browser without Ed25519 (before 2025 for Chromium) runs the same world with th
 Each answer a member gives about themselves is a step the engine applies, and each one mints a token they own. Something they have becomes an offer, and when its words name a skill the member holds that skill too, with the offer nested under it. A talent adds a skill, in the engine's word for it or the member's own. Something they want becomes a request and goes round the cohort as a question. A project adds what it is about to what the member cares about. Matching reads skills and interests, so every answer changes what Blue brings.
 
 Privacy is the model's own : five fields, each shared with only the member, their pod or the cohort. Narrowing a field withdraws the copies of its links from the spaces left out, and the trace of any token shows where it is held now. Nothing that was said is edited.
+
+### Learn
+
+The shelf leads with the episode that is live, then what the member has started or put on their list, what Blue recommends, what is new, and the guided experiences. A recommendation is scored from the member's project, economic identity, talents and role, in that order of weight, and the strongest reason is the line on the card.
+
+An episode has interaction points of three kinds. A quiz checks what was just said. A data point asks the member for something of their own, which becomes a token they hold. A social point is something the room decides or does together. They are written in `episode.ts` with their times, and `pointsAt` in `broadcast.ts` says which are ahead, open, done or gone by. The timeline in the episode seeks to any of them, and a series page links to each one by name with `?point=`.
+
+The names of the people in the studio open their network: what they hold, who they are tied to and how, and the shortest way from the member to them, all from the engine's own graph. The session is held once for the whole app, so it carries on while the member moves between the shelf, a series and the episode.
 
 ### Asking around
 

@@ -7,12 +7,12 @@ import { Icon, type IconName } from './Icon.tsx';
 import { Lockup } from './Marks.tsx';
 import './identity.css';
 
-const AREAS: Array<{ id: 'home' | 'academy'; label: string; to: string; icon: IconName }> = [
+const AREAS: Array<{ id: 'home' | 'learn'; label: string; to: string; icon: IconName }> = [
   { id: 'home', label: 'Home', to: '/', icon: 'home' },
-  { id: 'academy', label: 'Academy', to: '/academy', icon: 'academy' },
+  { id: 'learn', label: 'Learn', to: '/learn', icon: 'learn' },
 ];
 
-type Area = 'home' | 'academy' | 'me';
+type Area = 'home' | 'learn' | 'me';
 
 export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area | null }) {
   const view = useView();
