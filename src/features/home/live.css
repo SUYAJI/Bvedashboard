@@ -134,7 +134,7 @@
 
   /* The picture is cut to one of the two people, not to the wall between them. */
   .hl-player video {
-    object-position: 12% 30%;
+    object-position: 0% 30%;
   }
 
   .hl-bar {
