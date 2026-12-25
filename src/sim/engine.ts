@@ -736,6 +736,8 @@ export function applyAction(prev: World, action: Action): World {
         memo: `taking part: ${action.key}`,
       });
       w.player.earned = [...(w.player.earned ?? []), action.key];
+      if (action.learned)
+        w.player.learned = [...(w.player.learned ?? []), { key: action.key, name: action.learned }];
       return w;
     }
     case 'join-cycle': {

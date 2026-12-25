@@ -1,0 +1,73 @@
+.is-local-economy .wv-disc {
+  background: #fffaf0;
+  color: var(--cc-ink);
+}
+
+.is-local-economy .is-you .wv-disc {
+  background: var(--cc-blue);
+  color: #ffffff;
+}
+
+.is-local-economy .is-chain .wv-disc {
+  background: #3b3d47;
+  color: #ffffff;
+}
+
+.is-local-economy .is-paid .wv-disc {
+  background: var(--cc-apricot);
+}
+
+.tn-card {
+  display: grid;
+  padding: 0.35em 0.9em 0.45em;
+  border-radius: 1em;
+  background: rgb(255 252 246 / 0.94);
+  box-shadow: 0 0.4em 1.2em rgb(30 24 10 / 0.2);
+  font-size: 0.8125em;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.tn-card b {
+  font: 600 1.15em/1.2 var(--cc-display);
+  white-space: nowrap;
+}
+
+/* The running total, and what it is up against. */
+.tn-sum {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: end;
+  padding: 0.9em 1.4em 1em;
+  border-radius: 1.8em;
+  background: rgb(255 252 246 / 0.94);
+  box-shadow: 0 0.6em 2em rgb(30 24 10 / 0.24);
+}
+
+.tn-sum b {
+  font: 300 3.25em/1 var(--cc-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.tn-sum span {
+  font-size: 0.9375em;
+  font-weight: 600;
+}
+
+.tn-sum .tn-chain {
+  margin-top: 0.3em;
+  font-weight: 400;
+  color: #45474f;
+}
+
+@media (max-width: 760px) {
+  .tn-sum {
+    padding: 0.6em 1em 0.7em;
+  }
+
+  .tn-sum b {
+    font-size: 2.25em;
+  }
+}

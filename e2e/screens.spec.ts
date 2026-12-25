@@ -21,10 +21,19 @@ const SCREENS = [
   },
   { path: '/blue', title: /Blue/, heading: 'Blue' },
   { path: '/me?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
-  { path: '/academy/soup', title: /^Stone Soup/, heading: 'Stone Soup' },
-  { path: '/academy/dna', title: /^Find your role/, heading: 'Find your role' },
-  { path: '/academy/dollar', title: /^Where a dollar goes/, heading: 'Where a dollar goes' },
-  { path: '/academy/surplus', title: /^Split a surplus/, heading: 'Split a surplus' },
+  { path: '/learn/play?hold', title: /^Ecosystem Simulator/, heading: 'Ecosystem Simulator' },
+  {
+    path: '/learn/play/cooperation-builder?hold',
+    title: /^Cooperation Builder/,
+    heading: 'Cooperation Builder',
+  },
+  { path: '/learn/play/local-economy?hold', title: /^Local Economy/, heading: 'Local Economy' },
+  { path: '/learn/play/blueprint-dna?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
+  {
+    path: '/learn/play/value-distribution?hold',
+    title: /^Value Distribution/,
+    heading: 'Value Distribution',
+  },
 ];
 
 for (const { path, title, heading } of SCREENS) {

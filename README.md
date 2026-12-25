@@ -36,10 +36,10 @@ The browser tests need Chromium once: `npx playwright install chromium`.
 
 - `typecheck` and `lint` : strict TypeScript, ESLint with the React hooks and accessibility rules, and formatting
 - `unused` : no unused files, exports or packages
-- `test` : the rules of the network (below), the rules of the Academy experiences, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
+- `test` : the rules of the network (below), the rules of the four experiences in the Ecosystem Simulator, Blue's scripts, and the whole broadcast played from the first second to after the end, once with nobody answering and once as a member who takes part
 - `check` : the model, without a browser (Node 22 or later). The engine is deterministic and replays match, accounts balance to zero, every claim Blue makes matches the world it describes, and a traced week agrees with the engine
 - `build` and `size` : a first visit to Home stays under 100 kB of compressed JavaScript and 30 kB of CSS, and every other screen adds at most 60 kB
-- `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, a visitor's way through works, and every line of text laid over a photograph or glass is compared with the pixels behind it
+- `e2e` : every screen opens, fits and passes the automated WCAG 2.2 AA checks at 390, 820, 1440 and 2560 pixels wide, a visitor's way through works, each experience is played to its end by mouse and keyboard, and every line of text laid over a photograph or glass is compared with the pixels behind it
 
 ## How it's built
 
@@ -53,17 +53,19 @@ The app is organised by feature. Each area is its own chunk with its styles besi
 - `src/features/studio` : `episode.ts` is the session written as data, `broadcast.ts` is a pure function from a time and the member's actions to everything on screen, and the components only draw what it returns. `session.ts` holds the one session every screen shares
 - `src/features/fund` : the bucket a pod fills together
 - `src/features/learn` : the series shelf, the page of one series, and the address of an episode. `catalog.ts` is the seven series written as data, and `connect.ts` is a pure function from a series and a member's Blueprint to what Blue says about it and where it sits on the shelf
-- `src/features/academy` : four guided experiences (Stone Soup, Find your role, Where a dollar goes, Split a surplus). Each keeps its rules in a plain TypeScript file beside its component, and each loads only when opened
+- `src/features/play` : the Ecosystem Simulator. `catalog.ts` lists its experiences, `Experience.tsx` is the frame they share, and each one keeps its rules in a plain TypeScript file beside its component and loads on its own. `ground` draws the photograph an experience is played on, `weave` the threads between people and places, and `blue/play.ink` is everything Blue says
 - `src/features/blue` : the conversation with Blue. `script.ts` holds what Blue can answer, by role and by what the member lets Blue read
 - `src/features/adam` : the staged agent, and the flow from intent to evidence
 - `src/features/blueprint` : the nine roles and the answers each one is offered
 - `src/features/trace` : “Under the surface”, the panel any card opens to show the records, links, spaces and credits behind it
-- `src/show` : the page's side of the engine, what is remembered about the member, and the frame around the lessons
-- `src/lib`, `src/ui` : the store, sound, glyphs and avatars
+- `src/show` : the page's side of the engine, and what is remembered about the member
+- `src/lib`, `src/ui` : the store, sound, the runner for Blue's ink stories, and glyphs
 
 The studio footage is free stock from one multi-camera shoot on Mixkit, compressed and served from the app.
 
 The series covers are free photographs from Unsplash, cropped and served from the app : [the long table](https://unsplash.com/photos/a-group-of-people-sitting-at-a-long-table-s3CrWglL_Uw) by Patty Zavala, [the circle by the tree](https://unsplash.com/photos/a-group-of-people-sitting-around-a-tree-jtWOuLOVeC0) by Anderson Schmig, [the seedling](https://unsplash.com/photos/two-pairs-of-hands-planting-a-small-green-seedling-OQC1dP2fL80) by Hammilton Ojijo, [the fruit stall](https://unsplash.com/photos/fruit-market-stall-with-peaches-KTNHEnBqXWI) by Filiz Elaerts and [the garden beds](https://unsplash.com/photos/people-tending-to-community-garden-b7wzLHZJ8-A) by Zoshua Colah. The Sovereign AI cover is Blue's own sphere.
+
+The simulator is played on four more : [the wood](https://unsplash.com/photos/an-aerial-view-of-a-forest-with-lots-of-trees-JHIIuNDfmo0) by Bernd Dittrich, [the town](https://unsplash.com/photos/aerial-view-of-colorful-autumn-trees-in-a-residential-neighborhood-_lz_LjJDMdc) by Einar H. Reynis, [the ferns](https://unsplash.com/photos/green-leaves-F6Da4r2x5to) by Daniil Silantev and [the delta](https://unsplash.com/photos/winding-green-channels-in-mangroves-OOiygaquXZs) by Curioso Photography.
 
 ### The model
 
@@ -106,7 +108,7 @@ Each rule is a test: an identifier never changes, an expression is never edited,
 
 No figure on Home, the episode, Blue's page or the funding bucket is written in the interface. The engine starts in a worker, beside the first frame and not ahead of it, and sends the page a view: the member, the cycle, the pod, what Blue has waiting, the stream, the gatherings, the bucket and the cohort's totals. `src/show/live.ts` holds the last view and nothing else of the engine.
 
-Everything a visitor does is a step: saying yes to an invitation, answering a request, putting credits in a bucket, a typed answer in the session, a lesson finished. The page posts the step to the worker, the engine applies it or refuses it, and a new view comes back. The save in the browser is the seed and the list of steps, so a return visit replays into the same world.
+Everything a visitor does is a step: saying yes to an invitation, answering a request, putting credits in a bucket, a typed answer in the session, an experience finished. The page posts the step to the worker, the engine applies it or refuses it, and a new view comes back. The save in the browser is the seed and the list of steps, so a return visit replays into the same world.
 
 A day of the cycle goes by every twenty seconds while the page is in front, until day 90, and the strip at the foot of Home holds or releases it. Opening any address with `?hold` keeps the day still.
 
@@ -123,6 +125,17 @@ Privacy is the model's own : five fields, each shared with only the member, thei
 The shelf leads with the episode that is live, then what the member has started or put on their list, what Blue recommends, what is new, and the guided experiences. A recommendation is scored from the member's project, economic identity, talents and role, in that order of weight, and the strongest reason is the line on the card.
 
 An episode has interaction points of three kinds. A quiz checks what was just said. A data point asks the member for something of their own, which becomes a token they hold. A social point is something the room decides or does together. They are written in `episode.ts` with their times, and `pointsAt` in `broadcast.ts` says which are ahead, open, done or gone by. The timeline in the episode seeks to any of them, and a series page links to each one by name with `?point=`.
+
+### Ecosystem Simulator
+
+Four short experiences, each played on a photograph taken from above. It starts under cold mist, and the ground comes back where the member does something : a [fragment shader](https://en.wikipedia.org/wiki/Shader#Pixel_shaders) keeps a small map of where it is awake, lets that spread along the detail of the photograph, and draws the colour from it. Without WebGL 2 the photograph is shown under a still mist.
+
+- **Cooperation Builder** : eight people of the member's own pod, with skills read from the engine. Each needs what exactly one of the others can do. The member makes three introductions, and everyone who was helped goes on to help
+- **Local Economy** : $100 at a chain store, then the same $100 through a town whose lines the member draws. A fifth leaves at every place, and the rest is followed from hand to hand until less than a dollar is moving
+- **Blueprint DNA** : six gifts, of which any two make one of fifteen parts to play. It sets the member's role, and shows who in their pod brings the rest
+- **Value Distribution** : a $10,000 surplus, four rings with a floor each, and a pod of twelve that has to sign the split
+
+A thread between two people is a curve scored against everyone it is not for, so it goes around them. Blue's side is one [ink](https://www.inklestudios.com/ink/) story : the page names the moment, and the story has the line and often a question to ask back. Finishing one pays ten credits, once, and mints a token in the member's branch of the Resource Tree. Four more are listed and locked.
 
 The names of the people in the studio open their network: what they hold, who they are tied to and how, and the shortest way from the member to them, all from the engine's own graph. The session is held once for the whole app, so it carries on while the member moves between the shelf, a series and the episode.
 

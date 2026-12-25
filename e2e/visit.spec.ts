@@ -1,5 +1,5 @@
 // What a visitor does on their way through: arrive, answer Blue, help a neighbour, fund a bucket,
-// use the live picture, ask Blue something, take part in the session, and finish a lesson.
+// use the live picture, ask Blue something, and take part in the session.
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.ts';
 
@@ -198,14 +198,6 @@ test('the session can be listened to, watched and joined in', async ({ page }) =
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
   }
-});
-
-test('a lesson moves on when the member acts', async ({ page }) => {
-  await page.goto('/academy');
-  await expect(page).toHaveURL(/\/learn$/);
-  await page.getByRole('link', { name: /Stone Soup.*3 steps/ }).click();
-  await page.getByRole('button', { name: 'Drop in the stone' }).click();
-  await expect(page.getByRole('list', { name: 'Step 2 of 3' })).toBeVisible();
 });
 
 test('an address that does not exist leads Home', async ({ page }) => {

@@ -33,6 +33,7 @@ const FIELD_OF: Record<Dat['kind'], keyof Permissions | null> = {
   time: 'skills',
   skill: 'skills',
   identity: 'skills',
+  learning: 'skills',
   need: 'needs',
   project: 'needs',
 };

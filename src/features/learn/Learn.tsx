@@ -7,7 +7,8 @@ import { OnPhoto } from '../../identity/OnPhoto.tsx';
 import { TopBar } from '../../identity/TopBar.tsx';
 import { useAsides } from '../../show/asides.ts';
 import { useView } from '../../show/live.ts';
-import { LESSON_IDS, type LessonId } from '../academy/lessons.ts';
+import { keyOf, PLAYABLE } from '../play/catalog.ts';
+import { PlayCard } from '../play/PlayCard.tsx';
 import { LiveBar } from '../studio/LiveBar.tsx';
 import { CAMERAS } from '../studio/cameras.ts';
 import { SHOW } from '../studio/episode.ts';
@@ -16,7 +17,6 @@ import { Card } from './Card.tsx';
 import { SERIES, type Series } from './catalog.ts';
 import { LIVE, livePath, liveSeriesPath } from './live.ts';
 import { blueprintOf, recommended, shelfLine } from './connect.ts';
-import { Experiences } from './Experiences.tsx';
 import '../../identity/identity.css';
 import './learn.css';
 
@@ -31,7 +31,7 @@ function Row({
 }: {
   id: string;
   title: string;
-  note?: string;
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -51,8 +51,7 @@ export default function Learn() {
   const { t, actions } = useSession();
   const blueprint = view ? blueprintOf(view) : null;
   const earned = view?.said.earned ?? [];
-  const learned = (id: LessonId) => earned.includes(`lesson:${id}`);
-  const finished = LESSON_IDS.filter(learned).length;
+  const finished = PLAYABLE.filter((id) => earned.includes(keyOf(id))).length;
 
   useEffect(() => {
     document.title = 'Learn · CACOON';
@@ -94,7 +93,7 @@ export default function Learn() {
         <OnPhoto className="ln-head">
           <h1>Learn it by doing it.</h1>
           <p aria-live="polite">
-            Orchestrator Academy · {SERIES.length}&nbsp;series · {finished}&nbsp;of&nbsp;{LESSON_IDS.length}{' '}
+            Orchestrator Academy · {SERIES.length}&nbsp;series · {finished}&nbsp;of&nbsp;{PLAYABLE.length}{' '}
             experiences done
           </p>
         </OnPhoto>
@@ -138,8 +137,18 @@ export default function Learn() {
             {cards(rest.slice(RECOMMENDED))}
           </Row>
         )}
-        <Row id="ln-doing" title="Guided experiences" note="Short, and each one pays credits once.">
-          <Experiences learned={learned} />
+        <Row
+          id="ln-doing"
+          title="Ecosystem Simulator"
+          note={<Link to="/learn/play">All eight experiences</Link>}
+        >
+          <ul className="ln-doing">
+            {PLAYABLE.map((id) => (
+              <li key={id}>
+                <PlayCard id={id} done={earned.includes(keyOf(id))} />
+              </li>
+            ))}
+          </ul>
         </Row>
       </main>
     </div>

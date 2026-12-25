@@ -2,6 +2,7 @@
 // strongest of these on the shelf and all of them on the series page.
 import type { View } from '../../show/live.ts';
 import type { Series } from './catalog.ts';
+import { withArticle } from '../../lib/words.ts';
 
 /** As much of a member's Blueprint as a series is matched against. */
 export interface Blueprint {
@@ -27,7 +28,6 @@ interface Connection {
   weight: number;
 }
 
-const article = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 const plain = (text: string) => text.replace(/[.!?]+$/, '');
 
 /** What ties a series to this member, strongest first. Empty for a member it has nothing to say to yet. */
@@ -52,7 +52,7 @@ export function personal(series: Series, blueprint: Blueprint | null): Connectio
   if (series.roles.includes(blueprint.role))
     found.push({
       to: 'Your role',
-      line: `Made with ${article(blueprint.role)} ${blueprint.role} in mind.`,
+      line: `Made with ${withArticle(blueprint.role)} in mind.`,
       weight: 1,
     });
   return found;

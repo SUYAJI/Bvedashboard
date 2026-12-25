@@ -1,0 +1,115 @@
+@property --wake {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 34%;
+}
+
+.pc {
+  --wake: 34%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: 300px;
+  padding: 10px;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #cfcdc6;
+  color: var(--cc-ink);
+  text-decoration: none;
+  transition:
+    --wake 0.9s cubic-bezier(0.3, 0.6, 0.2, 1),
+    box-shadow 0.25s;
+}
+
+.pc:hover,
+.pc:focus-visible,
+.pc.is-done {
+  --wake: 150%;
+}
+
+.pc:hover {
+  box-shadow: 0 18px 40px rgb(46 32 10 / 0.26);
+}
+
+.cc .pc:focus-visible {
+  outline: 3px solid var(--cc-blue);
+  outline-offset: 3px;
+  border-radius: 30px;
+}
+
+.pc-ground,
+.pc-ground img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pc-ground img {
+  object-fit: cover;
+}
+
+.pc-asleep {
+  filter: saturate(0.16) contrast(0.5) brightness(calc(1.3 * var(--lift, 1)));
+}
+
+/* The mist lies thicker toward the bottom, over what is asleep and under what is awake. */
+.pc-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(70% 46% at 16% 74%, rgb(244 241 233 / 0.9), transparent),
+    radial-gradient(80% 50% at 92% 58%, rgb(244 241 233 / 0.72), transparent),
+    linear-gradient(rgb(244 241 233 / 0.2), rgb(244 241 233 / 0.62));
+}
+
+.pc-awake {
+  z-index: 2;
+  filter: brightness(var(--lift, 1));
+  mask-image: radial-gradient(circle at 56% 30%, #000 calc(var(--wake) * 0.45), transparent var(--wake));
+}
+
+.pc-text {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  padding: 13px 18px 16px;
+  border-radius: 22px;
+  background: rgb(255 252 246 / 0.95);
+}
+
+.pc-about {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: #45474f;
+}
+
+.pc-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--cc-ink);
+}
+
+.pc-text b {
+  font: 600 1.3125rem/1.18 var(--cc-display);
+}
+
+.pc-text > span:last-child {
+  font-size: 0.9375rem;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 // What a module of the journey opens to: what the member already holds in it, and the way to add to it.
 import { Link } from 'react-router-dom';
+import { withArticle } from '../../lib/words.ts';
 import { initials } from '../../show/people.ts';
 import { take, type View } from '../../show/live.ts';
 import { Under } from '../trace/Under.tsx';
@@ -56,8 +57,6 @@ function Pod({ view }: { view: View }) {
   );
 }
 
-const article = (word: string) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
-
 function Summary({ view }: { view: View }) {
   const { me, member, pod, waiting } = view;
   const wants = tokensOf(me, 'need').map((token) => token.name);
@@ -65,16 +64,16 @@ function Summary({ view }: { view: View }) {
     <div className="me-summary">
       <p className="me-pattern">
         {me.identity
-          ? `You are ${article(me.identity)} ${me.identity}, and ${article(member.role)} ${member.role} in the ${pod.name}. `
-          : `You are ${article(member.role)} ${member.role} in the ${pod.name}, and have not taken the identity test yet. `}
+          ? `You are ${withArticle(me.identity)}, and ${withArticle(member.role)} in the ${pod.name}. `
+          : `You are ${withArticle(member.role)} in the ${pod.name}, and have not taken the identity test yet. `}
         You bring {listed(me.talents.slice(0, 4).map((skill) => skill.replaceAll('-', ' ')))}.{' '}
         {wants.length > 0 && `You are asking for: ${wants[0].replace(/[.!?]+$/, '')}. `}
         {me.project && `You are working toward: ${me.project.replace(/[.!?]+$/, '')}.`}
       </p>
       {me.identity && <p>{IDENTITY_LINE[me.identity]}</p>}
       <p>
-        Your role in the pod comes from <Link to="/academy/dna">Find your role</Link>, and you can change it
-        there.
+        Your role in the pod comes from <Link to="/learn/play/blueprint-dna">two of your gifts</Link>, and you
+        can change it there.
       </p>
       <h4>What Blue is bringing you from this</h4>
       {waiting.length === 0 ? (

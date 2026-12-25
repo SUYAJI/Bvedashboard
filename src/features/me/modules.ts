@@ -28,6 +28,7 @@ export const KIND_LABEL: Record<Token['kind'], string> = {
   need: 'Requests',
   project: 'Project',
   identity: 'Identity',
+  learning: 'Learned',
 };
 
 export const LEVELS: Array<{ id: Level; label: string }> = [
@@ -40,7 +41,7 @@ export const FIELDS: Array<{ id: Field; label: string; holds: string }> = [
   {
     id: 'skills',
     label: 'What you have and can do',
-    holds: 'Your talents, your time, your offers and your identity.',
+    holds: 'Your talents, time, offers and identity, and what you have learned.',
   },
   { id: 'needs', label: 'What you need', holds: 'Your requests and your project.' },
   { id: 'schedule', label: 'When you are free', holds: 'The days and evenings you can give.' },

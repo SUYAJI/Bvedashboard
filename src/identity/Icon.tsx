@@ -47,6 +47,16 @@ const ICONS = {
   blueprint: (
     <path d="M7.5 3.5c0 5 9 6 9 11.5 0 2-1 3.8-2.5 5.5M16.5 3.5c0 2.2-1.6 3.6-3.6 5M9.6 12.4C8.3 13.5 7.5 14.8 7.5 16.5c0 1.5.4 2.8 1.2 4M9 6.5h6M9.5 17.5h5" />
   ),
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  sound: <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />,
+  mute: <path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5" />,
+  check: <path d="M5 12.5l4.5 4.500L19 7.5" strokeWidth="2.25" />,
+  lock: (
+    <>
+      <rect x="5.5" y="10.5" width="13" height="9.5" rx="3" />
+      <path d="M8.5 10.500V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </>
+  ),
   interact: <path d="M13 3l-7 10.5h5.5L10.5 21l7.5-11h-5.5z" />,
 } satisfies Record<string, ReactNode>;
 

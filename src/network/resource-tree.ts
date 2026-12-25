@@ -2,7 +2,8 @@
 // Digital Asset Token: a thing they hold, a skill, their time, a service they offer. Tokens are
 // nested by sector, then by kind, and a token can hold others: a member's time holds the hours they
 // have promised, and a skill holds the services offered from it. What a member asks for, what they
-// are working toward and how they see their part are tokens too: data about them that they own.
+// are working toward, what they have learned and how they see their part are tokens too: data about
+// them that they own.
 import { ITEMS } from '../sim/items.ts';
 import type { Category, Id, ItemKey, Visibility, World } from '../sim/types.ts';
 import { compact, quantity, reach, rootFor, type DidOf, type Draft, type Quantity } from './draft.ts';
@@ -19,7 +20,7 @@ const SECTORS = [
 ] as const;
 type Sector = (typeof SECTORS)[number];
 
-const KINDS = ['product', 'service', 'time', 'skill', 'need', 'project', 'identity'] as const;
+const KINDS = ['product', 'service', 'time', 'skill', 'need', 'project', 'identity', 'learning'] as const;
 type DatKind = (typeof KINDS)[number];
 
 export interface Dat {
@@ -190,6 +191,13 @@ export function datDrafts(world: World, didOf: DidOf): Draft[] {
       name: player.identity,
       kind: 'identity',
       sector: 'community',
+    });
+  for (const { key, name } of player?.learned ?? [])
+    // The key says what it was paid for, `lesson:local-economy`. The token is only what was learned.
+    mint(player!.personId, `learning/${key.slice(key.indexOf(':') + 1)}`, player!.permissions.skills, {
+      name,
+      kind: 'learning',
+      sector: 'education',
     });
   return drafts;
 }

@@ -1,0 +1,86 @@
+/* A gift is a drop of its own light. */
+.gf-gift .wv-disc {
+  background:
+    radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.95), transparent 38%),
+    radial-gradient(circle at 60% 70%, color-mix(in oklab, var(--tone) 60%, white), var(--tone) 70%);
+  opacity: 0.92;
+}
+
+.gf-gift.is-mine .wv-disc {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 0.22em #ffffff,
+    0 0 0 0.46em var(--tone),
+    0 0 2.6em 0.5em color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+.gf-gift.is-back {
+  opacity: 0.45;
+}
+
+.gf-card {
+  display: grid;
+  justify-items: center;
+  max-width: 13em;
+  margin-top: 0.25em;
+  padding: 0.35em 0.95em 0.45em;
+  border-radius: 1em;
+  background: rgb(255 252 246 / 0.94);
+  box-shadow: 0 0.4em 1.2em rgb(10 24 10 / 0.24);
+  font-size: 0.8125em;
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.gf-card b {
+  font: 600 1.15em/1.2 var(--cc-display);
+}
+
+.gf-gift.is-mine .gf-card {
+  background: #ffffff;
+}
+
+/* The member, where the stems meet. */
+.gf-heart {
+  --disc: 7.4em;
+  z-index: 1;
+}
+
+.gf-orb {
+  width: 7.4em;
+  height: 7.4em;
+}
+
+.gf-heart .gf-card {
+  font-size: 0.9375em;
+}
+
+/* Who else in the pod brings it. */
+.gf-pod {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 0.25em 0 0.1em;
+}
+
+.gf-pod i {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  font: 700 0.8125em var(--cc-text);
+}
+
+.gf-pod .is-you {
+  background: var(--cc-blue);
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .gf-gift:not(.is-plain) .gf-card {
+    max-width: 9em;
+  }
+}

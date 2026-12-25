@@ -12,7 +12,7 @@ import { peek, take, useLive, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
 import { Under } from '../trace/Under.tsx';
 import { changeOf } from '../blue/script.ts';
-import type { Beat, Talk, TalkVars } from './talk.ts';
+import type { Beat, Talk, TalkVars } from '../../lib/talk.ts';
 import './blue-talk.css';
 
 type Item = View['waiting'][number];

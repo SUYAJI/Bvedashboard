@@ -387,6 +387,8 @@ export interface PlayerProfile {
   arrivedWeek: number;
   /** Keys of the things the member has been paid credits for once: a lesson finished, a question answered. */
   earned?: string[];
+  /** What they have finished learning, under the key it was paid with. */
+  learned?: Array<{ key: string; name: string }>;
   /** The member has said they are in for this 90-day cycle. */
   inCycle?: boolean;
   /** The people of their pod they have introduced themselves to. */
@@ -760,6 +762,8 @@ export interface EarnAction {
   type: 'earn';
   key: string;
   credits: number;
+  /** The name of what was finished, when it is something learned. The member holds it from then on. */
+  learned?: string;
 }
 export interface JoinCycleAction {
   type: 'join-cycle';

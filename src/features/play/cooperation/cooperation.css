@@ -1,0 +1,41 @@
+/* What each person has said, under their face. */
+.cb-card {
+  display: grid;
+  gap: 0.05em;
+  min-width: 6em;
+  padding: 0.35em 0.85em 0.45em;
+  border-radius: 1em;
+  background: rgb(255 252 246 / 0.94);
+  box-shadow: 0 0.4em 1.2em rgb(30 24 10 / 0.2);
+  font-size: 0.8125em;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.cb-card b {
+  font: 600 1.15em/1.2 var(--cc-display);
+}
+
+.cb-card i {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.cb-card .is-can i {
+  color: #146b1c;
+}
+
+.cb-card .is-need i {
+  color: #8f4a14;
+}
+
+.is-met .cb-card .is-need i {
+  color: var(--cc-blue);
+}
+
+.is-met .wv-disc {
+  box-shadow:
+    0 0 0 0.2em #ffffff,
+    0 0 0 0.42em var(--cc-apricot),
+    0 0.6em 1.6em rgb(30 24 10 / 0.34);
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { homeTalk, type Beat, type Talk } from './talk.ts';
+import type { Beat, Talk } from '../../lib/talk.ts';
+import { homeTalk } from './talk.ts';
 
 const ITEM = {
   waiting: 1,

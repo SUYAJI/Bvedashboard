@@ -440,9 +440,12 @@
   font: 600 1.5rem/1.2 var(--cc-display);
 }
 
+:is(.me-tree, .me-privacy) :is(header p, span) {
+  text-wrap: balance;
+}
+
 :is(.me-tree, .me-privacy) header p {
   color: #45474f;
-  text-wrap: pretty;
 }
 
 .me-sectors {

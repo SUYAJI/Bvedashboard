@@ -1,0 +1,71 @@
+.wv {
+  position: absolute;
+  inset: 0;
+}
+
+.wv canvas {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* A place is hung from the middle of its disc, so a thread ends where the disc is. */
+.wv-place {
+  --disc: 3.4em;
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  width: 11em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cc-ink);
+  font: inherit;
+  transform: translate(-50%, calc(var(--disc) / -2));
+  touch-action: none;
+  user-select: none;
+}
+
+.is-open .wv-place {
+  cursor: grab;
+}
+
+.cc .wv-place:focus-visible {
+  outline: 3px solid var(--cc-blue);
+  outline-offset: 6px;
+  border-radius: 1.4em;
+}
+
+.wv-disc {
+  display: grid;
+  place-items: center;
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 0.2em rgb(255 252 246 / 0.95),
+    0 0.6em 1.6em rgb(30 24 10 / 0.34);
+  font-size: 1em;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+
+.is-open .wv-place:hover .wv-disc {
+  transform: scale(1.06);
+}
+
+.wv-place.is-held .wv-disc,
+.wv-place.is-over .wv-disc {
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 0.24em #ffffff,
+    0 0 0 0.5em var(--cc-blue),
+    0 0.8em 2em rgb(30 24 10 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wv-disc {
+    transition: none;
+  }
+}

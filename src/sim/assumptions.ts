@@ -313,10 +313,10 @@ export const ASSUMPTIONS = {
   lessonCredits: {
     key: 'lessonCredits',
     group: 'credits',
-    label: 'Credits for finishing a lesson',
+    label: 'Credits for finishing a guided experience',
     value: 10,
     unit: 'credits',
-    why: 'The same as an hour of work: a lesson takes about that, and what is learned comes back to the pod.',
+    why: 'The same as an hour of work, because what is learned comes back to the pod.',
   },
   answerCredits: {
     key: 'answerCredits',

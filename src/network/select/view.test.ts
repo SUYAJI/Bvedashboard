@@ -153,12 +153,12 @@ describe('what the member does', () => {
   });
 
   it('taking part pays once, and the cohort issues what is paid', async () => {
-    const earn: Step = { type: 'earn', key: 'lesson:soup', credits: selectView(start).pays.lesson };
+    const earn: Step = { type: 'earn', key: 'lesson:local-economy', credits: selectView(start).pays.lesson };
     const once = await step(start, earn);
     expect(selectMember(once).credits).toBe(selectMember(start).credits + 10);
     expect(await step(once, earn)).toBe(once);
     expect(await step(start, { type: 'earn', key: 'x', credits: 5000 })).toBe(start);
-    expect(selectView(once).said.earned).toEqual(['lesson:soup']);
+    expect(selectView(once).said.earned).toEqual(['lesson:local-economy']);
     expect(ledgerTotal(once.world)).toBe(0);
   });
 
