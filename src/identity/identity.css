@@ -370,7 +370,10 @@
 }
 
 /* ---------- the live bar ---------- */
+/* Over the veil of whatever words come under it. */
 .cc-live {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -501,6 +504,15 @@ button.cc-top-credits {
   .cc-top-nav {
     flex: 1;
     width: auto;
+  }
+
+  .cc-top-nav .cc-pill {
+    flex: 1;
+    padding: 0 0.5rem;
+  }
+
+  .cc-top-nav .cc-pill svg {
+    display: none;
   }
 
   .cc-top-me {

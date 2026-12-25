@@ -1,0 +1,136 @@
+/* A thing on the stall. The photograph carries it, and the price is a tag on the glass. */
+.pc-post {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 34px;
+  background: rgb(255 252 246 / 0.94);
+  box-shadow: 0 20px 44px rgb(20 12 2 / 0.32);
+  color: var(--cc-ink);
+}
+
+.pc-photo {
+  position: relative;
+}
+
+.pc-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 170px;
+  max-height: 340px;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .pc-photo img {
+    max-height: 230px;
+  }
+}
+
+.pc-price {
+  position: absolute;
+  bottom: -16px;
+  left: 18px;
+  padding: 7px 16px 8px;
+  border-radius: 999px;
+  background: var(--cc-have);
+  box-shadow: 0 6px 16px rgb(20 12 2 / 0.26);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pc-post.is-need .pc-price {
+  background: var(--cc-want);
+}
+
+.pc-price b {
+  font: 700 1.125rem var(--cc-display);
+}
+
+.pc-words {
+  display: grid;
+  gap: 6px;
+  padding: 28px 22px 0;
+}
+
+.pc-words h3 {
+  font: 500 1.3125rem/1.18 var(--cc-display);
+}
+
+.pc-words p {
+  font-size: 0.9375rem;
+  color: #3a3c44;
+  text-wrap: pretty;
+}
+
+.pc-by a {
+  color: var(--cc-ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.pc-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 16px 22px 20px;
+}
+
+/* The way under the surface sits on the corner of the photograph. */
+.pc-photo .cc-under {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  border-color: rgb(255 255 255 / 0.7);
+  background: rgb(255 252 246 / 0.9);
+  color: var(--cc-ink);
+}
+
+.pc-photo .cc-under:hover {
+  background: #ffffff;
+}
+
+.pc-do .cc-pill.is-voice {
+  color: #ffffff;
+}
+
+.pc-post .cc-pill:not(.is-voice) {
+  border-color: rgb(21 22 28 / 0.45);
+  color: var(--cc-ink);
+}
+
+.pc-post .cc-pill.is-voice {
+  border-color: var(--cc-blue);
+}
+
+.pc-post :focus-visible {
+  outline-color: var(--cc-blue);
+}
+
+.pc-yours {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #0d6b2c;
+  font-weight: 600;
+}
+
+.pc-blocked {
+  flex: 1;
+  font-size: 0.875rem;
+  color: #3a3c44;
+  text-wrap: balance;
+}
+
+/* From a place. */
+.pc-post.is-place .pc-price {
+  background: var(--cc-apricot);
+}
+
+.pc-post.is-opening .pc-photo img {
+  filter: grayscale(0.8) contrast(0.55) brightness(1.4);
+}

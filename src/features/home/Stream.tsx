@@ -1,8 +1,10 @@
 // What people around the member are offering, asking for and gathering for, newest first. The
 // member can filter by kind and answer a post. New ones arrive as the days go by.
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { take, useView, type View } from '../../show/live.ts';
 import { initials } from '../../show/people.ts';
+import { pageOf } from '../../ui/pageOf.ts';
 import { Under } from '../trace/Under.tsx';
 import './stream.css';
 
@@ -28,6 +30,12 @@ function Answer({ post }: { post: Post }) {
       {words.answer}
     </button>
   );
+}
+
+/** The name leads to their page, where they have one. */
+function Author({ who }: { who: Post['who'] }) {
+  const page = pageOf(who.id);
+  return page ? <Link to={page}>{who.first}</Link> : <b>{who.first}</b>;
 }
 
 export function Stream() {
@@ -77,7 +85,7 @@ export function Stream() {
             </span>
             <p>
               <span className={`hs-kind is-${post.kind}`}>{WORDS[post.kind].label}</span>
-              <b>{post.who.first}</b> · {post.where}
+              <Author who={post.who} /> · {post.where}
               <span className="hs-text">{post.text}</span>
             </p>
             <Answer post={post} />

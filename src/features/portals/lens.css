@@ -1,0 +1,73 @@
+/* --look-x and --look-y run from -1 to 1 across whatever holds the lenses. */
+.lens {
+  position: relative;
+  display: block;
+  width: var(--lens, 88px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #6d675c;
+  box-shadow:
+    0 16px 32px rgb(30 20 6 / 0.34),
+    0 2px 5px rgb(30 20 6 / 0.24);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.45s;
+}
+
+.lens img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate(calc(var(--look-x, 0) * -7%), calc(var(--look-y, 0) * -7%)) scale(1.2);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Where the glass curves away it shows the far side of the view, turned over. */
+.lens .lens-edge {
+  transform: translate(calc(var(--look-x, 0) * 9%), calc(var(--look-y, 0) * 9%)) scale(-1.5);
+  mask-image: radial-gradient(circle, transparent 40%, #000 49%);
+}
+
+/* The light on the glass: bright where it enters, a thinner return where it leaves, dark between. */
+.lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 34% at 34% 13%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 56%, rgb(20 14 4 / 0.26) 68%, transparent 71%);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.62),
+    inset 3px 4px 7px rgb(255 255 255 / 0.5),
+    inset -4px -6px 12px rgb(24 14 0 / 0.4);
+}
+
+a:is(:hover, :focus-visible) > .lens {
+  transform: scale(1.09);
+  box-shadow:
+    0 24px 44px rgb(30 20 6 / 0.4),
+    0 2px 5px rgb(30 20 6 / 0.24);
+}
+
+a:active > .lens {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lens,
+  .lens img {
+    transition: none;
+  }
+
+  .lens img {
+    transform: scale(1.2);
+  }
+
+  .lens .lens-edge {
+    transform: scale(-1.5);
+  }
+}

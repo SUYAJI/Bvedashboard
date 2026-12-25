@@ -20,6 +20,11 @@ interface Box {
   height: number;
 }
 
+interface Part {
+  x: number;
+  y: number;
+}
+
 /** The text colours, and the colour of the veil behind each. Matches .cc-on-photo in identity.css. */
 const TEXT: Record<Tone, Colour> = { white: [255, 255, 255], ink: [21, 22, 28] };
 const VEIL: Record<Tone, Colour> = { white: [24, 19, 11], ink: [255, 250, 240] };
@@ -27,9 +32,6 @@ const VEIL: Record<Tone, Colour> = { white: [24, 19, 11], ink: [255, 250, 240] }
 /** WCAG AA asks 4.5 to 1. The rest allows for detail finer than a cell. */
 const CONTRAST = 5.7;
 const ACROSS = 96;
-
-/** Where object-position puts the photograph. Matches .cc-photo in identity.css. */
-const POSITION = { x: 0.5, y: 0.4 };
 
 const linear = (channel: number) => {
   const c = channel / 255;
@@ -72,11 +74,24 @@ export function readTones(photo: HTMLImageElement): Tones | null {
   return data.every((value, i) => value === data[i % 4]) ? null : { width, height, rgba: data };
 }
 
+/** Which part of a cropped photograph is kept, from 0 to 1 each way, out of its object-position. */
+export function keptPart(photo: HTMLImageElement): Part {
+  const [x = 0.5, y = 0.5] = getComputedStyle(photo)
+    .objectPosition.split(' ')
+    .map((side) => parseFloat(side) / 100);
+  return { x, y };
+}
+
 /** The darkest and the lightest colour of a photograph behind some words, both placed on the screen. */
-export function behind(tones: Tones, photo: Box, words: Box): { darkest: Colour; lightest: Colour } {
+export function behind(
+  tones: Tones,
+  photo: Box,
+  part: Part,
+  words: Box,
+): { darkest: Colour; lightest: Colour } {
   const scale = Math.max(photo.width / tones.width, photo.height / tones.height);
-  const left = photo.left - (tones.width * scale - photo.width) * POSITION.x;
-  const top = photo.top - (tones.height * scale - photo.height) * POSITION.y;
+  const left = photo.left - (tones.width * scale - photo.width) * part.x;
+  const top = photo.top - (tones.height * scale - photo.height) * part.y;
   const within = (cell: number, cells: number) => Math.max(0, Math.min(cells - 1, cell));
   const x0 = within(Math.floor((words.left - left) / scale), tones.width);
   const x1 = within(Math.ceil((words.left + words.width - left) / scale) - 1, tones.width);

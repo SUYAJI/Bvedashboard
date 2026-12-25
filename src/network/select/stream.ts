@@ -1,8 +1,5 @@
 // What the people around the member are offering, asking for and gathering for, as far as the
 // member can see, and what the member can do about each.
-import { stockOf } from '../../sim/match.ts';
-import { trustGate } from '../../sim/trust.ts';
-import type { Posting } from '../../sim/types.ts';
 import { firstDayOf } from '../cycle.ts';
 import { rootFor } from '../draft.ts';
 import type { Engine, Step } from '../engine.ts';
@@ -11,6 +8,7 @@ import { agentByDid } from '../network.ts';
 import { selectGatherings } from './gatherings.ts';
 import { memberAgent } from './member.ts';
 import { faceOf, type Face } from './people.ts';
+import { canGive, ruleAgainst } from './postings.ts';
 
 export interface StreamPost {
   address: string;
@@ -29,18 +27,6 @@ export interface StreamPost {
   /** What to ask the trace for. */
   trace: string;
 }
-
-/** A rule of the pod that keeps the member from taking up a post, in the engine's own words. */
-const ruleAgainst = (engine: Engine, posting: Posting, me: string) => {
-  const [provider, receiver] = posting.kind === 'offer' ? [posting.ownerId, me] : [me, posting.ownerId];
-  return trustGate(engine.world, provider, receiver, posting.category) ?? undefined;
-};
-
-/** Whether the member has the goods a request asks for. A request for work asks for none. */
-const canGive = (engine: Engine, posting: Posting, me: string) =>
-  posting.kind !== 'need' ||
-  posting.resource !== 'item' ||
-  (posting.item !== undefined && stockOf(engine.world, me, posting.item) >= posting.quantity);
 
 /** Offers, requests and gatherings from other people, newest first. */
 export function selectStream(engine: Engine, most = 12): StreamPost[] {

@@ -99,6 +99,14 @@ export function trustGate(w: World, a: Id, b: Id, category: Category): string | 
     : 'Care work needs both people to be trusted, or known and in the same pod.';
 }
 
+/** The rule for one thing changing hands. Goods are only handed over, whatever they are for. */
+export const postingGate = (
+  w: World,
+  giver: Id,
+  receiver: Id,
+  posting: { category: Category; item?: unknown },
+): string | null => (posting.item ? null : trustGate(w, giver, receiver, posting.category));
+
 /** Who this person has worked alongside: same requirement or same project for at least one week. */
 export function coworkers(w: World, id: Id): Id[] {
   const mine = w.commitments.filter((c) => c.personId === id);

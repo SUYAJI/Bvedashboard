@@ -73,6 +73,12 @@
   background: var(--cc-sky);
 }
 
+.hs li p a {
+  color: var(--cc-ink);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
 .hs-text {
   display: block;
   font: 500 1.0625rem/1.25 var(--cc-display);

@@ -11,7 +11,14 @@ import { faceOf } from './people.ts';
 const SHOWN = 6;
 
 /** The strongest ties first: people who have done something together, before people who only share a pod. */
-const ORDER: Tie[] = ['agreed before', 'worked together', 'vouched', 'met at a gathering', 'same pod'];
+const ORDER: Tie[] = [
+  'agreed before',
+  'worked together',
+  'vouched',
+  'met at a gathering',
+  'introduced',
+  'same pod',
+];
 
 export function selectGuests(engine: Engine, ids: readonly Id[]) {
   const { world } = engine;

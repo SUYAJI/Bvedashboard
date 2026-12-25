@@ -6,7 +6,25 @@ import { playPath, type PlayId } from '../features/play/catalog.ts';
 import { TraceHost } from '../features/trace/TraceHost.tsx';
 import { BootGate } from '../show/BootGate.tsx';
 import { OtherScreens } from './OtherScreens.tsx';
-import { Blue, EpisodeRoute, Home, Learn, Me, Play, PlayRoute, SeriesPage } from './screens.ts';
+import {
+  Blue,
+  Connections,
+  Creator,
+  EpisodeRoute,
+  Focus,
+  Home,
+  Learn,
+  Market,
+  Me,
+  Networks,
+  Person,
+  Play,
+  PlayRoute,
+  Project,
+  Projects,
+  Resources,
+  SeriesPage,
+} from './screens.ts';
 
 /** The four lessons that became experiences, and which one each of them became. */
 const MOVED: Record<string, PlayId> = {
@@ -46,6 +64,15 @@ export function AppRoutes() {
         ))}
         <Route path="academy/*" element={<Moved to="/learn/play" />} />
         <Route path="studio" element={<Moved to={livePath} />} />
+        <Route path="connections" element={<Connections />} />
+        <Route path="people/:id" element={<Person />} />
+        <Route path="networks" element={<Networks />} />
+        <Route path="create" element={<Creator />} />
+        <Route path="resources" element={<Resources />} />
+        <Route path="projects" element={<Projects />} />
+        <Route path="projects/:id" element={<Project />} />
+        <Route path="market" element={<Market />} />
+        <Route path="focus" element={<Focus />} />
         <Route path="blue" element={<Blue />} />
         <Route path="me" element={<Me />} />
         <Route path="*" element={<Navigate to="/" replace />} />

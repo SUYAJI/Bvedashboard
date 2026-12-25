@@ -1,6 +1,6 @@
 // Every screen, at every width: it opens, logs no errors, fits the window, and passes the automated
 // WCAG 2.2 AA checks.
-import AxeBuilder from '@axe-core/playwright';
+import { inaccessible } from './accessible.ts';
 import { expect, test } from './test.ts';
 
 const SCREENS = [
@@ -19,6 +19,17 @@ const SCREENS = [
     title: /^Sovereign AI/,
     heading: 'Sovereign AI for Community Building',
   },
+  { path: '/connections?hold', title: /^Connections/, heading: 'Connections' },
+  { path: '/people/p-wren?hold', title: /^Wren Castillo/, heading: 'Wren Castillo' },
+  { path: '/people/nobody?hold', title: /^Somebody/, heading: 'Nobody here goes by that name.' },
+  { path: '/networks?hold', title: /^Networks/, heading: 'Networks' },
+  { path: '/create?hold', title: /^Creator/, heading: 'Creator' },
+  { path: '/resources?hold', title: /^Resources/, heading: 'Resources' },
+  { path: '/projects?hold', title: /^Projects/, heading: 'Projects' },
+  { path: '/projects/pj-haus-cully?hold', title: /^HAUS: the Cully house/, heading: 'HAUS: the Cully house' },
+  { path: '/projects/nowhere?hold', title: /^A place/, heading: 'There is no place by that name.' },
+  { path: '/market?hold', title: /^Marketplace/, heading: 'Marketplace' },
+  { path: '/focus?hold', title: /^Focus/, heading: /./ },
   { path: '/blue', title: /Blue/, heading: 'Blue' },
   { path: '/me?hold', title: /^Blueprint DNA/, heading: 'Blueprint DNA' },
   { path: '/learn/play?hold', title: /^Ecosystem Simulator/, heading: 'Ecosystem Simulator' },
@@ -46,12 +57,7 @@ for (const { path, title, heading } of SCREENS) {
 
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(spill, 'pixels wider than the window').toBeLessThanOrEqual(0);
-
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    const found = violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`));
-    expect(found).toEqual([]);
+    expect(await inaccessible(page)).toEqual([]);
   });
 }
 
@@ -62,11 +68,7 @@ test('the trace panel is accessible when open', async ({ page }) => {
     .getByRole('button', { name: /^Under the surface/ })
     .click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Who can see it' })).toBeVisible();
-  const { violations } = await new AxeBuilder({ page })
-    .include('dialog')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))).toEqual([]);
+  expect(await inaccessible(page, 'dialog')).toEqual([]);
   const spill = await page.evaluate(() => {
     const sheet = document.querySelector('.tr-sheet')!.getBoundingClientRect();
     return Math.max(0, sheet.right - window.innerWidth, -sheet.left);

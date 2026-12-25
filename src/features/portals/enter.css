@@ -1,0 +1,46 @@
+/* The lens opening. The screen being left leans in toward it, and the place behind it grows out of
+   the circle the lens was until it fills the window. It starts enlarged, the way a lens shows
+   things, and comes to its own size as it opens. */
+[data-entering]::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+[data-entering]::view-transition-old(root),
+[data-entering]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  transform-origin: var(--lens-x) var(--lens-y);
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.62, 0.02, 0.14, 1);
+  animation-fill-mode: both;
+}
+
+[data-entering]::view-transition-old(root) {
+  animation-name: lens-lean;
+}
+
+[data-entering]::view-transition-new(root) {
+  animation-name: lens-open;
+}
+
+@keyframes lens-lean {
+  to {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes lens-open {
+  from {
+    clip-path: circle(calc(var(--lens-r) / 1.6) at var(--lens-x) var(--lens-y));
+    opacity: 0;
+    transform: scale(1.6);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: circle(calc(var(--lens-far) + 4px) at var(--lens-x) var(--lens-y));
+    transform: none;
+  }
+}

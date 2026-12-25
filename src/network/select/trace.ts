@@ -386,7 +386,7 @@ function scopeOf(engine: Engine, subject: string): Scope | null {
         ],
         question: engine.synergy.questions.find((q) => q.id === `q-${id}`),
         rule:
-          posting.ownerId === me.id
+          posting.ownerId === me.id || posting.item
             ? undefined
             : posting.kind === 'offer'
               ? { giver: posting.ownerId, receiver: me.id, category: posting.category }

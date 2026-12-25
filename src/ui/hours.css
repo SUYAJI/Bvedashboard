@@ -1,0 +1,29 @@
+.ui-hours {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+}
+
+.ui-hours button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 41px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ui-hours button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ui-hours output {
+  min-width: 4.2em;
+  font: 600 0.9375rem var(--cc-text);
+  text-align: center;
+}

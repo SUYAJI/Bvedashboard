@@ -4,6 +4,36 @@ import { expect, test } from './test.ts';
 
 const HOURS = { morning: 9, afternoon: 14, evening: 20 };
 
+/** Portals bring a photograph of their own, the same at any hour. */
+const PORTALS = [
+  { path: '/connections', onPhoto: 1 },
+  { path: '/people/p-wren', onPhoto: 0 },
+  { path: '/networks', onPhoto: 0 },
+  { path: '/create', onPhoto: 1 },
+  { path: '/resources', onPhoto: 1 },
+  { path: '/projects', onPhoto: 1 },
+  { path: '/projects/pj-haus-cully', onPhoto: 0 },
+  { path: '/projects/pj-storehouse', onPhoto: 0 },
+  { path: '/market', onPhoto: 0 },
+  { path: '/focus', onPhoto: 1 },
+];
+
+for (const { path, onPhoto } of PORTALS) {
+  test(`${path} can be read over its photograph`, async ({ page }) => {
+    await page.goto(`${path}?hold`);
+    await expect(page.locator('html[data-world="ready"]')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.cc-on-photo[data-tone]')).toHaveCount(onPhoto);
+    // The parts of the page arrive one after another, and the mist over a place takes a moment to lift.
+    await page.waitForTimeout(1600);
+    for (const down of [0, 120, 700, 100_000]) {
+      await page.evaluate((y) => window.scrollTo(0, y), down);
+      await page.waitForTimeout(300);
+      expect(await unreadable(page), `scrolled to ${down}`).toEqual([]);
+    }
+  });
+}
+
 for (const [part, hour] of Object.entries(HOURS)) {
   for (const path of [
     '/',

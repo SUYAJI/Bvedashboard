@@ -15,6 +15,7 @@ import { selectGuests } from './guests.ts';
 import { selectMe } from './me.ts';
 import { memberAgent, selectCycle, selectMember, selectPod } from './member.ts';
 import { faceOf } from './people.ts';
+import { selectPortals } from './portals.ts';
 import { selectStream } from './stream.ts';
 import { pathOf, selectFits, selectWaiting, takenUp } from './waiting.ts';
 
@@ -144,6 +145,8 @@ export function selectView(engine: Engine, asides: Asides = { passed: [] }) {
     fuel: { synergy: balanceOf(engine.synergy.fuel, me.id), hosting: balanceOf(engine.hosting, me.id) },
     fits: selectFits(engine),
     stream: selectStream(engine),
+    /** What is behind each of the eight portals. */
+    portals: selectPortals(engine),
     gatherings: selectGatherings(engine),
     /** The two people in the studio for the live session. */
     guests: selectGuests(engine, STUDIO_GUESTS),

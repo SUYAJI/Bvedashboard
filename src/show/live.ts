@@ -1,14 +1,15 @@
 // The running network, as the screens hold it. The engine lives in a worker; this keeps the view
 // it last sent, passes on what the member does, saves the seed and steps that rebuild the world,
 // and lets a day of the cycle go by every twenty seconds while the page is in front.
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import type { Step } from '../network/engine.ts';
+import type { Page, PageAsk, PageName } from '../network/select/pages.ts';
 import type { Trace } from '../network/select/trace.ts';
 import type { View } from '../network/select/view.ts';
 import type { Ask, Save, Tell } from '../network/worker.ts';
 import { asides, resetAsides } from './asides.ts';
 
-export type { Step, Trace, View };
+export type { Page, PageAsk, Step, Trace, View };
 
 interface Live {
   view: View | null;
@@ -16,6 +17,8 @@ interface Live {
   failed: boolean;
   /** Days are going by on their own. */
   running: boolean;
+  /** The last reading of the portal the member is looking at. */
+  page: Extract<Tell, { type: 'page' }> | null;
 }
 
 // The save is the seed and the steps. A change to where the world starts makes earlier saves
@@ -26,7 +29,7 @@ const DAY_MS = 20_000;
 /** Opening the app with ?hold keeps it on the day it starts on, for a capture or a test. */
 const held = () => new URLSearchParams(window.location.search).has('hold');
 
-let state: Live = { view: null, failed: false, running: !held() };
+let state: Live = { view: null, failed: false, running: !held(), page: null };
 let worker: Worker | null = null;
 let asked = 0;
 const waiting = new Map<number, (ok: boolean) => void>();
@@ -68,6 +71,8 @@ function hear({ data }: MessageEvent<Tell>) {
     tracing.delete(data.id);
     return;
   }
+  if (data.type === 'save') return keep(data.save);
+  if (data.type === 'page') return set({ page: data });
   if (data.type === 'failed') {
     waiting.forEach((resolve) => resolve(false));
     waiting.clear();
@@ -76,7 +81,6 @@ function hear({ data }: MessageEvent<Tell>) {
     console.error(`The engine stopped: ${data.reason}`);
     return set({ failed: true });
   }
-  keep(data.save);
   set({ view: data.view });
   // Lets a stylesheet or a test tell that the page is showing the world and not waiting for it.
   document.documentElement.dataset.world = 'ready';
@@ -150,3 +154,18 @@ export const useLive = () => useSyncExternalStore(subscribe, () => state);
 export const useRole = (): View['member']['role'] => useLive().view?.member.role ?? 'Connector';
 /** What the screens show, or nothing while the engine is starting. */
 export const useView = () => useLive().view;
+
+/**
+ * What one portal shows, kept up with the world while the portal is open. The last reading of the
+ * same portal stands while a new one is on its way, so nothing blinks as the member types.
+ */
+export function usePage<Ask extends PageAsk>(wanted: Ask): Page<Ask['name']> | undefined {
+  const { page } = useLive();
+  const key = JSON.stringify(wanted);
+  useEffect(() => {
+    ask({ type: 'watch', page: JSON.parse(key) as PageAsk });
+    return () => ask({ type: 'watch', page: null });
+  }, [key]);
+  const name: PageName = wanted.name;
+  return page?.ask.name === name ? (page.page as Page<Ask['name']>) : undefined;
+}

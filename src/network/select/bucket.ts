@@ -5,6 +5,7 @@ import { currentRound } from '../../sim/fund.ts';
 import { hops } from '../../sim/geo-graph.ts';
 import { openPhase } from '../../sim/projects.ts';
 import { firstDayOf } from '../cycle.ts';
+import type { Project } from '../../sim/types.ts';
 import type { Engine, Step } from '../engine.ts';
 import { memberAgent } from './member.ts';
 
@@ -30,24 +31,43 @@ export interface BucketView {
   trace: string;
 }
 
+/** The part of a project's open stage that is waiting on money, if it is. */
+const askingFor = (project: Project) => {
+  const phase = openPhase(project);
+  const req = phase?.requirements.find((r) => r.kind === 'funding' && r.committed < r.needed);
+  return phase && req ? { project, phase, req } : null;
+};
+
 /** The open bucket nearest the member: one they already backed, then the closest neighborhood's. */
 export function selectBucket(engine: Engine): BucketView | null {
-  const { world, today } = engine;
+  const { world } = engine;
   const me = memberAgent(engine).id;
   const hood = world.people.find((p) => p.id === me)!.neighborhoodId;
-  const open = world.projects.flatMap((project) => {
-    const phase = openPhase(project);
-    const req = phase?.requirements.find((r) => r.kind === 'funding' && r.committed < r.needed);
-    return phase && req ? [{ project, phase, req }] : [];
-  });
+  const open = world.projects.map(askingFor).filter((bucket) => bucket !== null);
   if (!open.length) return null;
   // Nearest first, and between two as near, the fuller one.
   const rank = ({ project, req }: (typeof open)[number]) =>
     (req.contributors.includes(me) ? 4 : 0) +
     1 / (1 + hops(world, hood, project.neighborhoodId)) +
     (0.1 * req.committed) / req.needed;
-  const { project, phase, req } = open.reduce((best, next) => (rank(next) > rank(best) ? next : best));
+  return bucketOf(
+    engine,
+    open.reduce((best, next) => (rank(next) > rank(best) ? next : best)),
+  );
+}
 
+/** The bucket of one project, or nothing when its open stage is not waiting on money. */
+export function selectBucketFor(engine: Engine, project: Project): BucketView | null {
+  const asking = askingFor(project);
+  return asking && bucketOf(engine, asking);
+}
+
+function bucketOf(
+  engine: Engine,
+  { project, phase, req }: NonNullable<ReturnType<typeof askingFor>>,
+): BucketView {
+  const { world, today } = engine;
+  const me = memberAgent(engine).id;
   const round = currentRound(world);
   const backed = world.journal
     .filter((e) => e.kind === 'backed' && e.from === me && e.to === project.id)

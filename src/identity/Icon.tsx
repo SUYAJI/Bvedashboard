@@ -18,6 +18,17 @@ const ICONS = {
       <path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4" />
     </>
   ),
+  // Eight round windows, drawn as the four that read at this size.
+  portals: (
+    <>
+      <circle cx="7.5" cy="7.5" r="3.75" />
+      <circle cx="16.5" cy="7.5" r="3.75" />
+      <circle cx="7.5" cy="16.5" r="3.75" />
+      <circle cx="16.5" cy="16.5" r="3.75" />
+    </>
+  ),
+  plus: <path d="M12 5.5v13M5.5 12h13" />,
+  minus: <path d="M5.5 12h13" />,
   listen: (
     <>
       <path d="M4.5 14.5v-2.5a7.5 7.5 0 0 1 15 0v2.5" />

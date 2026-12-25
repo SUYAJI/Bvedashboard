@@ -48,7 +48,7 @@ import {
 } from './match.ts';
 import { openPhase, openRequirements, findRequirement, buildProgress } from './projects.ts';
 import { activeEffects, buildSpeed, tableBonus, reachBonus } from './effects.ts';
-import { trustGate, trustOf, coworkers } from './trust.ts';
+import { postingGate, trustOf, coworkers } from './trust.ts';
 import { isRole } from './roles.ts';
 import { HOST } from './world/roster.ts';
 import { canReachPlayer, canInvitePlayer, canSeePosting, placeCanSee } from './visibility.ts';
@@ -280,7 +280,7 @@ function advancePhases(w: World, p: Project) {
 
 function exchangeAllowed(w: World, offer: Posting, need: Posting): string | null {
   if (offer.status !== 'open' || need.status !== 'open') return 'One side is no longer open.';
-  const gate = trustGate(w, offer.ownerId, need.ownerId, need.category);
+  const gate = postingGate(w, offer.ownerId, need.ownerId, need);
   if (gate) return gate;
   if (offer.item && stockOf(w, offer.ownerId, offer.item) <= 0) return 'They no longer hold that item.';
   return null;
@@ -448,6 +448,45 @@ function completeAgreement(w: World, ag: Agreement) {
   );
 }
 
+// ---- Gatherings the member calls --------------------------------------------
+
+/** Whether a room has nothing else in it at that time. */
+export const roomFree = (w: World, spaceId: Id, week: number, schedule: CommunityEvent['schedule']) =>
+  !w.events.some((e) => e.spaceId === spaceId && e.week === week && e.schedule === schedule);
+
+const caresAbout = (person: Person, tags: string[]) =>
+  tags.some((tag) => person.skills.includes(tag) || person.interests.includes(tag as Category));
+
+/** People of the member's pod who are free then and care about what it is for, when it is first called. */
+export const firstToCome = (
+  w: World,
+  me: Person,
+  tags: string[],
+  schedule: CommunityEvent['schedule'],
+): Id[] =>
+  w.people
+    .filter((p) => p.podId === me.podId && p.id !== me.id)
+    .filter((p) => p.schedule.includes(schedule) && caresAbout(p, tags))
+    .slice(0, A.firstToCome)
+    .map((p) => p.id);
+
+/** Each week until it is held, a few more people nearby hear of the member's gathering and sign up. */
+function wordSpreads(w: World, me: Person | undefined) {
+  for (const ev of w.events) {
+    if (!me || ev.hostId !== me.id || ev.week < w.week) continue;
+    const space = w.spaces.find((s) => s.id === ev.spaceId)!;
+    const r = rngFor(w, 43, ev.id);
+    const nearby = w.people.filter(
+      (p) =>
+        !ev.attendees.includes(p.id) &&
+        p.schedule.includes(ev.schedule) &&
+        (caresAbout(p, ev.tags) || hops(w, p.neighborhoodId, space.neighborhoodId) <= 1),
+    );
+    const more = Math.min(ev.capacity - ev.attendees.length, r.int(2, 5));
+    ev.attendees.push(...r.sample(nearby, Math.max(0, more)).map((p) => p.id));
+  }
+}
+
 // ---- Actions ----------------------------------------------------------------
 
 export function applyAction(prev: World, action: Action): World {
@@ -525,10 +564,43 @@ export function applyAction(prev: World, action: Action): World {
     }
     case 'meet': {
       const them = w.people.find((p) => p.id === action.personId);
-      if (!w.player || !me || !them || them.id === me.id || them.podId !== me.podId) return prev;
-      if (w.player.met?.includes(them.id)) return prev;
+      // Outside the pod it takes somebody who knows both of them.
+      const through = w.people.find((p) => p.id === action.through);
+      if (!w.player || !me || !them || them.id === me.id) return prev;
+      if ((them.podId !== me.podId && !through) || w.player.met?.includes(them.id)) return prev;
       w.player.met = [...(w.player.met ?? []), them.id];
-      log(w, 'you', `You introduced yourself to ${them.name}.`, 'person', them.id);
+      log(
+        w,
+        'you',
+        through
+          ? `${through.name} introduced you to ${them.name}.`
+          : `You introduced yourself to ${them.name}.`,
+        'person',
+        them.id,
+      );
+      return w;
+    }
+    case 'host': {
+      const name = action.name.trim();
+      const space = w.spaces.find((s) => s.id === action.spaceId && !s.dormant);
+      if (!me || !name || !space) return prev;
+      // Called for a week that has not begun, so there is time to hear of it.
+      if (action.week <= w.week || action.week > w.week + A.hostWeeksAhead) return prev;
+      if (!roomFree(w, space.id, action.week, action.schedule)) return prev;
+      w.events.push({
+        id: newId(w, 'ev'),
+        name,
+        kind: action.kind,
+        spaceId: space.id,
+        hostId: me.id,
+        week: action.week,
+        schedule: action.schedule,
+        capacity: space.capacity,
+        attendees: [me.id, ...firstToCome(w, me, action.tags, action.schedule)],
+        tags: action.tags,
+        detail: '',
+      });
+      log(w, 'you', `You called a gathering: ${name}, at ${space.name}.`, 'event', w.events.at(-1)!.id);
       return w;
     }
     case 'set-identity': {
@@ -2149,6 +2221,7 @@ function proposalsForPlayer(w: World, me: Person) {
 }
 
 function runEvents(w: World, me: Person | undefined) {
+  wordSpreads(w, me);
   for (const ev of w.events) {
     if (ev.week !== w.week - 1) continue;
     const r = rngFor(w, 6, ev.id);

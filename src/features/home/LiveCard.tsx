@@ -1,21 +1,17 @@
 // The way into the Academy episode: the session that is live right now, playing silently.
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { viewersAt } from '../studio/broadcast.ts';
 import { CAMERAS } from '../studio/cameras.ts';
 import { SHOW } from '../studio/episode.ts';
+import { useSession } from '../studio/session.ts';
 import { livePath } from '../learn/live.ts';
 import { Under } from '../trace/Under.tsx';
 import { LivePlayer } from './LivePlayer.tsx';
 import './live.css';
 
 export function LiveCard() {
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => !document.hidden && setTick((t) => t + 1), 2500);
-    return () => window.clearInterval(id);
-  }, []);
+  const { t } = useSession();
+  const ended = t >= SHOW.length;
 
   return (
     <section className="hl" aria-labelledby="hl-title">
@@ -25,8 +21,9 @@ export function LiveCard() {
         label={`${SHOW.series}, live from ${SHOW.place}`}
       >
         <p className="hl-live cc-glass">
-          <i aria-hidden="true" />
-          Live now<span>· {viewersAt(tick * 2.5)} watching</span>
+          <i className={ended ? 'is-off' : ''} aria-hidden="true" />
+          {ended ? 'Ended' : 'Live now'}
+          <span>· {viewersAt(Math.min(t, SHOW.length))} watching</span>
         </p>
       </LivePlayer>
       <div className="hl-bar cc-glass">
@@ -38,7 +35,7 @@ export function LiveCard() {
         </div>
         <Under subject="cohort" about="the cohort this session is broadcast to" compact />
         <Link className="cc-pill is-action" to={livePath}>
-          Join
+          {ended ? 'See the session' : 'Join'}
         </Link>
       </div>
     </section>

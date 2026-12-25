@@ -35,9 +35,10 @@ describe('words on a photograph', () => {
 
   it('are judged only by the part of the photograph behind them', () => {
     const skyOverTrees = rows(220, 220, 30, 30);
-    const upper = behind(skyOverTrees, window, { left: 20, top: 20, width: 200, height: 100 });
-    const lower = behind(skyOverTrees, window, { left: 20, top: 250, width: 200, height: 100 });
-    const across = behind(skyOverTrees, window, { left: 20, top: 150, width: 200, height: 100 });
+    const middle = { x: 0.5, y: 0.5 };
+    const upper = behind(skyOverTrees, window, middle, { left: 20, top: 20, width: 200, height: 100 });
+    const lower = behind(skyOverTrees, window, middle, { left: 20, top: 250, width: 200, height: 100 });
+    const across = behind(skyOverTrees, window, middle, { left: 20, top: 150, width: 200, height: 100 });
     expect([upper.darkest, upper.lightest]).toEqual([grey(220), grey(220)]);
     expect([lower.darkest, lower.lightest]).toEqual([grey(30), grey(30)]);
     expect([across.darkest, across.lightest]).toEqual([grey(30), grey(220)]);
@@ -46,7 +47,10 @@ describe('words on a photograph', () => {
   it('follow the crop when the window is wider than the photograph', () => {
     const paleTop = rows(250, 60, 60, 60, 60, 60, 60, 60, 60, 60);
     const words = { left: 0, top: 0, width: 100, height: 10 };
-    expect(behind(paleTop, { ...window, width: 100, height: 250 }, words).lightest).toEqual(grey(250));
-    expect(behind(paleTop, { ...window, width: 100, height: 100 }, words).lightest).toEqual(grey(60));
+    const kept = { x: 0.5, y: 0.4 };
+    expect(behind(paleTop, { ...window, width: 100, height: 250 }, kept, words).lightest).toEqual(grey(250));
+    expect(behind(paleTop, { ...window, width: 100, height: 100 }, kept, words).lightest).toEqual(grey(60));
+    const top = { x: 0.5, y: 0 };
+    expect(behind(paleTop, { ...window, width: 100, height: 100 }, top, words).lightest).toEqual(grey(250));
   });
 });

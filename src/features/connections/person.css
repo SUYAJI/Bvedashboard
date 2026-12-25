@@ -1,0 +1,278 @@
+/* A person's page, on the same evening sky. */
+.ps-back {
+  justify-self: start;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(10 14 38 / 0.6);
+}
+
+.ps-missing {
+  padding: 12px 24px;
+  border-radius: 32px;
+  background: rgb(10 14 38 / 0.7);
+  font-size: 2.25rem;
+  font-weight: 300;
+}
+
+.ps-page {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ps-who {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 74px;
+  padding: 0 30px 28px;
+  border-radius: 40px;
+}
+
+.ps-who > .cc-face {
+  width: 148px;
+  height: 148px;
+  margin: -74px 0 6px -6px;
+  font: 400 3rem var(--cc-display);
+  box-shadow:
+    0 0 0 6px rgb(255 255 255 / 0.2),
+    0 24px 50px rgb(20 6 0 / 0.5),
+    inset 6px 9px 18px rgb(255 255 255 / 0.42),
+    inset -8px -14px 28px rgb(0 0 0 / 0.34);
+}
+
+.ps-who h1 {
+  font: 300 clamp(2rem, 1.6rem + 1.6vw, 2.75rem) / 1.04 var(--cc-display);
+}
+
+.ps-role {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.ps-bio {
+  color: #e4e7f5;
+  text-wrap: pretty;
+}
+
+/* The way to them, read downward as a thread with a knot at each person. */
+.ps-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 6px 0;
+}
+
+.ps-way li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ps-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px 0 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.ps-step:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+
+.ps-step.is-you {
+  padding: 0 18px;
+  background: var(--cc-blue);
+}
+
+.ps-tie {
+  margin-left: 19px;
+  padding: 7px 0 7px 18px;
+  border-left: 2px solid #ffd9a8;
+  font-size: 0.875rem;
+  color: #e4e7f5;
+}
+
+.ps-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-met {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  background: var(--cc-have);
+  color: var(--cc-ink);
+  font-weight: 600;
+}
+
+.ps-more {
+  display: grid;
+  gap: 24px;
+}
+
+.ps-holds {
+  display: grid;
+  gap: 18px;
+  padding: 26px 30px;
+  border-radius: 40px;
+}
+
+.ps-more h2 {
+  font: 500 1.5rem/1.2 var(--cc-display);
+}
+
+.ps-holds > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ps-holds > ul li {
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: var(--cc-have);
+  color: var(--cc-ink);
+  font: 500 1.1875rem/1.4 var(--cc-display);
+}
+
+.ps-holds > ul .is-time {
+  background: var(--cc-apricot);
+}
+
+.ps-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.ps-trust p {
+  color: #e4e7f5;
+}
+
+.ps-trust b {
+  display: block;
+  color: #ffffff;
+}
+
+.ps-trust ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ps-trust a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.ps-trust a:hover .cc-face {
+  transform: scale(1.12);
+}
+
+.ps-places ul,
+.ps-posts ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+
+.ps-places a {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 190px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 32px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.ps-places img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ps-places a:hover img {
+  transform: scale(1.06);
+}
+
+.ps-places span {
+  width: 100%;
+  padding: 56px 24px 18px;
+  background: linear-gradient(transparent, rgb(12 8 2 / 0.86) 62%);
+  font-size: 0.9375rem;
+}
+
+.ps-places b {
+  display: block;
+  font: 500 1.3125rem/1.2 var(--cc-display);
+}
+
+.ps-give {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 18px 30px;
+  border-radius: 999px;
+  background: rgb(10 14 38 / 0.7);
+}
+
+.ps-give > div {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .ps-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .ps-who,
+  .ps-holds {
+    padding-inline: 20px;
+    border-radius: 30px;
+  }
+
+  .ps-give {
+    border-radius: 30px;
+  }
+
+  .ps-give > div {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-places img {
+    transition: none;
+  }
+}

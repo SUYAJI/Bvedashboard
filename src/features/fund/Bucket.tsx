@@ -1,17 +1,16 @@
-// One bucket from the cohort's funding round: how full it is, who is in, and a way for the member
-// to put in credits of their own. One credit covers one dollar, and funding is final.
+// A bucket from the cohort's funding round: how full it is, who is in, and a way for the member to
+// put in credits of their own. One credit covers one dollar, and funding is final. Home shows the
+// one nearest the member, and a place shows its own.
 import { useState } from 'react';
-import { take, useView } from '../../show/live.ts';
+import { take, useView, type View } from '../../show/live.ts';
 import { Under } from '../trace/Under.tsx';
 import './fund.css';
 
 const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
 
+/** The bucket nearest the member. */
 export function Bucket() {
   const view = useView();
-  const [chosen, setChosen] = useState(20);
-  const bucket = view?.bucket;
-
   if (!view) {
     return (
       <section className="bk" aria-label="Funding round">
@@ -19,7 +18,7 @@ export function Bucket() {
       </section>
     );
   }
-  if (!bucket) {
+  if (!view.bucket) {
     return (
       <section className="bk" aria-labelledby="bk-name">
         <h2 id="bk-name">Every bucket is full</h2>
@@ -27,7 +26,18 @@ export function Bucket() {
       </section>
     );
   }
+  return <BucketOf bucket={view.bucket} pays={view.pays} />;
+}
 
+interface BucketOfProps {
+  bucket: NonNullable<View['bucket']>;
+  pays: View['pays'];
+  /** What it is called, where the page has already said whose it is. */
+  title?: string;
+}
+
+export function BucketOf({ bucket, pays, title }: BucketOfProps) {
+  const [chosen, setChosen] = useState(20);
   const open = bucket.amounts.filter((amount) => amount.step);
   const pick = open.find((amount) => amount.credits === chosen) ?? open.at(-1);
   return (
@@ -37,9 +47,7 @@ export function Bucket() {
         {bucket.round ?? bucket.group}
         {bucket.closesInDays !== null && ` · closes in ${bucket.closesInDays} days`}
       </p>
-      <h2 id="bk-name">
-        {bucket.name}: {bucket.purpose.toLowerCase()}
-      </h2>
+      <h2 id="bk-name">{title ?? `${bucket.name}: ${bucket.purpose.toLowerCase()}`}</h2>
       <div
         className="bk-bar"
         role="progressbar"
@@ -86,7 +94,7 @@ export function Bucket() {
         {bucket.backed > 0 ? `You have put in ${bucket.backed} credits. ` : ''}
         {pick
           ? 'Funding cannot be undone.'
-          : `Telling Blue what you have or need earns ${view.pays.answer} credits. A guided experience earns ${view.pays.lesson}.`}
+          : `Telling Blue what you have or need earns ${pays.answer} credits. A guided experience earns ${pays.lesson}.`}
       </p>
       <p className="bk-under">
         <Under subject={bucket.trace} about={bucket.name} />

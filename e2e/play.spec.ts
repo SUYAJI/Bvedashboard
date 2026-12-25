@@ -1,7 +1,7 @@
 // The Ecosystem Simulator: each experience is played from beginning to end, and at every part its
 // words can be read over the ground it is played on.
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
+import { inaccessible } from './accessible.ts';
 import { unreadable } from './readable.ts';
 import { expect, test } from './test.ts';
 
@@ -28,10 +28,7 @@ async function ended(page: Page, title: string | RegExp) {
   await expect(page.getByRole('heading', { level: 2, name: title })).toBeFocused({ timeout: 20_000 });
   await expect(blue(page)).toContainText('10 credits and a token in your Blueprint');
   await inOrder(page, 'the end');
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')}`))).toEqual([]);
+  expect(await inaccessible(page)).toEqual([]);
 }
 
 /** Everyone who is still waiting for something. */

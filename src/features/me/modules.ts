@@ -26,6 +26,7 @@ export const KIND_LABEL: Record<Token['kind'], string> = {
   time: 'Time',
   skill: 'Talents',
   need: 'Requests',
+  gathering: 'Gatherings',
   project: 'Project',
   identity: 'Identity',
   learning: 'Learned',

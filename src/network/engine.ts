@@ -13,18 +13,19 @@ import { keyringFor } from './keys.ts';
 import { extend, recordsOf, type Network } from './network.ts';
 import { postFrom, subjectOf } from './say.ts';
 import { allowed } from './social-dna.ts';
-import { ask, grantNewcomers, openSynergy, type Question, type Synergy } from './synergy.ts';
+import { ask, connections, grantNewcomers, openSynergy, type Question, type Synergy } from './synergy.ts';
 
 const DEFAULT_SEED = 2018;
 
 /**
  * Something the member does, or the passing of a day. Answering a post is two engine actions in
- * one: the member says the other half of it, and the two are agreed.
+ * one: the member says the other half of it, and the two are agreed. An offer of hours can be taken
+ * up in part, and what is left stays open.
  */
 export type Step =
   | Action
   | { type: 'next-day' }
-  | { type: 'answer'; postingId: Id }
+  | { type: 'answer'; postingId: Id; hours?: number }
   /** Something the member typed: a have or a want, in their own words. */
   | { type: 'say'; kind: 'offer' | 'need'; text: string }
   /**
@@ -123,7 +124,8 @@ const partyOf = (world: World, id: Id) => ({
 function dnaAllows(world: World, postingId: Id): Promise<boolean> {
   const me = world.player?.personId;
   const theirs = world.postings.find((p) => p.id === postingId);
-  if (!me || !theirs || !world.people.some((p) => p.id === theirs.ownerId)) return Promise.resolve(true);
+  if (!me || !theirs || theirs.item || !world.people.some((p) => p.id === theirs.ownerId))
+    return Promise.resolve(true);
   const [giver, receiver] = theirs.kind === 'offer' ? [theirs.ownerId, me] : [me, theirs.ownerId];
   return allowed(partyOf(world, giver), partyOf(world, receiver), theirs.category);
 }
@@ -214,7 +216,7 @@ const wantSaid = (next: Step) =>
   (next.type === 'say' && next.kind === 'need') || (next.type === 'declare' && next.what === 'want');
 
 /** The member answers someone's offer or request: they say their half, and the two are agreed. */
-function answer(world: World, postingId: Id): World {
+function answer(world: World, postingId: Id, hours = Infinity): World {
   const theirs = world.postings.find((p) => p.id === postingId && p.status === 'open');
   if (!theirs || theirs.ownerId === world.player?.personId) return world;
   const said = applyAction(world, {
@@ -224,7 +226,7 @@ function answer(world: World, postingId: Id): World {
     category: theirs.category,
     tags: theirs.tags,
     title: theirs.title,
-    quantity: theirs.quantity,
+    quantity: Math.min(theirs.quantity, Math.max(1, Math.floor(hours))),
     unit: theirs.unit,
     item: theirs.item,
     schedule: theirs.schedule,
@@ -249,7 +251,7 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
       break;
     case 'answer':
       if (!(await dnaAllows(world, next.postingId))) return engine;
-      world = answer(world, next.postingId);
+      world = answer(world, next.postingId, next.hours);
       break;
     case 'exchange': {
       const mine = world.postings.find(
@@ -257,6 +259,16 @@ export async function step(engine: Engine, next: Step): Promise<Engine> {
       );
       const theirs = mine?.id === next.offerId ? next.needId : next.offerId;
       if (!(await dnaAllows(world, theirs))) return engine;
+      world = applyAction(world, next);
+      break;
+    }
+    case 'meet': {
+      // An introduction only stands through somebody who knows both of them.
+      const { through, personId } = next;
+      if (through && me) {
+        const graph = connections(world);
+        if (!graph.hasEdge(me, through) || !graph.hasEdge(through, personId)) return engine;
+      }
       world = applyAction(world, next);
       break;
     }

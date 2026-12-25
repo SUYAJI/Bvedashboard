@@ -36,6 +36,8 @@ const FIELD_OF: Record<Dat['kind'], keyof Permissions | null> = {
   learning: 'skills',
   need: 'needs',
   project: 'needs',
+  // Called for everyone to come to.
+  gathering: null,
 };
 
 const SHARED: Record<Visibility, string> = { me: 'Only you', pod: 'Your pod', network: 'The cohort' };
@@ -64,6 +66,12 @@ export function selectMe(engine: Engine) {
   const count = (...kinds: Array<Dat['kind']>) =>
     wallet.filter((dat) => kinds.includes(dat.data.kind)).length;
 
+  const sharedAs = (kind: Dat['kind']) => {
+    if (kind === 'gathering') return SHARED.network;
+    const field = FIELD_OF[kind];
+    return field ? SHARED[player.permissions[field]] : SHARED.me;
+  };
+
   // The member's branch of the tree, with the sectors and kinds they hold nothing in left out.
   const tree = treeOf(wallet)
     .branches.map((sector) => ({
@@ -73,7 +81,7 @@ export function selectMe(engine: Engine) {
         .filter((kind) => kind.tokens.length > 0)
         .map((kind) => ({
           ...kind,
-          shared: FIELD_OF[kind.kind] ? SHARED[player.permissions[FIELD_OF[kind.kind]!]] : SHARED.me,
+          shared: sharedAs(kind.kind),
         })),
     }))
     .filter((sector) => sector.kinds.length > 0);

@@ -293,6 +293,24 @@ export const ASSUMPTIONS = {
     why: 'Buying staples and winter produce together, by the pallet, costs less than each kitchen buying its own.',
   },
 
+  // ---- Gatherings the member calls ----
+  hostWeeksAhead: {
+    key: 'hostWeeksAhead',
+    group: 'network',
+    label: 'How far ahead a member can call a gathering',
+    value: 3,
+    unit: 'weeks',
+    why: 'Far enough for word to reach other pods, near enough that people still remember saying yes.',
+  },
+  firstToCome: {
+    key: 'firstToCome',
+    group: 'network',
+    label: 'Most people of a pod who sign up as soon as a gathering is called',
+    value: 4,
+    unit: 'people',
+    why: 'The few who are free then and care about what it is for. The rest hear of it week by week.',
+  },
+
   // ---- Community Credits ----
   creditPerHour: {
     key: 'creditPerHour',

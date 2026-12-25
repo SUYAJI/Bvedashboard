@@ -1,0 +1,404 @@
+/* Connections: a wide evening sky with the member in the middle of it. */
+.cn .po-body {
+  grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+  gap: 28px;
+  min-height: 0;
+}
+
+.cn-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.cn-ask,
+.cn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  border-radius: 32px;
+}
+
+.cn-ask label {
+  font: 500 1.3125rem/1.2 var(--cc-display);
+}
+
+.cn-ask > div {
+  display: flex;
+  gap: 8px;
+}
+
+.cn-ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 999px;
+  background: rgb(8 12 34 / 0.45);
+  color: #ffffff;
+  font: 400 1rem var(--cc-text);
+}
+
+.cn-ask input::placeholder {
+  color: #d5daf0;
+}
+
+.cn-ask p {
+  font-size: 0.9375rem;
+  color: #e4e7f5;
+  text-wrap: balance;
+}
+
+.cn-ask ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cn-ask ul .cc-pill {
+  min-height: 38px;
+  padding: 0 0.9rem;
+  font-size: 0.875rem;
+}
+
+.cn-card-place {
+  scroll-margin: 24px;
+}
+
+.cn-card header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cn-card header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.cn-card header .cc-face {
+  width: 52px;
+  height: 52px;
+  font-size: 1rem;
+}
+
+.cn-card h2 {
+  font: 500 1.375rem/1.2 var(--cc-display);
+}
+
+.cn-card p {
+  font-size: 0.9375rem;
+  color: #e4e7f5;
+  text-wrap: pretty;
+}
+
+.cn-close {
+  align-self: flex-start;
+  width: 40px;
+  min-height: 40px;
+  margin: -6px -10px 0 0;
+  padding: 0;
+}
+
+.cn-holds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cn-holds li {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgb(127 214 131 / 0.94);
+  color: var(--cc-ink);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.cn-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cn-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cn-way li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cn-way li + li::before {
+  content: '';
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cc-apricot);
+}
+
+.cn-way button,
+.cn-way-you {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  font: 600 0.9375rem var(--cc-text);
+}
+
+.cn-way button {
+  cursor: pointer;
+}
+
+.cn-way button:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+
+.cn-way-you {
+  padding: 0 16px;
+  background: var(--cc-blue);
+}
+
+/* ---------- the field ---------- */
+.cn-field {
+  position: relative;
+  min-height: max(560px, calc(var(--screen) - 232px));
+}
+
+.cn-field svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.cn-thread path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.cn-thread.is-met path {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.cn-thread.is-way path {
+  stroke: #ffd9a8;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 7px rgb(242 166 90 / 0.95));
+}
+
+.cn-thread circle {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 6px #ffd9a8);
+}
+
+.cn-you {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 26%, #5b62ff, var(--cc-blue) 52%, #0d1080);
+  box-shadow:
+    0 0 0 6px rgb(255 255 255 / 0.16),
+    0 0 60px rgb(255 214 168 / 0.55);
+  font: 500 1.25rem var(--cc-display);
+  transform: translate(-50%, -50%);
+}
+
+.cn-field li {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.cn-star {
+  position: absolute;
+  top: -32px;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font: 600 0.875rem/1.2 var(--cc-text);
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.cn-star .cc-face {
+  width: 62px;
+  height: 62px;
+  font-size: 1.0625rem;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.5),
+    0 10px 24px rgb(20 6 0 / 0.4),
+    inset 1px 3px 6px rgb(255 255 255 / 0.3),
+    inset -3px -6px 12px rgb(0 0 0 / 0.32);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s,
+    filter 0.3s;
+}
+
+.cn-star > span:nth-child(2) {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(10 14 38 / 0.74);
+}
+
+.cn-star.is-far {
+  top: -22px;
+  font-size: 0.8125rem;
+}
+
+.cn-star.is-far .cc-face {
+  width: 44px;
+  height: 44px;
+  font-size: 0.8125rem;
+}
+
+.cn-star:hover .cc-face {
+  transform: scale(1.1);
+}
+
+.cn-star.is-met .cc-face {
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 10px 24px rgb(20 6 0 / 0.4),
+    inset -3px -6px 12px rgb(0 0 0 / 0.32);
+}
+
+.cn-star:is(.is-way, .is-lit, [aria-pressed='true']) .cc-face {
+  box-shadow:
+    0 0 0 4px var(--cc-apricot),
+    0 0 34px rgb(255 206 150 / 0.95);
+}
+
+/* Set back in the dusk, and still solid, so no thread shows through anyone. */
+.cn-star.is-dim .cc-face {
+  filter: saturate(0.45) brightness(0.62);
+}
+
+.cn-star.is-dim > span:nth-child(2) {
+  background: rgb(10 14 38 / 0.6);
+  color: #cdd1e2;
+}
+
+.cn-star.is-dim:is(:hover, :focus-visible) .cc-face {
+  filter: none;
+}
+
+.cn-star:focus-visible {
+  outline-offset: 5px;
+  border-radius: 24px;
+}
+
+/* Where there is little width, the discs and names draw in. */
+.cn-field[data-close] {
+  min-height: 590px;
+}
+
+.cn-field[data-close] .cn-you {
+  width: 70px;
+  height: 70px;
+  font-size: 1.0625rem;
+}
+
+.cn-field[data-close] .cn-star {
+  top: -24px;
+  gap: 3px;
+  font-size: 0.75rem;
+}
+
+.cn-field[data-close] .cn-star .cc-face {
+  width: 46px;
+  height: 46px;
+  font-size: 0.8125rem;
+}
+
+.cn-field[data-close] .cn-star.is-far {
+  top: -22px;
+}
+
+.cn-field[data-close] .cn-star.is-far .cc-face {
+  width: 34px;
+  height: 34px;
+  margin: 5px;
+  font-size: 0.6875rem;
+}
+
+.cn-field[data-close] .cn-star.is-far > span:nth-child(2) {
+  display: none;
+}
+
+.cn-field[data-close] .cn-star > span:nth-child(2) {
+  padding: 1px 7px;
+}
+
+@media (max-width: 1000px) {
+  .cn .po-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The field sits between asking and what came of it. */
+  .cn-side {
+    display: contents;
+  }
+
+  .cn-side > .po-head {
+    order: 1;
+  }
+
+  .cn-ask {
+    order: 2;
+  }
+
+  .cn-field {
+    order: 3;
+    min-height: 640px;
+  }
+
+  .cn-card-place {
+    order: 4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cn-field li {
+    animation: cn-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(0.35s + var(--turn) * 0.03s);
+  }
+
+  .cn-thread path {
+    transition:
+      stroke 0.3s,
+      stroke-width 0.3s;
+  }
+
+  @keyframes cn-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+}

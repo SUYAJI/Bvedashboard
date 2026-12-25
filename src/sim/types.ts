@@ -354,7 +354,7 @@ export interface Vouch {
 }
 
 export type EventKind =
-  'workshop' | 'open-kitchen' | 'listening-session' | 'work-party' | 'repair-cafe' | 'class';
+  'workshop' | 'open-kitchen' | 'listening-session' | 'work-party' | 'repair-cafe' | 'class' | 'gathering';
 
 export interface CommunityEvent {
   id: Id;
@@ -391,7 +391,7 @@ export interface PlayerProfile {
   learned?: Array<{ key: string; name: string }>;
   /** The member has said they are in for this 90-day cycle. */
   inCycle?: boolean;
-  /** The people of their pod they have introduced themselves to. */
+  /** The people they have introduced themselves to, in their pod or through somebody they know. */
   met?: Id[];
   /** Their economic identity, from the test in their Blueprint DNA. */
   identity?: EconomicIdentity;
@@ -706,10 +706,22 @@ export interface SetProjectAction {
   category: Category;
   tags: string[];
 }
-/** The member introduces themselves to someone in their pod. */
+/** The member introduces themselves to someone in their pod, or is introduced through someone they know. */
 export interface MeetAction {
   type: 'meet';
   personId: Id;
+  through?: Id;
+}
+/** The member calls a gathering of their own, in one of the network's rooms. */
+export interface HostAction {
+  type: 'host';
+  name: string;
+  kind: EventKind;
+  spaceId: Id;
+  /** The engine week it is held in. */
+  week: number;
+  schedule: Schedule;
+  tags: string[];
 }
 export interface SetIdentityAction {
   type: 'set-identity';
@@ -792,6 +804,7 @@ export type Action =
   | SetProjectAction
   | SetIdentityAction
   | MeetAction
+  | HostAction
   | WithdrawAction
   | RedeemAction
   | GiveCreditsAction

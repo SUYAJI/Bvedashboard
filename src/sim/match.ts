@@ -19,7 +19,7 @@ import { hops } from './geo-graph.ts';
 import { activeEffects, bonusHours, reachBonus } from './effects.ts';
 import { openRequirements } from './projects.ts';
 import { canSeePosting } from './visibility.ts';
-import { trustGate } from './trust.ts';
+import { postingGate } from './trust.ts';
 import { ITEMS } from './items.ts';
 
 function hoodName(w: World, id: Id) {
@@ -154,7 +154,7 @@ export function scorePostings(w: World, offer: Posting, need: Posting, bonus = r
       note: qty >= 1 ? 'Covers the whole need' : `Covers about ${Math.round(qty * 100)}% of it`,
     },
   ];
-  const gate = trustGate(w, offer.ownerId, need.ownerId, need.category) ?? undefined;
+  const gate = postingGate(w, offer.ownerId, need.ownerId, need) ?? undefined;
   return {
     id: `m-${offer.id}-${need.id}`,
     kind: 'posting',

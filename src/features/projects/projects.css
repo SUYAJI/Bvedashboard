@@ -1,0 +1,243 @@
+/* Projects: a street of tall photographs. One door is open at a time. */
+.pj .cc-glass-thin {
+  background: linear-gradient(140deg, rgb(255 250 241 / 0.88), rgb(255 243 228 / 0.76));
+}
+
+/* Kept to the dark side of the workshop, clear of its window. */
+.pj .po-head {
+  max-width: 470px;
+}
+
+.pj-street {
+  display: flex;
+  gap: 10px;
+  height: max(500px, calc(var(--screen) - 368px));
+}
+
+.pj-door {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.42);
+  border-radius: 36px;
+  background: #d8d2c6;
+  box-shadow: 0 22px 46px rgb(16 8 0 / 0.42);
+  color: #ffffff;
+  transition: flex-grow 0.6s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+
+.pj-door.is-open {
+  flex-grow: 5.4;
+}
+
+.pj-door img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -1;
+  width: max(100%, 470px);
+  height: 100%;
+  object-fit: cover;
+  transform: translateX(-50%);
+}
+
+.pj-mist {
+  filter: grayscale(0.86) contrast(0.5) brightness(1.42);
+}
+
+/* The colour stands as high as the place has been built. */
+.pj-colour {
+  --line: calc(var(--built) * 100%);
+  mask-image: linear-gradient(0deg, #000 calc(var(--line) - 7%), transparent calc(var(--line) + 7%));
+  transition: --line 1s ease;
+}
+
+.pj-colour {
+  filter: saturate(1.12);
+}
+
+.pj-door.is-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 34%, rgb(14 8 2 / 0.9) 88%);
+}
+
+.pj-door h2 {
+  position: absolute;
+  inset: 0;
+}
+
+.pj-door h2 button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A closed door has its name hung down it. */
+.pj-door h2 button > span {
+  padding: 16px 7px;
+  border-radius: 999px;
+  background: rgb(18 11 4 / 0.8);
+  font: 500 1.25rem/1.1 var(--cc-display);
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.pj-door h2 button:focus-visible {
+  outline-offset: -8px;
+  border-radius: 30px;
+}
+
+.pj-door h2 small {
+  padding: 3px 10px 4px;
+  border-radius: 999px;
+  background: rgb(255 252 246 / 0.94);
+  color: var(--cc-ink);
+  font: 600 0.8125rem var(--cc-text);
+}
+
+.pj-door.is-open h2 {
+  position: static;
+}
+
+.pj-door.is-open h2 button {
+  inset: auto 26px 212px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+}
+
+.pj-door.is-open h2 button > span {
+  padding: 0;
+  background: none;
+  font-size: 1.875rem;
+  white-space: normal;
+  writing-mode: horizontal-tb;
+  transform: none;
+  text-wrap: balance;
+}
+
+.pj-door.is-open h2 small {
+  padding: 4px 14px 5px;
+  font-size: 0.875rem;
+}
+
+.pj-inside {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  left: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 184px;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.is-open .pj-inside {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s 0.28s;
+}
+
+.pj-inside p {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.pj-inside p:first-child {
+  margin-bottom: auto;
+}
+
+.pj-crew {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.pj-faces {
+  display: flex;
+}
+
+.pj-faces .cc-face + .cc-face {
+  margin-left: -5px;
+}
+
+.pj-faces .cc-face {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+}
+
+/* On narrower screens the street is walked downward. */
+@media (max-width: 1100px) {
+  /* The dark wall stays behind the title, with the window beside it. */
+  .pj .cc-ground img {
+    object-position: 24% 40%;
+  }
+
+  .pj-street {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .pj-door,
+  .pj-door.is-open {
+    flex: none;
+    height: 92px;
+    transition: height 0.6s cubic-bezier(0.3, 0.9, 0.25, 1);
+  }
+
+  .pj-door.is-open {
+    height: 460px;
+  }
+
+  .pj-door img {
+    width: 100%;
+  }
+
+  .pj-door:not(.is-open) h2 button {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px;
+  }
+
+  .pj-door:not(.is-open) h2 button > span {
+    padding: 4px 14px 5px;
+    white-space: normal;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .pj .cc-ground img {
+    object-position: 12% 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-door,
+  .is-open .pj-inside {
+    transition: none;
+  }
+}

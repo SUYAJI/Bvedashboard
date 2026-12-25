@@ -12,6 +12,7 @@ const KIND: Record<EventKind, string> = {
   'work-party': 'Work party',
   'repair-cafe': 'Repair café',
   class: 'Class',
+  gathering: 'Gathering',
 };
 
 /** The part of the day each kind of slot falls in, as it reads after "this" or "tomorrow". */
@@ -25,10 +26,13 @@ const PART: Record<CommunityEvent['schedule'], string> = {
 const eventDay = (event: CommunityEvent) =>
   firstDayOf(event.week) + (event.schedule === 'weekend' ? 5 + (hash(event.id) % 2) : hash(event.id) % 5);
 
-/** How far off something is, in words: "This evening", "Tomorrow afternoon", "In 3 days". */
+/**
+ * How far off something is, in words: "This evening", "Tomorrow afternoon", "In 3 days". The number
+ * keeps to its word when a line breaks.
+ */
 function whenFrom(today: number, day: number, part: string): string {
   const away = day - today;
-  return away <= 0 ? `This ${part}` : away === 1 ? `Tomorrow ${part}` : `In ${away} days`;
+  return away <= 0 ? `This ${part}` : away === 1 ? `Tomorrow ${part}` : `In ${away}\u00a0days`;
 }
 
 export interface Gathering {

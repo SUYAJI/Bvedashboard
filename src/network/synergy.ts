@@ -18,7 +18,8 @@ export const VAULT = 'vault';
 const COHORT_FUEL = 'cohort';
 
 /** How two members know each other. Where they have more than one tie, the first of these is kept. */
-export type Tie = 'agreed before' | 'vouched' | 'worked together' | 'same pod' | 'met at a gathering';
+export type Tie =
+  'agreed before' | 'vouched' | 'worked together' | 'same pod' | 'met at a gathering' | 'introduced';
 
 interface Hop {
   from: Id;
@@ -94,6 +95,8 @@ export function connections(world: World): Graph<object, { tie: Tie }> {
       'same pod',
     );
   for (const event of world.events) if (event.week < world.week) among(event.attendees, 'met at a gathering');
+  const { player } = world;
+  for (const id of player?.met ?? []) join(player!.personId, id, 'introduced');
   return graph;
 }
 

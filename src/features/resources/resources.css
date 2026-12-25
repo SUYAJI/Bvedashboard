@@ -1,0 +1,329 @@
+/* Resources: one tree on a misty hillside. */
+.rs .po-body {
+  grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+  gap: 28px;
+  padding-bottom: 0;
+}
+
+.rs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  padding-bottom: 40px;
+}
+
+.rs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: 40px;
+}
+
+.rs-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rs-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 1.5rem/1.2 var(--cc-display);
+}
+
+.rs-panel h2 i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgb(21 22 28 / 0.4);
+  border-radius: 50%;
+}
+
+.rs-panel h2 .is-yours {
+  border-color: #ffffff;
+  background: var(--cc-blue);
+}
+
+.rs-panel > p {
+  text-wrap: balance;
+}
+
+.rs-close {
+  width: 40px;
+  min-height: 40px;
+  margin: -6px -8px -6px 0;
+  padding: 0;
+}
+
+.rs-things {
+  display: grid;
+  gap: 2px;
+  max-height: max(320px, calc(var(--screen) - 400px));
+  margin: 0 -10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rs-thing summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-radius: 22px;
+  font-size: 0.875rem;
+  color: #2f3138;
+  list-style: none;
+  cursor: pointer;
+}
+
+.rs-thing summary::-webkit-details-marker {
+  display: none;
+}
+
+.rs-thing summary:hover,
+.rs-thing[open] summary {
+  background: rgb(21 22 28 / 0.07);
+}
+
+.rs-thing summary:focus-visible {
+  outline-offset: -3px;
+  border-radius: 22px;
+}
+
+.rs-thing summary b {
+  display: block;
+  font: 500 1.125rem/1.25 var(--cc-display);
+  color: var(--cc-ink);
+}
+
+.rs-faces {
+  display: flex;
+  flex: none;
+}
+
+.rs-faces .cc-face + .cc-face {
+  margin-left: -5px;
+}
+
+.rs-faces .cc-face {
+  box-shadow: 0 0 0 2px #fbf3e6;
+}
+
+.rs-thing ul {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px 12px 14px;
+}
+
+.rs-thing li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rs-thing li > :first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 40px;
+  color: var(--cc-ink);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.rs-thing li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rs-thing small {
+  font-size: 0.8125rem;
+  color: #2f3138;
+}
+
+.rs-wallet {
+  display: grid;
+  gap: 8px;
+}
+
+.rs-wallet li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 8px 6px 18px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.62);
+}
+
+.rs-wallet p {
+  font-size: 0.875rem;
+  color: #2f3138;
+}
+
+.rs-wallet b {
+  display: block;
+  font: 500 1.125rem/1.2 var(--cc-display);
+  color: var(--cc-ink);
+}
+
+.rs-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- the tree ---------- */
+.rs-field {
+  position: relative;
+  min-height: max(600px, calc(var(--screen) - 184px));
+}
+
+/* The foot of the trunk is lost in the mist it stands in. */
+.rs-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(#000 84%, transparent 99%);
+}
+
+.rs-field li {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.rs-limb {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px 0 11px;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 999px;
+  background: rgb(255 249 240 / 0.93);
+  box-shadow: 0 8px 20px rgb(60 24 4 / 0.28);
+  color: var(--cc-ink);
+  font: 600 0.9375rem var(--cc-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.rs-limb:hover {
+  background: #ffffff;
+}
+
+.rs-limb i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid rgb(21 22 28 / 0.4);
+  border-radius: 50%;
+}
+
+.rs-limb[aria-pressed='true'] {
+  border-color: var(--cc-ink);
+  background: var(--cc-ink);
+  color: #ffffff;
+}
+
+.rs-limb:focus-visible {
+  outline: 3px solid var(--cc-blue);
+}
+
+.rs-leaf {
+  position: absolute;
+  z-index: 2;
+  padding: 7px 14px 8px;
+  border-radius: 18px;
+  background: var(--cc-ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 18px));
+}
+
+.rs-leaf b {
+  display: block;
+  font: 500 1.0625rem/1.2 var(--cc-display);
+}
+
+@media (max-width: 1000px) {
+  .rs .po-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 36px;
+  }
+
+  .rs-side {
+    display: contents;
+  }
+
+  .rs-side > .po-head {
+    order: 1;
+  }
+
+  .rs-field {
+    order: 2;
+    min-height: 0;
+    aspect-ratio: 1000 / 840;
+  }
+
+  .rs-panel {
+    order: 3;
+  }
+
+  .rs-things {
+    max-height: none;
+  }
+}
+
+@media (max-width: 560px) {
+  /* The limbs are close together here, so their names stand under the tree. */
+  .rs-field {
+    aspect-ratio: auto;
+  }
+
+  .rs-field canvas {
+    position: relative;
+    display: block;
+    height: auto;
+    aspect-ratio: 1000 / 820;
+  }
+
+  .rs-field ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .rs-field li {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .rs-limb {
+    position: static;
+    transform: none;
+  }
+
+  .rs-panel {
+    padding: 20px;
+    border-radius: 30px;
+  }
+}

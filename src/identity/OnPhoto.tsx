@@ -2,7 +2,7 @@
 // suit it, with a soft veil only where that is not enough. The tone is chosen when the photograph
 // or the layout changes. The veil also follows as the page scrolls over the photograph.
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { behind, toneFor, veilFor, type Tone } from './legible.ts';
+import { behind, keptPart, toneFor, veilFor, type Tone } from './legible.ts';
 import { photograph } from './photograph.ts';
 
 export function OnPhoto({ className, children }: { className: string; children: ReactNode }) {
@@ -17,10 +17,19 @@ export function OnPhoto({ className, children }: { className: string; children: 
     const measure = (choose: boolean) => {
       const shown = photograph.get();
       if (!shown) return;
-      const part = behind(shown.tones, shown.image.getBoundingClientRect(), el.getBoundingClientRect());
-      if (choose) tone = toneFor(part);
+      const { image, tones } = shown;
+      const colours = behind(
+        tones,
+        image.getBoundingClientRect(),
+        keptPart(image),
+        el.getBoundingClientRect(),
+      );
+      if (choose) tone = toneFor(colours);
       el.dataset.tone = tone;
-      el.style.setProperty('--veil', String(veilFor(tone === 'white' ? part.lightest : part.darkest, tone)));
+      el.style.setProperty(
+        '--veil',
+        String(veilFor(tone === 'white' ? colours.lightest : colours.darkest, tone)),
+      );
     };
     const choose = () => measure(true);
     const follow = () => {

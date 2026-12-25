@@ -9,7 +9,7 @@ import type { Category, Id, ItemKey, Visibility, World } from '../sim/types.ts';
 import { compact, quantity, reach, rootFor, type DidOf, type Draft, type Quantity } from './draft.ts';
 import type { Expression } from './expression.ts';
 
-const SECTORS = [
+export const SECTORS = [
   'community',
   'entrepreneurship',
   'agriculture',
@@ -20,7 +20,17 @@ const SECTORS = [
 ] as const;
 type Sector = (typeof SECTORS)[number];
 
-const KINDS = ['product', 'service', 'time', 'skill', 'need', 'project', 'identity', 'learning'] as const;
+const KINDS = [
+  'product',
+  'service',
+  'time',
+  'skill',
+  'need',
+  'gathering',
+  'project',
+  'identity',
+  'learning',
+] as const;
 type DatKind = (typeof KINDS)[number];
 
 export interface Dat {
@@ -49,6 +59,9 @@ const SECTOR_OF: Record<Category, Sector> = {
   mobility: 'entrepreneurship',
   tech: 'technology',
 };
+
+/** The sector of the tree a kind of help is filed under. */
+export const sectorOf = (category: Category): Sector => SECTOR_OF[category];
 
 const SKILL_SECTORS: Array<[Sector, string[]]> = [
   ['agriculture', ['gardening', 'plants', 'produce', 'cooking', 'kitchen', 'outdoors']],
@@ -175,6 +188,17 @@ export function datDrafts(world: World, didOf: DidOf): Draft[] {
       kind: 'need',
       sector: SECTOR_OF[p.category],
       quantity: quantity(p.quantity, p.unit),
+    });
+  }
+
+  // A gathering a person has called is theirs, until it has been held.
+  for (const e of world.events) {
+    if (e.week < world.week || !world.people.some((p) => p.id === e.hostId)) continue;
+    mint(e.hostId, `gathering/${e.id}`, 'network', {
+      name: e.name,
+      kind: 'gathering',
+      sector: 'community',
+      quantity: quantity(e.capacity, 'seats'),
     });
   }
 

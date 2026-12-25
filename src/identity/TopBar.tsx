@@ -1,6 +1,8 @@
 // The bar across the top of every area on the new identity: the mark, where you can go, the
-// member's own Blueprint and their credit balance.
+// member's own Blueprint and their credit balance. Portals opens all eight over the screen.
+import { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { arrived } from '../features/portals/arrival.ts';
 import { openTrace } from '../features/trace/store.ts';
 import { useView } from '../show/live.ts';
 import { Icon, type IconName } from './Icon.tsx';
@@ -12,11 +14,16 @@ const AREAS: Array<{ id: 'home' | 'learn'; label: string; to: string; icon: Icon
   { id: 'learn', label: 'Learn', to: '/learn', icon: 'learn' },
 ];
 
-type Area = 'home' | 'learn' | 'me';
+type Area = 'home' | 'learn' | 'portals' | 'me';
+
+const PortalsPanel = lazy(() => import('../features/portals/PortalsPanel.tsx'));
 
 export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area | null }) {
   const view = useView();
+  const [choosing, setChoosing] = useState(false);
   const glass = tone === 'day' ? 'cc-glass-thin' : 'cc-glass';
+  useLayoutEffect(arrived, []);
+
   return (
     <header className="cc-top">
       <Link to="/" className={`cc-top-brand ${glass}`} aria-label="CACOON, home">
@@ -34,6 +41,16 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area
             {area.label}
           </Link>
         ))}
+        <button
+          type="button"
+          className={`cc-pill ${current === 'portals' ? 'is-on' : 'is-bare'}`}
+          aria-haspopup="dialog"
+          aria-expanded={choosing}
+          onClick={() => setChoosing(true)}
+        >
+          <Icon name="portals" />
+          Portals
+        </button>
       </nav>
       <div className="cc-top-you">
         <Link
@@ -62,6 +79,11 @@ export function TopBar({ tone, current }: { tone: 'day' | 'night'; current: Area
           </span>
         </button>
       </div>
+      {choosing && (
+        <Suspense fallback={null}>
+          <PortalsPanel onClose={() => setChoosing(false)} />
+        </Suspense>
+      )}
     </header>
   );
 }
